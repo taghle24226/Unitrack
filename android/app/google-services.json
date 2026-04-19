@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "720225884111",
+    "project_id": "unitrack-2026",
+    "storage_bucket": "unitrack-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720225884111:android:a39244310c80935f2024ba",
+        "android_client_info": {
+          "package_name": "com.example.uni_track"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFaQ36VwV2zjuhyIKzxYX5IlHbFf5_tcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720225884111:android:d3545f013f843d5d2024ba",
+        "android_client_info": {
+          "package_name": "supnum.track"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFaQ36VwV2zjuhyIKzxYX5IlHbFf5_tcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
