@@ -1,0 +1,227 @@
+rules_version = '2';
+
+// Droits UniTrack. Ces règles sont la vraie barrière : les contrôles de
+// l'application ne protègent pas d'un appel direct à Firestore.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ── Compte connecté ─────────────────────────────────────────────────────
+    function uid() { return request.auth.uid; }
+    function moi() { return get(/databases/$(database)/documents/utilisateurs/$(uid())).data; }
+    // Les comptes antérieurs à la validation n'ont pas le champ « compteValide ».
+    function valide() { return request.auth != null && moi().get('compteValide', true) != false; }
+    function aRole(r) { return valide() && moi().role == r; }
+    function etudiant() { return aRole('etudiant'); }
+    function enseignant() { return aRole('enseignant'); }
+    function scolarite() { return aRole('scolarite'); }
+    function personnel() { return valide() && moi().role in ['enseignant', 'scolarite']; }
+    function monNom() { return (moi().prenom + ' ' + moi().nom).trim(); }
+
+    // « RSS - Réseau Système Sécurité » + « L2 » → « RSS_L2 »
+    function maFiliere() { return moi().filiere.split(' - ')[0]; }
+    function maPromo() { return maFiliere() + '_' + moi().niveau; }
+
+    function matiere(id) { return get(/databases/$(database)/documents/matieres/$(id)).data; }
+    function enseigne(matiereId) {
+      return enseignant() && matiere(matiereId).enseignantId == uid();
+    }
+
+    // ── Validation ──────────────────────────────────────────────────────────
+    function texte(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function note(v) { return v is number && v >= 0 && v <= 20; }
+    function part(v) { return v is number && v >= 0 && v <= 1; }
+    function inchange(champ) { return request.resource.data[champ] == resource.data[champ]; }
+    function modifies() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // ── Utilisateurs ────────────────────────────────────────────────────────
+    match /utilisateurs/{id} {
+      allow get: if request.auth != null && (id == uid() || personnel());
+      allow list: if personnel();
+
+      // Un compte enseignant ou scolarité naît en attente de validation.
+      allow create: if request.auth != null && id == uid()
+        && request.resource.data.uid == id
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
+        && texte(request.resource.data.prenom, 100)
+        && request.resource.data.role in ['etudiant', 'enseignant', 'scolarite']
+        && request.resource.data.compteValide == (request.resource.data.role == 'etudiant')
+        && request.resource.data.filiere is string
+        && request.resource.data.niveau is string
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'nom', 'prenom', 'role',
+             'filiere', 'niveau', 'createdAt', 'matieres', 'compteValide']);
+
+      // L'étudiant renseigne sa promotion une seule fois ; la scolarité valide.
+      allow update: if (id == uid() && etudiant()
+          && modifies().hasOnly(['filiere', 'niveau'])
+          && (resource.data.filiere == '' || resource.data.niveau == '')
+          && texte(request.resource.data.filiere, 100)
+          && texte(request.resource.data.niveau, 10))
+        || (id != uid() && scolarite()
+          && modifies().hasOnly(['compteValide'])
+          && request.resource.data.compteValide is bool);
+
+      match /prive/{document} {
+        allow read, write: if request.auth != null && id == uid();
+      }
+    }
+
+    // ── Organisation des études ─────────────────────────────────────────────
+    match /modules/{id} {
+      allow read: if valide();
+      allow create, update: if scolarite()
+        && texte(request.resource.data.nom, 200)
+        && request.resource.data.creditsTotal is int;
+    }
+
+    match /matieres/{id} {
+      allow read: if valide();
+      allow create, update: if scolarite()
+        && texte(request.resource.data.nom, 200)
+        && request.resource.data.enseignantId is string
+        && request.resource.data.promoId is string
+        && request.resource.data.credits is int && request.resource.data.credits > 0
+        && request.resource.data.coefficient is int && request.resource.data.coefficient > 0;
+    }
+
+    match /edt/{promoId} {
+      allow get: if personnel() || (etudiant() && maPromo() == promoId);
+      allow list: if personnel();
+      allow create, update: if scolarite() && request.resource.data.creneaux is list;
+    }
+
+    match /config_calcul/{id} {
+      allow read: if valide();
+      allow create, update: if scolarite()
+        && part(request.resource.data.poidsTD)
+        && part(request.resource.data.poidsTP)
+        && part(request.resource.data.poidsExam)
+        && note(request.resource.data.seuilMatiere)
+        && note(request.resource.data.seuilModule)
+        && note(request.resource.data.seuilSemestre);
+    }
+
+    // ── Cours et devoirs ────────────────────────────────────────────────────
+    match /cours/{id} {
+      allow read: if valide()
+        && (resource.data.statut == 'publie' || resource.data.enseignantId == uid());
+      allow create: if request.resource.data.enseignantId == uid()
+        && enseigne(request.resource.data.matiereId)
+        && texte(request.resource.data.titre, 300)
+        && texte(request.resource.data.contenu, 100000)
+        && request.resource.data.statut in ['brouillon', 'publie'];
+      allow update: if enseignant() && resource.data.enseignantId == uid()
+        && inchange('enseignantId') && inchange('matiereId')
+        && texte(request.resource.data.titre, 300)
+        && request.resource.data.statut in ['brouillon', 'publie'];
+    }
+
+    match /devoirs/{id} {
+      allow read: if (etudiant() && resource.data.promoId == maPromo())
+        || (enseignant() && resource.data.enseignantId == uid());
+      allow create: if request.resource.data.enseignantId == uid()
+        && enseigne(request.resource.data.matiereId)
+        && request.resource.data.promoId == matiere(request.resource.data.matiereId).promoId
+        && texte(request.resource.data.titre, 300)
+        && texte(request.resource.data.consigne, 50000)
+        && request.resource.data.deadline is timestamp;
+    }
+
+    match /rendus/{id} {
+      function devoir() {
+        return get(/databases/$(database)/documents/devoirs/$(request.resource.data.devoirId)).data;
+      }
+      // Un étudiant dépose son propre travail, sans pouvoir se noter.
+      function depot() {
+        let r = request.resource.data;
+        return etudiant()
+          && r.etudiantId == uid()
+          && id == r.devoirId + '_' + uid()
+          && devoir().promoId == maPromo()
+          && r.enseignantId == devoir().enseignantId
+          && r.matiereId == devoir().matiereId
+          && r.etudiantNom == monNom()
+          && r.statut == 'rendu'
+          && r.rendusAt is timestamp && r.rendusAt <= request.time + duration.value(5, 'm')
+          && r.get('texte', '').size() <= 20000
+          && !r.keys().hasAny(['note', 'feedback', 'corrigeAt']);
+      }
+      allow read: if valide()
+        && (resource.data.etudiantId == uid() || resource.data.enseignantId == uid());
+      allow create: if depot();
+      allow update: if (resource.data.etudiantId == uid()
+          && resource.data.statut != 'corrige' && depot())
+        || (enseignant() && resource.data.enseignantId == uid()
+          && modifies().hasOnly(['note', 'feedback', 'statut', 'corrigeAt'])
+          && note(request.resource.data.note)
+          && request.resource.data.statut == 'corrige');
+    }
+
+    // ── Notes, absences et résultats ────────────────────────────────────────
+    match /notes/{id} {
+      function saisie() {
+        let n = request.resource.data;
+        return enseigne(n.matiereId)
+          && id == n.matiereId + '_' + n.etudiantId
+          && n.keys().hasOnly(['etudiantId', 'matiereId', 'td', 'tp', 'examen', 'moyenne', 'updatedAt'])
+          && note(n.get('td', 0)) && note(n.get('tp', 0)) && note(n.get('examen', 0));
+      }
+      allow read: if (valide() && resource.data.etudiantId == uid())
+        || scolarite() || enseigne(resource.data.matiereId);
+      allow create, update: if saisie();
+    }
+
+    match /absences/{id} {
+      allow read: if (valide() && resource.data.etudiantId == uid())
+        || scolarite() || enseigne(resource.data.matiereId);
+      allow create, update: if enseigne(request.resource.data.matiereId)
+        && id.matches(request.resource.data.matiereId + '_[0-9]{12}_' + request.resource.data.etudiantId)
+        && request.resource.data.date is timestamp
+        && request.resource.data.justifiee is bool;
+      allow delete: if enseigne(resource.data.matiereId);
+    }
+
+    match /resultats/{id} {
+      allow read: if scolarite()
+        || (valide() && resource.data.etudiantId == uid() && resource.data.publie == true);
+      allow create, update: if scolarite()
+        && id == request.resource.data.anneeUniv + '_' + request.resource.data.semestre
+             + '_' + request.resource.data.etudiantId
+        && note(request.resource.data.moyenneGenerale);
+    }
+
+    // ── Messagerie d'une promotion ──────────────────────────────────────────
+    match /salles/{salleId} {
+      function maSalle(s) {
+        return etudiant() && s.filiere == maFiliere() && s.niveau == moi().niveau;
+      }
+      // Les salles de promotion et de matière sont créées à leur première
+      // ouverture : l'application doit pouvoir constater leur absence.
+      allow get: if etudiant() && (resource == null || maSalle(resource.data));
+      allow list: if maSalle(resource.data);
+      allow create: if maSalle(request.resource.data)
+        && texte(request.resource.data.nom, 200)
+        && !request.resource.data.keys().hasAny(['dernierMessage', 'dernierAuteurId'])
+        && (request.resource.data.type == 'groupeRevision'
+            ? !salleId.matches('(promo|matiere)_.*')
+            : (salleId == 'promo_' + maPromo()
+               || (salleId.matches('matiere_.*')
+                   && matiere(salleId.split('matiere_')[1]).promoId == maPromo())));
+      allow update: if maSalle(resource.data)
+        && modifies().hasOnly(['dernierMessage', 'dernierMessageAt', 'dernierAuteurId'])
+        && request.resource.data.dernierAuteurId == uid()
+        && texte(request.resource.data.dernierMessage, 2100);
+
+      match /messages/{messageId} {
+        function salle() {
+          return get(/databases/$(database)/documents/salles/$(salleId)).data;
+        }
+        allow read: if maSalle(salle());
+        allow create: if maSalle(salle())
+          && request.resource.data.auteurId == uid()
+          && request.resource.data.auteurNom == monNom()
+          && request.resource.data.epingle == false
+          && request.resource.data.get('texte', '').size() <= 2000;
+      }
+    }
+  }
+}

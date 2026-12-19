@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Tests des règles Firebase
+/firebase_tests/node_modules
+*-debug.log

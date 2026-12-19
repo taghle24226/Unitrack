@@ -1,1 +1,60 @@
-{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"unitrack-2026","configurations":{"android":"1:720225884111:android:a39244310c80935f2024ba","ios":"1:720225884111:ios:b1504f2832f910932024ba","macos":"1:720225884111:ios:b1504f2832f910932024ba"}}},"android":{"default":{"projectId":"unitrack-2026","appId":"1:720225884111:android:a39244310c80935f2024ba","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"unitrack-2026","appId":"1:720225884111:ios:b1504f2832f910932024ba","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"macos":{"default":{"projectId":"unitrack-2026","appId":"1:720225884111:ios:b1504f2832f910932024ba","uploadDebugSymbols":false,"fileOutput":"macos/Runner/GoogleService-Info.plist"}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": false
+  },
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "unitrack-2026",
+          "configurations": {
+            "android": "1:720225884111:android:a39244310c80935f2024ba",
+            "ios": "1:720225884111:ios:b1504f2832f910932024ba",
+            "macos": "1:720225884111:ios:b1504f2832f910932024ba"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "unitrack-2026",
+          "appId": "1:720225884111:android:a39244310c80935f2024ba",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "unitrack-2026",
+          "appId": "1:720225884111:ios:b1504f2832f910932024ba",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "unitrack-2026",
+          "appId": "1:720225884111:ios:b1504f2832f910932024ba",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      }
+    }
+  }
+}
