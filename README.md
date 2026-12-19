@@ -1,17 +1,78 @@
-# uni_track
+# UniTrack
 
-A new Flutter project.
+Application mobile de suivi universitaire (Flutter + Firebase) pour Android et iOS.
 
-## Getting Started
+| Rôle | Ce qu'il peut faire |
+|---|---|
+| **Étudiant** | Matières et cours, devoirs et rendus, notes, absences, emploi du temps, discussions, prédiction et simulateur de moyenne, bulletin PDF |
+| **Enseignant** | Publier cours et devoirs, corriger les rendus, saisir notes et absences, consulter son planning |
+| **Scolarité** | Valider les comptes, gérer modules, crédits et matières, régler le barème, publier emplois du temps et résultats, consulter les statistiques |
 
-This project is a starting point for a Flutter application.
+## Démarrer sans toucher à la production
 
-A few resources to get you started if this is your first Flutter project:
+Prérequis : Flutter 3.50, Node 22, Java 21, Android Studio et/ou Xcode.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+cd firebase_tests && npm ci && npm run emulateurs
+```
+
+Dans un deuxième terminal, chargez la promotion fictive :
+
+```bash
+cd firebase_tests && npm run demo
+```
+
+Puis lancez l'application sur les émulateurs Firebase :
+
+```bash
+flutter run --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
+Comptes fictifs, mot de passe `demo1234` : `etudiant@unitrack.test`, `enseignant@unitrack.test`,
+`scolarite@unitrack.test`, `attente@unitrack.test` (enseignant non validé).
+Sans l'option `USE_FIREBASE_EMULATORS`, l'application vise le vrai projet Firebase. L'option est ignorée en Release.
+
+## Avant la mise en service
+
+1. **Déployer les règles de sécurité.** Elles sont dans le dépôt mais ne s'appliquent qu'après :
+   ```bash
+   firebase deploy --only firestore:rules,storage
+   ```
+2. **Créer le premier compte scolarité** : s'inscrire dans l'application, puis passer `compteValide` à `true`
+   dans `utilisateurs/{uid}` depuis la console Firebase. Ce compte validera ensuite les autres.
+3. **Relire les anciens comptes enseignant et scolarité** : ceux créés avant ce champ sont considérés comme valides.
+
+## Vérifier
+
+```bash
+flutter analyze --no-fatal-infos
+```
+
+```bash
+flutter test
+```
+
+```bash
+cd firebase_tests && npm test
+```
+
+## Organisation
+
+```
+lib/core/        configuration, routeur, thème, composants partagés
+lib/models/      modèles, lecture tolérante de Firestore
+lib/services/    accès Firebase, calculs, PDF
+lib/features/    écrans, par rôle
+firebase_tests/  tests des règles et données fictives
+integration_test/ parcours complet sur appareil
+```
+
+Documentation : [audit](docs/AUDIT_INITIAL.md) · [corrections](docs/BUGS_FIXED.md) · [iOS](docs/IOS_SETUP.md) ·
+[Android](docs/ANDROID_SETUP.md) · [parité](docs/ANDROID_IOS_PARITY.md) · [tests](docs/TEST_REPORT.md) ·
+[bilan](docs/FINAL_REPORT.md)
+
+Les bulletins PDF utilisent la police Roboto (`assets/fonts`), sous licence Apache 2.0.
