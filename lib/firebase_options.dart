@@ -71,5 +71,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'unitrack-2026.firebasestorage.app',
     iosBundleId: 'spnm.track',
   );
-
 }

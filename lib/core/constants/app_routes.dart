@@ -1,9 +1,12 @@
 class AppRoutes {
   AppRoutes._();
 
+  static const splash = '/splash';
   static const login = '/';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
+  static const compteEnAttente = '/compte-en-attente';
+  static const completerProfil = '/completer-profil';
 
   static const dashboardEtudiant = '/etudiant/dashboard';
   static const dashboardEnseignant = '/enseignant/dashboard';
@@ -11,8 +14,6 @@ class AppRoutes {
 
   static const matieres = '/etudiant/matieres';
   static const matiereDetail = '/etudiant/matieres/:id';
-
-  static const coursDetail = '/etudiant/cours/:id';
 
   static const devoirs = '/etudiant/devoirs';
   static const rendu = '/etudiant/devoirs/:id/rendu';
@@ -31,10 +32,14 @@ class AppRoutes {
   static const prediction = '/etudiant/ia/prediction';
   static const simulateur = '/etudiant/ia/simulateur';
 
+  static const coursEnseignant = '/enseignant/cours';
   static const creerCours = '/enseignant/cours/creer';
   static const creerDevoir = '/enseignant/devoirs/creer';
+  static const rendus = '/enseignant/rendus';
   static const corrigerRendu = '/enseignant/rendus/:id';
+  static const notesEnseignant = '/enseignant/notes';
   static const saisirNotes = '/enseignant/notes/:matiereId';
+  static const absencesEnseignant = '/enseignant/absences';
   static const saisirAbsences = '/enseignant/absences/:matiereId';
   static const edtEnseignant = '/enseignant/edt';
 
@@ -42,6 +47,8 @@ class AppRoutes {
   static const credits = '/scolarite/credits';
   static const publierResultats = '/scolarite/resultats';
   static const publierEdt = '/scolarite/edt';
+  static const utilisateurs = '/scolarite/utilisateurs';
+  static const statistiques = '/scolarite/statistiques';
 
   static const profil = '/etudiant/profil';
   static const profilEnseignant = '/enseignant/profil';

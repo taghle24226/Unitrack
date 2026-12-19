@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 enum StatutRendu { enCours, rendu, corrige }
 
 class RenduModel {
@@ -12,6 +14,14 @@ class RenduModel {
   final double? note;
   final String? feedback;
   final DateTime? rendusAt;
+  final DateTime? corrigeAt;
+
+  /// Copies dénormalisées : elles évitent une lecture par rendu dans la liste
+  /// de correction et servent aux règles de sécurité.
+  final String enseignantId;
+  final String matiereId;
+  final String etudiantNom;
+  final String devoirTitre;
 
   const RenduModel({
     required this.id,
@@ -23,6 +33,11 @@ class RenduModel {
     this.note,
     this.feedback,
     this.rendusAt,
+    this.corrigeAt,
+    this.enseignantId = '',
+    this.matiereId = '',
+    this.etudiantNom = '',
+    this.devoirTitre = '',
   });
 
   factory RenduModel.fromMap(Map<String, dynamic> map, String docId) {
@@ -36,10 +51,14 @@ class RenduModel {
         (s) => s.name == map['statut'],
         orElse: () => StatutRendu.enCours,
       ),
-      note: map['note']?.toDouble(),
+      note: lireDouble(map['note']),
       feedback: map['feedback'],
-      rendusAt:
-          map['rendusAt'] != null ? (map['rendusAt'] as Timestamp).toDate() : null,
+      rendusAt: lireDate(map['rendusAt']),
+      corrigeAt: lireDate(map['corrigeAt']),
+      enseignantId: map['enseignantId'] ?? '',
+      matiereId: map['matiereId'] ?? '',
+      etudiantNom: map['etudiantNom'] ?? '',
+      devoirTitre: map['devoirTitre'] ?? '',
     );
   }
 
@@ -52,5 +71,10 @@ class RenduModel {
         if (note != null) 'note': note,
         if (feedback != null) 'feedback': feedback,
         if (rendusAt != null) 'rendusAt': Timestamp.fromDate(rendusAt!),
+        if (corrigeAt != null) 'corrigeAt': Timestamp.fromDate(corrigeAt!),
+        'enseignantId': enseignantId,
+        'matiereId': matiereId,
+        'etudiantNom': etudiantNom,
+        'devoirTitre': devoirTitre,
       };
 }

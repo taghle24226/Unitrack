@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 class AbsenceModel {
   final String id;
   final String etudiantId;
@@ -20,7 +22,7 @@ class AbsenceModel {
       id: docId,
       etudiantId: map['etudiantId'] ?? '',
       matiereId: map['matiereId'] ?? '',
-      date: (map['date'] as Timestamp).toDate(),
+      date: lireDate(map['date']) ?? dateInconnue,
       justifiee: map['justifiee'] ?? false,
     );
   }

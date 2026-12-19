@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/auth/providers/session_provider.dart';
+import '../../models/rendu_model.dart';
+import '../../models/user_model.dart';
+import '../constants/app_colors.dart';
+import '../constants/app_routes.dart';
+import 'donnees_providers.dart';
+import 'settings_provider.dart';
+
 class AppNotification {
   final String id;
   final String title;
@@ -10,6 +18,9 @@ class AppNotification {
   final DateTime createdAt;
   final bool isRead;
 
+  /// Écran à ouvrir au toucher.
+  final String route;
+
   const AppNotification({
     required this.id,
     required this.title,
@@ -17,77 +28,173 @@ class AppNotification {
     required this.icon,
     required this.color,
     required this.createdAt,
+    required this.route,
     this.isRead = false,
   });
 
-  AppNotification copyWith({bool? isRead}) => AppNotification(
+  AppNotification avecLecture(bool lue) => AppNotification(
         id: id,
         title: title,
         body: body,
         icon: icon,
         color: color,
         createdAt: createdAt,
-        isRead: isRead ?? this.isRead,
+        route: route,
+        isRead: lue,
       );
 }
 
-class NotificationNotifier extends Notifier<List<AppNotification>> {
-  @override
-  List<AppNotification> build() => [
-        AppNotification(
-          id: '1',
-          title: 'Nouveaux résultats publiés',
-          body: 'Les résultats du semestre S2 sont disponibles.',
-          icon: Icons.grade_rounded,
-          color: Color(0xFF00C07F),
-          createdAt: DateTime.now().subtract(const Duration(minutes: 15)),
-        ),
-        AppNotification(
-          id: '2',
-          title: 'Nouveau devoir',
-          body: 'TP 3 — Tri rapide (Algorithmique) à rendre avant le 20 Avr.',
-          icon: Icons.assignment_rounded,
-          color: Color(0xFF4F6EF7),
-          createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-        ),
-        AppNotification(
-          id: '3',
-          title: 'EDT mis à jour',
-          body: "L'emploi du temps de la semaine 17 a été modifié.",
-          icon: Icons.calendar_today_rounded,
-          color: Color(0xFFFFB300),
-          createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-        ),
-        AppNotification(
-          id: '4',
-          title: 'Absence justifiée',
-          body: 'Votre absence du 14 Avr. a été validée par la scolarité.',
-          icon: Icons.check_circle_rounded,
-          color: Color(0xFF7C5CBF),
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
-          isRead: true,
-        ),
-      ];
+const _anciennete = Duration(days: 30);
 
-  void markAsRead(String id) {
-    state = [
-      for (final n in state)
-        if (n.id == id) n.copyWith(isRead: true) else n,
-    ];
-  }
+final _luesProvider = StreamProvider.autoDispose<Set<String>>((ref) {
+  final uid = ref.watch(currentUserProvider.select((u) => u.valueOrNull?.uid));
+  return uid == null
+      ? Stream.value(const {})
+      : ref.watch(repositoryProvider).notificationsLues(uid);
+});
 
-  void markAllAsRead() {
-    state = state.map((n) => n.copyWith(isRead: true)).toList();
-  }
+/// Les notifications sont déduites des données elles-mêmes : elles sont donc
+/// toujours exactes et identiques sur Android et iOS, sans serveur d'envoi.
+final notificationProvider = Provider.autoDispose<List<AppNotification>>((ref) {
+  final user = ref.watch(currentUserProvider).valueOrNull;
+  if (user == null || !user.compteValide) return const [];
+  final brutes = switch (user.role) {
+    UserRole.etudiant => _etudiant(ref, user.uid),
+    UserRole.enseignant => _enseignant(ref),
+    UserRole.scolarite => _scolarite(ref),
+  };
+  final lues = ref.watch(_luesProvider).valueOrNull ?? const <String>{};
+  final limite = DateTime.now().subtract(_anciennete);
+  final liste = [
+    for (final n in brutes)
+      if (n.createdAt.isAfter(limite)) n.avecLecture(lues.contains(n.id)),
+  ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  return liste.take(50).toList();
+});
 
-  void addNotification(AppNotification notification) {
-    state = [notification, ...state];
-  }
+final unreadCountProvider = Provider.autoDispose<int>(
+    (ref) => ref.watch(notificationProvider).where((n) => !n.isRead).length);
 
-  int get unreadCount => state.where((n) => !n.isRead).length;
+List<AppNotification> _etudiant(Ref ref, String uid) {
+  final prefs = ref.watch(prefsNotifProvider);
+  final matieres = {
+    for (final m in ref.watch(mesMatieresProvider).valueOrNull ?? const [])
+      m.id: m.nom as String,
+  };
+  String nom(String id) => matieres[id] ?? 'Matière';
+  return [
+    if (prefs[CategorieNotif.devoirs]!) ...[
+      for (final d in ref.watch(mesDevoirsProvider).valueOrNull ?? const [])
+        if (d.createdAt != null)
+          AppNotification(
+            id: 'devoir_${d.id}',
+            title: 'Nouveau devoir',
+            body: '${d.titre} (${nom(d.matiereId)})',
+            icon: Icons.assignment_rounded,
+            color: AppColors.primary,
+            createdAt: d.createdAt!,
+            route: '/etudiant/devoirs/${d.id}/rendu',
+          ),
+      for (final r in ref.watch(mesRendusProvider).valueOrNull ?? const [])
+        if (r.corrigeAt != null)
+          AppNotification(
+            id: 'correction_${r.id}',
+            title: 'Devoir corrigé',
+            body: '${r.devoirTitre} : ${r.note?.toStringAsFixed(1) ?? '—'}/20',
+            icon: Icons.rate_review_rounded,
+            color: AppColors.secondary,
+            createdAt: r.corrigeAt!,
+            route: '/etudiant/devoirs/${r.devoirId}/rendu',
+          ),
+    ],
+    if (prefs[CategorieNotif.notes]!) ...[
+      for (final n in ref.watch(mesNotesProvider).valueOrNull ?? const [])
+        if (n.updatedAt != null && !n.estVide)
+          AppNotification(
+            id: 'note_${n.id}_${n.updatedAt!.millisecondsSinceEpoch}',
+            title: 'Notes mises à jour',
+            body: nom(n.matiereId),
+            icon: Icons.grade_rounded,
+            color: AppColors.amber,
+            createdAt: n.updatedAt!,
+            route: '/etudiant/matieres/${n.matiereId}',
+          ),
+      for (final r in ref.watch(mesResultatsProvider).valueOrNull ?? const [])
+        if (r.publieAt != null)
+          AppNotification(
+            id: 'resultat_${r.id}_${r.publieAt!.millisecondsSinceEpoch}',
+            title: 'Résultats publiés',
+            body: 'Votre bulletin ${r.semestre} ${r.anneeUniv} est disponible.',
+            icon: Icons.workspace_premium_rounded,
+            color: AppColors.success,
+            createdAt: r.publieAt!,
+            route: AppRoutes.bulletin,
+          ),
+    ],
+    if (prefs[CategorieNotif.messages]!)
+      for (final s in ref.watch(mesSallesProvider).valueOrNull ?? const [])
+        if (salleNonLue(
+            s, uid, ref.watch(sallesLuesProvider).valueOrNull ?? const {}))
+          AppNotification(
+            id: 'salle_${s.id}_${s.dernierMessageAt!.millisecondsSinceEpoch}',
+            title: s.nom,
+            body: s.dernierMessage ?? 'Nouveau message',
+            icon: Icons.chat_bubble_rounded,
+            color: AppColors.secondary,
+            createdAt: s.dernierMessageAt!,
+            route: '/chat/${s.id}',
+          ),
+    if (ref.watch(monEdtProvider).valueOrNull case final edt?
+        when edt.publieAt != null)
+      AppNotification(
+        id: 'edt_${edt.id}_${edt.version}',
+        title: 'Emploi du temps mis à jour',
+        body: 'Une nouvelle version (v${edt.version}) a été publiée.',
+        icon: Icons.calendar_today_rounded,
+        color: AppColors.warning,
+        createdAt: edt.publieAt!,
+        route: AppRoutes.edt,
+      ),
+    for (final a in ref.watch(mesAbsencesProvider).valueOrNull ?? const [])
+      AppNotification(
+        id: 'absence_${a.id}_${a.justifiee}',
+        title: a.justifiee ? 'Absence justifiée' : 'Absence enregistrée',
+        body: nom(a.matiereId),
+        icon:
+            a.justifiee ? Icons.check_circle_rounded : Icons.event_busy_rounded,
+        color: a.justifiee ? AppColors.success : AppColors.danger,
+        createdAt: a.date,
+        route: AppRoutes.absences,
+      ),
+  ];
 }
 
-final notificationProvider =
-    NotifierProvider<NotificationNotifier, List<AppNotification>>(
-  NotificationNotifier.new,
-);
+List<AppNotification> _enseignant(Ref ref) => [
+      for (final r
+          in ref.watch(rendusEnseignantProvider).valueOrNull ?? const [])
+        if (r.statut == StatutRendu.rendu && r.rendusAt != null)
+          AppNotification(
+            id: 'rendu_${r.id}_${r.rendusAt!.millisecondsSinceEpoch}',
+            title: 'Travail à corriger',
+            body: '${r.etudiantNom} — ${r.devoirTitre}',
+            icon: Icons.rate_review_rounded,
+            color: AppColors.secondary,
+            createdAt: r.rendusAt!,
+            route: '/enseignant/rendus/${r.id}',
+          ),
+    ];
+
+List<AppNotification> _scolarite(Ref ref) => [
+      for (final u in ref.watch(personnelProvider).valueOrNull ?? const [])
+        if (!u.compteValide)
+          AppNotification(
+            id: 'compte_${u.uid}',
+            title: 'Compte à valider',
+            body:
+                '${u.nomComplet} (${u.role == UserRole.enseignant ? 'enseignant' : 'scolarité'})',
+            icon: Icons.verified_user_rounded,
+            color: AppColors.warning,
+            createdAt: u.createdAt,
+            route: AppRoutes.utilisateurs,
+          ),
+    ];

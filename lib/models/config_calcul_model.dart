@@ -1,3 +1,5 @@
+import 'parse.dart';
+
 class ConfigCalculModel {
   final String filiere;
   final String semestre;
@@ -29,26 +31,31 @@ class ConfigCalculModel {
     required this.mentions,
   });
 
+  /// Barème appliqué tant que la scolarité n'a rien enregistré.
+  factory ConfigCalculModel.parDefaut() => ConfigCalculModel.fromMap(const {});
+
   factory ConfigCalculModel.fromMap(Map<String, dynamic> map) {
     return ConfigCalculModel(
       filiere: map['filiere'] ?? '',
       semestre: map['semestre'] ?? '',
-      poidsTD: (map['poidsTD'] ?? 0.0).toDouble(),
-      poidsTP: (map['poidsTP'] ?? 0.0).toDouble(),
-      poidsExam: (map['poidsExam'] ?? 0.6).toDouble(),
-      poidsTDsansTP: (map['poidsTDsansTP'] ?? 0.4).toDouble(),
-      poidsExamSansTP: (map['poidsExamSansTP'] ?? 0.6).toDouble(),
-      seuilMatiere: (map['seuilMatiere'] ?? 10.0).toDouble(),
-      seuilModule: (map['seuilModule'] ?? 10.0).toDouble(),
-      seuilSemestre: (map['seuilSemestre'] ?? 10.0).toDouble(),
-      creditsMinSemestre: map['creditsMinSemestre'] ?? 12,
-      tauxAbsenceMax: (map['tauxAbsenceMax'] ?? 25.0).toDouble(),
-      mentions: map['mentions'] ?? {
-        'tb': 16,
-        'bien': 14,
-        'ab': 12,
-        'passable': 10,
-      },
+      poidsTD: lireDouble(map['poidsTD']) ?? 0.3,
+      poidsTP: lireDouble(map['poidsTP']) ?? 0.2,
+      poidsExam: lireDouble(map['poidsExam']) ?? 0.5,
+      poidsTDsansTP: lireDouble(map['poidsTDsansTP']) ?? 0.4,
+      poidsExamSansTP: lireDouble(map['poidsExamSansTP']) ?? 0.6,
+      seuilMatiere: lireDouble(map['seuilMatiere']) ?? 8.0,
+      seuilModule: lireDouble(map['seuilModule']) ?? 10.0,
+      seuilSemestre: lireDouble(map['seuilSemestre']) ?? 10.0,
+      creditsMinSemestre: lireInt(map['creditsMinSemestre']) ?? 12,
+      tauxAbsenceMax: lireDouble(map['tauxAbsenceMax']) ?? 25.0,
+      mentions: map['mentions'] is Map
+          ? Map<String, dynamic>.from(map['mentions'])
+          : const {
+              'tb': 16,
+              'bien': 14,
+              'ab': 12,
+              'passable': 10,
+            },
     );
   }
 

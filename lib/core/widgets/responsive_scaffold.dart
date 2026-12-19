@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../constants/app_colors.dart';
+import 'ui.dart';
 
 // Breakpoint pour la version web/desktop
 const double _kWebBreakpoint = 900.0;
@@ -83,8 +83,8 @@ class AppSidebar extends StatelessWidget {
                         color: Colors.white.withAlpha(200), fontSize: 12)),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white.withAlpha(20),
                     borderRadius: BorderRadius.circular(8),
@@ -130,13 +130,12 @@ class AppSidebar extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               onTap: onLogout,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppColors.danger.withAlpha(10),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                      color: AppColors.danger.withAlpha(40)),
+                  border: Border.all(color: AppColors.danger.withAlpha(40)),
                 ),
                 child: const Row(
                   children: [
@@ -169,7 +168,7 @@ class _SidebarItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: () => context.go(item.route),
+        onTap: item.selected ? null : () => context.ouvrir(item.route),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -187,76 +186,19 @@ class _SidebarItem extends StatelessWidget {
                       ? AppColors.primary
                       : context.textSecondaryColor),
               const SizedBox(width: 12),
-              Text(item.label,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: item.selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: item.selected
-                          ? AppColors.primary
-                          : context.textPrimaryColor)),
+              Expanded(
+                  child: Text(item.label,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              item.selected ? FontWeight.w700 : FontWeight.w500,
+                          color: item.selected
+                              ? AppColors.primary
+                              : context.textPrimaryColor))),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-// ── Scaffold responsive ───────────────────────────────────────────────────────
-/// Wrapper qui affiche une sidebar sur grands écrans, bottom nav sur mobile.
-class ResponsiveScaffold extends StatelessWidget {
-  final Widget body;
-  final PreferredSizeWidget? appBar;
-  final Widget? bottomNavigationBar;
-  final List<NavItem> sidebarItems;
-  final LinearGradient sidebarGradient;
-  final String roleName;
-  final String userName;
-  final VoidCallback onLogout;
-  final Color? backgroundColor;
-
-  const ResponsiveScaffold({
-    super.key,
-    required this.body,
-    required this.sidebarItems,
-    required this.sidebarGradient,
-    required this.roleName,
-    required this.userName,
-    required this.onLogout,
-    this.appBar,
-    this.bottomNavigationBar,
-    this.backgroundColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = isWide(context);
-
-    if (wide) {
-      return Scaffold(
-        backgroundColor: backgroundColor ?? context.bgColor,
-        body: Row(
-          children: [
-            AppSidebar(
-              items: sidebarItems,
-              headerGradient: sidebarGradient,
-              roleName: roleName,
-              userName: userName,
-              onLogout: onLogout,
-            ),
-            Expanded(child: body),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: backgroundColor ?? context.bgColor,
-      appBar: appBar,
-      bottomNavigationBar: bottomNavigationBar,
-      body: body,
     );
   }
 }

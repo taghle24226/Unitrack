@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 class DevoirModel {
   final String id;
   final String matiereId;
@@ -9,6 +11,9 @@ class DevoirModel {
   final String? fichierConsigne;
   final DateTime deadline;
   final String typeNote;
+  final String enseignantId;
+  final String promoId;
+  final DateTime? createdAt;
 
   const DevoirModel({
     required this.id,
@@ -19,6 +24,9 @@ class DevoirModel {
     this.fichierConsigne,
     required this.deadline,
     required this.typeNote,
+    this.enseignantId = '',
+    this.promoId = '',
+    this.createdAt,
   });
 
   factory DevoirModel.fromMap(Map<String, dynamic> map, String docId) {
@@ -29,8 +37,11 @@ class DevoirModel {
       titre: map['titre'] ?? '',
       consigne: map['consigne'] ?? '',
       fichierConsigne: map['fichierConsigne'],
-      deadline: (map['deadline'] as Timestamp).toDate(),
+      deadline: lireDate(map['deadline']) ?? dateInconnue,
       typeNote: map['typeNote'] ?? 'examen',
+      enseignantId: map['enseignantId'] ?? '',
+      promoId: map['promoId'] ?? '',
+      createdAt: lireDate(map['createdAt']),
     );
   }
 
@@ -42,5 +53,8 @@ class DevoirModel {
         if (fichierConsigne != null) 'fichierConsigne': fichierConsigne,
         'deadline': Timestamp.fromDate(deadline),
         'typeNote': typeNote,
+        'enseignantId': enseignantId,
+        'promoId': promoId,
+        if (createdAt != null) 'createdAt': Timestamp.fromDate(createdAt!),
       };
 }

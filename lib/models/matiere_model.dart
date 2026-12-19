@@ -1,3 +1,5 @@
+import 'parse.dart';
+
 enum StatutMatiere { active, archivee }
 
 enum RaisonArchivage { validee, manuelle }
@@ -7,6 +9,12 @@ class MatiereModel {
   final String moduleId;
   final String enseignantId;
   final String nom;
+  final String enseignantNom;
+
+  /// Promotion (« RSS_L2 ») et semestre (« S1 ») recopiés depuis le module pour
+  /// que l'étudiant charge ses matières en une seule requête.
+  final String promoId;
+  final String semestre;
   final int credits;
   final int coefficient;
   final bool aTP;
@@ -19,6 +27,9 @@ class MatiereModel {
     required this.moduleId,
     required this.enseignantId,
     required this.nom,
+    this.enseignantNom = '',
+    this.promoId = '',
+    this.semestre = '',
     required this.credits,
     required this.coefficient,
     required this.aTP,
@@ -26,6 +37,14 @@ class MatiereModel {
     this.archiveeRaison,
     this.formulaOverride,
   });
+
+  /// Abréviation affichée dans les pastilles (« Algorithmique » → « ALG »).
+  String get code {
+    final lettres = nom.replaceAll(RegExp(r'[^A-Za-zÀ-ÿ0-9]'), '');
+    return lettres
+        .substring(0, lettres.length < 3 ? lettres.length : 3)
+        .toUpperCase();
+  }
 
   bool get estActive => statut == StatutMatiere.active;
 
@@ -35,8 +54,11 @@ class MatiereModel {
       moduleId: map['moduleId'] ?? '',
       enseignantId: map['enseignantId'] ?? '',
       nom: map['nom'] ?? '',
-      credits: map['credits'] ?? 0,
-      coefficient: map['coefficient'] ?? 1,
+      enseignantNom: map['enseignantNom'] ?? '',
+      promoId: map['promoId'] ?? '',
+      semestre: map['semestre'] ?? '',
+      credits: lireInt(map['credits']) ?? 0,
+      coefficient: lireInt(map['coefficient']) ?? 1,
       aTP: map['aTP'] ?? false,
       statut: StatutMatiere.values.firstWhere(
         (s) => s.name == map['statut'],
@@ -48,7 +70,9 @@ class MatiereModel {
               orElse: () => RaisonArchivage.manuelle,
             )
           : null,
-      formulaOverride: map['formulaOverride'],
+      formulaOverride: map['formulaOverride'] is Map
+          ? Map<String, dynamic>.from(map['formulaOverride'])
+          : null,
     );
   }
 
@@ -56,6 +80,9 @@ class MatiereModel {
         'moduleId': moduleId,
         'enseignantId': enseignantId,
         'nom': nom,
+        'enseignantNom': enseignantNom,
+        'promoId': promoId,
+        'semestre': semestre,
         'credits': credits,
         'coefficient': coefficient,
         'aTP': aTP,

@@ -1,217 +1,237 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/ui.dart';
+import '../../../models/promo.dart';
+import '../../../models/resultat_model.dart';
+import '../../../models/user_model.dart';
+
+typedef Apercu = ({
+  List<(UserModel, ResultatModel)> lignes,
+  int incomplets,
+  int matieres,
+});
+
+typedef CleApercu = ({Promo promo, String semestre});
+
+/// Résultats calculés à partir des notes saisies, avant publication.
+final apercuResultatsProvider =
+    FutureProvider.autoDispose.family<Apercu, CleApercu>((ref, cle) async {
+  final calcul = ref.watch(calculProvider);
+  final repo = ref.watch(repositoryProvider);
+  final (etudiants, toutes, config) = await (
+    ref.watch(etudiantsPromoProvider(cle.promo).future),
+    ref.watch(matieresPromoProvider(cle.promo).future),
+    ref.watch(configCalculProvider.future),
+  ).wait;
+  final matieres = toutes.where((m) => m.semestre == cle.semestre).toList();
+  if (matieres.isEmpty) {
+    return (lignes: <(UserModel, ResultatModel)>[], incomplets: 0, matieres: 0);
+  }
+  final (notes, absences) =
+      await repo.notesEtAbsences([for (final m in matieres) m.id]);
+  final maintenant = DateTime.now();
+  final parCle = {for (final n in notes) (n.etudiantId, n.matiereId): n};
+  return (
+    lignes: [
+      for (final e in etudiants)
+        (
+          e,
+          calcul.calculerResultat(
+            etudiantId: e.uid,
+            semestre: cle.semestre,
+            anneeUniv: Semestre.anneeUniversitaire(maintenant),
+            matieres: matieres,
+            notes: notes,
+            absences: absences,
+            config: config,
+            publieAt: maintenant,
+          ),
+        ),
+    ],
+    incomplets: etudiants
+        .where((e) => matieres
+            .any((m) => calcul.notesManquantes(parCle[(e.uid, m.id)], m)))
+        .length,
+    matieres: matieres.length,
+  );
+});
 
 class PublierResultatsScreen extends ConsumerStatefulWidget {
   const PublierResultatsScreen({super.key});
 
   @override
-  ConsumerState<PublierResultatsScreen> createState() => _PublierResultatsScreenState();
+  ConsumerState<PublierResultatsScreen> createState() =>
+      _PublierResultatsScreenState();
 }
 
-class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen> {
-  String _filiere = 'RSS - L2';
-  String _semestre = 'Semestre 1';
-  bool _loading = false;
-  bool _publie = false;
+class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
+    with SoumissionMixin {
+  CleApercu _cle = (promo: Promo.toutes.first, semestre: 'S1');
 
-  static const _filieres = ['RSS - L2', 'DSI - L2', 'DWM - L2', 'CB - M1', 'IA - M1'];
-  static const _semestres = ['Semestre 1', 'Semestre 2'];
+  static Color _couleur(String statut) => switch (statut) {
+        'Admis' => AppColors.success,
+        'Rattrapage' => AppColors.amber,
+        _ => AppColors.danger,
+      };
 
-  static const _stats = [
-    {'nom': 'Benali Sara', 'moyenne': 14.5, 'mention': 'Bien', 'statut': 'Admis'},
-    {'nom': 'Cherif Karim', 'moyenne': 16.0, 'mention': 'Très Bien', 'statut': 'Admis'},
-    {'nom': 'Djebbar Lina', 'moyenne': 11.5, 'mention': 'Assez Bien', 'statut': 'Admis'},
-    {'nom': 'Hamdi Youcef', 'moyenne': 9.0, 'mention': 'Insuffisant', 'statut': 'Rattrapage'},
-    {'nom': 'Mansouri Rima', 'moyenne': 13.0, 'mention': 'Assez Bien', 'statut': 'Admis'},
-    {'nom': 'Ouali Mehdi', 'moyenne': 7.5, 'mention': 'Insuffisant', 'statut': 'Ajourné'},
-  ];
-
-  int get _admis => _stats.where((s) => s['statut'] == 'Admis').length;
-  int get _rattrapage => _stats.where((s) => s['statut'] == 'Rattrapage').length;
-  int get _ajourne => _stats.where((s) => s['statut'] == 'Ajourné').length;
-
-  Future<void> _publier() async {
-    setState(() => _loading = true);
-    await Future.delayed(const Duration(seconds: 2));
-    setState(() { _loading = false; _publie = true; });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Résultats publiés ! Les étudiants peuvent maintenant consulter leurs notes.'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: const Text('Publier les résultats'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_rounded), onPressed: () => context.go(AppRoutes.dashboardScolarite)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Sélection filière/semestre
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: _filiere,
-                  decoration: const InputDecoration(labelText: 'Filière', prefixIcon: Icon(Icons.school_rounded)),
-                  items: _filieres.map((f) => DropdownMenuItem(value: f, child: Text(f, style: const TextStyle(fontSize: 13)))).toList(),
-                  onChanged: (v) => setState(() => _filiere = v!),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: _semestre,
-                  decoration: const InputDecoration(labelText: 'Semestre'),
-                  items: _semestres.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                  onChanged: (v) => setState(() => _semestre = v!),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          // Stats globales
-          Row(
-            children: [
-              _StatCard(label: 'Admis', count: _admis, color: AppColors.success, icon: Icons.check_circle_rounded),
-              const SizedBox(width: 8),
-              _StatCard(label: 'Rattrapage', count: _rattrapage, color: AppColors.warning, icon: Icons.refresh_rounded),
-              const SizedBox(width: 8),
-              _StatCard(label: 'Ajourné', count: _ajourne, color: AppColors.danger, icon: Icons.cancel_rounded),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          // Liste étudiants
-          Row(
-            children: [
-              Container(width: 4, height: 20, decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(width: 8),
-              const Text('Récapitulatif des résultats', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          ..._stats.map((s) {
-            final statut = s['statut'] as String;
-            final moy = s['moyenne'] as double;
-            final statutColor = switch (statut) {
-              'Admis'     => AppColors.success,
-              'Rattrapage' => AppColors.warning,
-              _           => AppColors.danger,
-            };
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: context.surfaceColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: statutColor.withAlpha(50)),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: statutColor.withAlpha(20),
-                      child: Text(
-                        (s['nom'] as String).split(' ').map((w) => w[0]).take(2).join(),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: statutColor),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s['nom'] as String, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: context.textPrimaryColor)),
-                          Text(s['mention'] as String, style: TextStyle(fontSize: 11, color: context.textSecondaryColor)),
-                        ],
-                      ),
-                    ),
-                    Text('${moy.toStringAsFixed(2)}/20', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.noteColor(moy))),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: statutColor.withAlpha(20), borderRadius: BorderRadius.circular(6)),
-                      child: Text(statut, style: TextStyle(color: statutColor, fontSize: 11, fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-
-          const SizedBox(height: 28),
-
-          if (_publie)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.successLight, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.success.withAlpha(80))),
-              child: const Row(
-                children: [
-                  Icon(Icons.check_circle_rounded, color: AppColors.success),
-                  SizedBox(width: 12),
-                  Text('Résultats publiés avec succès !', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
-                ],
-              ),
-            )
-          else
-            SizedBox(
-              height: 50,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(12)),
-                child: ElevatedButton.icon(
-                  onPressed: _loading ? null : _publier,
-                  icon: _loading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.publish_rounded, color: Colors.white),
-                  label: const Text('Publier les résultats', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                ),
-              ),
-            ),
-        ],
-      ),
+  Future<void> _publier(Apercu apercu) async {
+    final n = apercu.lignes.length;
+    final accord = await confirmer(
+      context,
+      titre: 'Publier les résultats ?',
+      message: '$n étudiant${n > 1 ? 's' : ''} de ${_cle.promo.label} '
+          '${n > 1 ? 'verront leur' : 'verra son'} bulletin du '
+          '${Semestre.label(_cle.semestre).toLowerCase()}.'
+          '${apercu.incomplets > 0 ? '\n\nAttention : ${apercu.incomplets} dossier${apercu.incomplets > 1 ? 's sont incomplets' : ' est incomplet'}. Chaque note absente compte pour 0.' : ''}'
+          '\n\nUne nouvelle publication remplace la précédente.',
+      action: 'Publier',
+      danger: apercu.incomplets > 0,
+    );
+    if (!accord || !mounted) return;
+    await soumettre(
+      () => ref
+          .read(repositoryProvider)
+          .publierResultats([for (final (_, r) in apercu.lignes) r]),
+      succes: 'Résultats publiés',
     );
   }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final int count;
-  final Color color;
-  final IconData icon;
-  const _StatCard({required this.label, required this.count, required this.color, required this.icon});
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-        decoration: BoxDecoration(color: color.withAlpha(15), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withAlpha(50))),
-        child: Column(
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: context.bgColor,
+        appBar: barreApp('Publier les résultats',
+            accueil: AppRoutes.dashboardScolarite),
+        body: Column(
           children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 4),
-            Text('$count', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 20)),
-            Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w500)),
+            Padding(
+              padding: margesPage(context).copyWith(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SelecteurPromo(
+                    promo: _cle.promo,
+                    onChange: envoi
+                        ? null
+                        : (p) => setState(
+                            () => _cle = (promo: p, semestre: _cle.semestre)),
+                  ),
+                  const SizedBox(height: 10),
+                  ChoixPastilles<String>(
+                    options: [
+                      for (final s in Semestre.tous) (s, Semestre.label(s)),
+                    ],
+                    valeur: _cle.semestre,
+                    onChange: envoi
+                        ? null
+                        : (s) => setState(
+                            () => _cle = (promo: _cle.promo, semestre: s)),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: VueAsync(
+                valeur: ref.watch(apercuResultatsProvider(_cle)),
+                reessayer: () => ref.invalidate(apercuResultatsProvider(_cle)),
+                contenu: _apercu,
+              ),
+            ),
           ],
         ),
-      ),
+      );
+
+  Widget _apercu(Apercu apercu) {
+    if (apercu.matieres == 0) {
+      return EtatVide(
+        icone: Icons.book_rounded,
+        titre: 'Aucune matière pour ce semestre',
+        message: 'Créez d\'abord les modules et matières de cette promotion.',
+        action: OutlinedButton(
+          onPressed: () => context.ouvrir(AppRoutes.credits),
+          child: const Text('Gérer les matières'),
+        ),
+      );
+    }
+    if (apercu.lignes.isEmpty) {
+      return const EtatVide(
+          icone: Icons.groups_rounded,
+          titre: 'Aucun étudiant dans cette promotion');
+    }
+    int nombre(String statut) =>
+        apercu.lignes.where((l) => l.$2.statut == statut).length;
+    return ListView(
+      padding: margesPage(context),
+      children: [
+        Row(children: [
+          for (final (i, s)
+              in const ['Admis', 'Rattrapage', 'Ajourné'].indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Compteur(label: s, valeur: '${nombre(s)}', couleur: _couleur(s)),
+          ],
+        ]),
+        const SizedBox(height: 14),
+        if (apercu.incomplets > 0)
+          BandeauInfo(
+            '${apercu.incomplets} dossier${apercu.incomplets > 1 ? 's' : ''} avec des '
+            'notes manquantes. Une note absente compte pour 0.',
+            icone: Icons.warning_amber_rounded,
+            couleur: AppColors.amber,
+          ),
+        const SizedBox(height: 18),
+        const TitreSection('Récapitulatif'),
+        const SizedBox(height: 10),
+        for (final (etudiant, r) in apercu.lignes)
+          Carte(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Avatar(etudiant.nomComplet),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(etudiant.nomComplet,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: context.textPrimaryColor)),
+                      Text('${r.mention} · ${r.credits} crédits',
+                          style: TextStyle(
+                              fontSize: 12, color: context.textSecondaryColor)),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(r.moyenneGenerale.toStringAsFixed(2),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: context.textPrimaryColor)),
+                    const SizedBox(height: 3),
+                    Etiquette(r.statut, couleur: _couleur(r.statut)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 16),
+        GradientButton(
+          label: 'Publier les résultats',
+          icone: Icons.publish_rounded,
+          gradient: AppColors.successGradient,
+          chargement: envoi,
+          onPressed: () => _publier(apercu),
+        ),
+      ],
     );
   }
 }

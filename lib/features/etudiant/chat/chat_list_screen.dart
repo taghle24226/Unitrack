@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/dates.dart';
+import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/ui.dart';
+import '../../../models/salle_chat_model.dart';
+import '../../auth/providers/session_provider.dart';
+
+(IconData, Color, String) apparenceSalle(TypeSalle type) => switch (type) {
+      TypeSalle.promo => (Icons.group_rounded, AppColors.primary, 'Promotion'),
+      TypeSalle.matiere => (Icons.book_rounded, AppColors.success, 'Matière'),
+      TypeSalle.groupeRevision => (
+          Icons.people_rounded,
+          AppColors.secondary,
+          'Groupe de révision'
+        ),
+    };
 
 class ChatListScreen extends ConsumerStatefulWidget {
   const ChatListScreen({super.key});
@@ -12,197 +27,242 @@ class ChatListScreen extends ConsumerStatefulWidget {
   ConsumerState<ChatListScreen> createState() => _ChatListScreenState();
 }
 
-class _ChatListScreenState extends ConsumerState<ChatListScreen> {
-  String _filtre = 'Tous';
+class _ChatListScreenState extends ConsumerState<ChatListScreen>
+    with SoumissionMixin {
+  TypeSalle? _filtre;
+  bool _recherche = false;
+  String _texte = '';
 
-  static final _salles = [
-    {'id': '1', 'nom': 'Promo L2 RSS', 'type': 'promo', 'dernierMsg': 'Prof: Le cours de demain est annulé', 'heure': '10:42', 'nonLus': 3, 'icon': Icons.group_rounded},
-    {'id': '2', 'nom': 'Algorithmique – TD', 'type': 'matiere', 'dernierMsg': 'Quelqu\'un a le corrigé de l\'exo 4 ?', 'heure': '09:15', 'nonLus': 0, 'icon': Icons.book_rounded},
-    {'id': '3', 'nom': 'Groupe révision BDD', 'type': 'revision', 'dernierMsg': 'On se retrouve à 14h en salle B', 'heure': 'Hier', 'nonLus': 1, 'icon': Icons.people_rounded},
-    {'id': '4', 'nom': 'Réseaux – Cours', 'type': 'matiere', 'dernierMsg': 'Le TP est reporté à jeudi', 'heure': 'Hier', 'nonLus': 0, 'icon': Icons.wifi_rounded},
-    {'id': '5', 'nom': 'Groupe projet SE', 'type': 'revision', 'dernierMsg': 'Moi: J\'ai push les modifications', 'heure': 'Lun', 'nonLus': 0, 'icon': Icons.code_rounded},
-  ];
-
-  List<Map<String, dynamic>> get _sallesFiltrees {
-    if (_filtre == 'Tous') return _salles;
-    final map = {'Promo': 'promo', 'Matières': 'matiere', 'Révision': 'revision'};
-    return _salles.where((s) => s['type'] == map[_filtre]).toList();
+  Future<void> _creerGroupe() async {
+    final nom = await showDialog<String>(
+        context: context, builder: (_) => const _DialogueGroupe());
+    final promo = ref.read(promoProvider);
+    final uid = ref.read(currentUserProvider).valueOrNull?.uid;
+    if (nom == null || promo == null || uid == null || !mounted) return;
+    await soumettre(
+      () => ref.read(repositoryProvider).creerGroupe(nom, promo, uid),
+      succes: 'Groupe créé',
+    );
   }
-
-  Color _colorForType(String type) => switch (type) {
-    'promo'    => AppColors.primary,
-    'matiere'  => AppColors.success,
-    'revision' => AppColors.secondary,
-    _          => AppColors.primary,
-  };
 
   @override
   Widget build(BuildContext context) {
-    final salles = _sallesFiltrees;
-
     return Scaffold(
       backgroundColor: context.bgColor,
       appBar: AppBar(
-        title: const Text('Messages'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => context.go(AppRoutes.dashboardEtudiant),
-        ),
+        leading: const AppBackButton(accueil: AppRoutes.dashboardEtudiant),
+        title: _recherche
+            ? TextField(
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (v) => setState(() => _texte = v),
+                decoration: const InputDecoration(
+                    hintText: 'Rechercher une conversation', isDense: true),
+              )
+            : const Text('Messages'),
         actions: [
-          IconButton(icon: const Icon(Icons.search_rounded), onPressed: () {}),
+          IconButton(
+            tooltip: _recherche ? 'Fermer la recherche' : 'Rechercher',
+            icon: Icon(_recherche ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: () => setState(() {
+              _recherche = !_recherche;
+              _texte = '';
+            }),
+          ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: envoi ? null : _creerGroupe,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.group_add_rounded),
+        label: const Text('Groupe'),
       ),
       body: Column(
         children: [
-          // Filtres
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(
-              children: ['Tous', 'Promo', 'Matières', 'Révision'].map((label) {
-                final selected = _filtre == label;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _filtre = label),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                      decoration: BoxDecoration(
-                        gradient: selected ? AppColors.primaryGradient : null,
-                        color: selected ? null : context.surfaceColor,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: selected ? Colors.transparent : context.borderColor),
-                      ),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: selected ? Colors.white : context.textSecondaryColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: ChoixPastilles<TypeSalle?>(
+              options: const [
+                (null, 'Tous'),
+                (TypeSalle.promo, 'Promo'),
+                (TypeSalle.matiere, 'Matières'),
+                (TypeSalle.groupeRevision, 'Révision'),
+              ],
+              valeur: _filtre,
+              onChange: (v) => setState(() => _filtre = v),
             ),
           ),
-
-          // Liste
           Expanded(
-            child: salles.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.chat_bubble_outline_rounded, size: 48, color: AppColors.textHint),
-                        const SizedBox(height: 12),
-                        Text('Aucune conversation dans "$_filtre"',
-                            style: TextStyle(color: context.textSecondaryColor)),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: salles.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, i) {
-                      final s = salles[i];
-                      final nonLus = s['nonLus'] as int;
-                      final color = _colorForType(s['type'] as String);
-                      return GestureDetector(
-                        onTap: () => context.go('/chat/${s['id']}'),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: context.surfaceColor,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: nonLus > 0 ? color.withAlpha(80) : context.borderColor,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [color, color.withAlpha(180)],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Icon(s['icon'] as IconData, color: Colors.white, size: 22),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            s['nom'] as String,
-                                            style: TextStyle(
-                                              fontWeight: nonLus > 0 ? FontWeight.w700 : FontWeight.w600,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          s['heure'] as String,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: nonLus > 0 ? color : AppColors.textHint,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            s['dernierMsg'] as String,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: nonLus > 0 ? context.textPrimaryColor : context.textSecondaryColor,
-                                              fontWeight: nonLus > 0 ? FontWeight.w500 : FontWeight.normal,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        if (nonLus > 0)
-                                          Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                                            child: Center(
-                                              child: Text(
-                                                '$nonLus',
-                                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+            child: VueAsync(
+              valeur: ref.watch(sallesProvider),
+              reessayer: () => ref.invalidate(mesSallesProvider),
+              contenu: _liste,
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _liste(List<SalleChatModel> toutes) {
+    final cherche = _texte.trim().toLowerCase();
+    final salles = [
+      for (final s in toutes)
+        if ((_filtre == null || s.type == _filtre) &&
+            s.nom.toLowerCase().contains(cherche))
+          s,
+    ];
+    if (salles.isEmpty) {
+      return EtatVide(
+        icone: Icons.chat_bubble_outline_rounded,
+        titre: cherche.isEmpty ? 'Aucune conversation' : 'Aucun résultat',
+        message: cherche.isEmpty && _filtre == TypeSalle.groupeRevision
+            ? 'Créez un groupe avec le bouton ci-dessous.'
+            : null,
+      );
+    }
+    final uid = ref.watch(currentUserProvider).valueOrNull?.uid;
+    final lues = ref.watch(sallesLuesProvider).valueOrNull ?? const {};
+    final marges = margesPage(context, haut: 0);
+    return ListView(
+      // La dernière conversation ne doit pas rester sous le bouton flottant.
+      padding: marges.copyWith(bottom: marges.bottom + 72),
+      children: [
+        for (final s in salles)
+          _CarteSalle(salle: s, nonLue: salleNonLue(s, uid, lues)),
+      ],
+    );
+  }
+}
+
+class _CarteSalle extends StatelessWidget {
+  final SalleChatModel salle;
+  final bool nonLue;
+  const _CarteSalle({required this.salle, required this.nonLue});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icone, couleur, _) = apparenceSalle(salle.type);
+    return Carte(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(14),
+      bordure: nonLue ? couleur.withAlpha(110) : null,
+      onTap: () => context.ouvrir('/chat/${salle.id}'),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+                gradient: degrade(couleur),
+                borderRadius: BorderRadius.circular(14)),
+            child: Icon(icone, color: Colors.white, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(salle.nom,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontWeight: nonLue ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 14,
+                        color: context.textPrimaryColor)),
+                const SizedBox(height: 3),
+                Text(salle.dernierMessage ?? 'Aucun message',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            nonLue ? FontWeight.w600 : FontWeight.normal,
+                        color: nonLue
+                            ? context.textPrimaryColor
+                            : context.textSecondaryColor)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (salle.dernierMessageAt != null)
+                Text(dateMessage(salle.dernierMessageAt!),
+                    style:
+                        TextStyle(fontSize: 11, color: context.textHintColor)),
+              if (nonLue) ...[
+                const SizedBox(height: 6),
+                Semantics(
+                  label: 'Non lu',
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration:
+                        BoxDecoration(color: couleur, shape: BoxShape.circle),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DialogueGroupe extends StatefulWidget {
+  const _DialogueGroupe();
+
+  @override
+  State<_DialogueGroupe> createState() => _DialogueGroupeState();
+}
+
+class _DialogueGroupeState extends State<_DialogueGroupe> {
+  final _cle = GlobalKey<FormState>();
+  final _nom = TextEditingController();
+
+  void _valider() {
+    if (_cle.currentState!.validate()) Navigator.pop(context, _nom.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Nouveau groupe de révision'),
+        content: Form(
+          key: _cle,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Il sera ouvert à toute votre promotion.'),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _nom,
+                autofocus: true,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Nom du groupe'),
+                validator: Valider.requis,
+                onFieldSubmitted: (_) => _valider(),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Annuler')),
+          FilledButton(onPressed: _valider, child: const Text('Créer')),
+        ],
+      );
+
+  @override
+  void dispose() {
+    _nom.dispose();
+    super.dispose();
   }
 }

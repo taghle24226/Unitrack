@@ -1,433 +1,400 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/dates.dart';
+import '../../../core/widgets/fichiers.dart';
+import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/ui.dart';
+import '../../../models/cours_model.dart';
+import '../../../models/matiere_model.dart';
 
-class MatiereDetailScreen extends ConsumerStatefulWidget {
+class MatiereDetailScreen extends ConsumerWidget {
   final String id;
   const MatiereDetailScreen({super.key, required this.id});
 
   @override
-  ConsumerState<MatiereDetailScreen> createState() => _MatiereDetailScreenState();
-}
-
-class _MatiereDetailScreenState extends ConsumerState<MatiereDetailScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  // Static module data
-  static const _modules = {
-    '0': {
-      'nom': 'Mathématiques',
-      'enseignant': 'Dr. Bensalem Farid',
-      'credits': 6,
-      'coeff': 3,
-      'colorIdx': 0,
-      'description': 'Algèbre linéaire, analyse numérique, probabilités et statistiques appliquées à l\'informatique.',
-    },
-    '1': {
-      'nom': 'Algorithmique',
-      'enseignant': 'Dr. Hamidouche Leila',
-      'credits': 5,
-      'coeff': 3,
-      'colorIdx': 1,
-      'description': 'Structures de données avancées, algorithmes de tri et de recherche, complexité algorithmique.',
-    },
-    '2': {
-      'nom': 'Réseaux',
-      'enseignant': 'Dr. Kaci Mohamed',
-      'credits': 4,
-      'coeff': 2,
-      'colorIdx': 2,
-      'description': 'Protocoles TCP/IP, modèle OSI, routage, commutation et sécurité réseau.',
-    },
-    '3': {
-      'nom': 'Bases de données',
-      'enseignant': 'Dr. Zerrouk Amina',
-      'credits': 4,
-      'coeff': 2,
-      'colorIdx': 3,
-      'description': 'Modèle relationnel, SQL avancé, optimisation de requêtes, bases de données NoSQL.',
-    },
-    '4': {
-      'nom': 'Systèmes d\'exploitation',
-      'enseignant': 'Dr. Belhadj Omar',
-      'credits': 5,
-      'coeff': 3,
-      'colorIdx': 4,
-      'description': 'Gestion de processus, mémoire virtuelle, systèmes de fichiers, programmation système.',
-    },
-    '5': {
-      'nom': 'Anglais technique',
-      'enseignant': 'Mr. Aissaoui Sofiane',
-      'credits': 2,
-      'coeff': 1,
-      'colorIdx': 5,
-      'description': 'Communication professionnelle, rédaction de rapports techniques, présentations en anglais.',
-    },
-  };
-
-  static const _cours = [
-    {'titre': 'Introduction & Notions de base', 'date': '02 Mar 2026', 'duree': '2h', 'type': 'Cours'},
-    {'titre': 'Structures fondamentales', 'date': '09 Mar 2026', 'duree': '2h', 'type': 'Cours'},
-    {'titre': 'TD 1 — Exercices d\'application', 'date': '12 Mar 2026', 'duree': '1h30', 'type': 'TD'},
-    {'titre': 'Approfondissement & Cas complexes', 'date': '16 Mar 2026', 'duree': '2h', 'type': 'Cours'},
-    {'titre': 'TP 1 — Mise en pratique', 'date': '19 Mar 2026', 'duree': '2h', 'type': 'TP'},
-    {'titre': 'TD 2 — Problèmes avancés', 'date': '26 Mar 2026', 'duree': '1h30', 'type': 'TD'},
-    {'titre': 'TP 2 — Projet partiel', 'date': '02 Avr 2026', 'duree': '2h', 'type': 'TP'},
-    {'titre': 'TP 3 — Tri rapide', 'date': '09 Avr 2026', 'duree': '2h', 'type': 'TP'},
-  ];
-
-  static const _notes = [
-    {'type': 'TD', 'label': 'TD 1', 'note': 15.0, 'coeff': 1},
-    {'type': 'TD', 'label': 'TD 2', 'note': 13.5, 'coeff': 1},
-    {'type': 'TP', 'label': 'TP 1', 'note': 16.0, 'coeff': 1},
-    {'type': 'TP', 'label': 'TP 2', 'note': 14.0, 'coeff': 1},
-    {'type': 'Examen', 'label': 'Exam Mi-parcours', 'note': 12.0, 'coeff': 2},
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  double get _moyenne {
-    double total = 0;
-    int coeffTotal = 0;
-    for (final n in _notes) {
-      final coeff = n['coeff'] as int;
-      total += (n['note'] as double) * coeff;
-      coeffTotal += coeff;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final matieres = ref.watch(mesMatieresProvider);
+    final matiere = matieres.valueOrNull?.where((m) => m.id == id).firstOrNull;
+    if (matiere == null) {
+      return Scaffold(
+        backgroundColor: context.bgColor,
+        appBar: barreApp('Matière', accueil: AppRoutes.matieres),
+        body: VueAsync(
+          valeur: matieres,
+          reessayer: () => ref.invalidate(mesMatieresProvider),
+          contenu: (_) => const EtatVide(
+            icone: Icons.search_off_rounded,
+            titre: 'Matière introuvable',
+            message: 'Elle ne fait plus partie de votre promotion.',
+          ),
+        ),
+      );
     }
-    return coeffTotal > 0 ? total / coeffTotal : 0;
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final module = _modules[widget.id] ?? _modules['0']!;
-    final colorIdx = module['colorIdx'] as int;
-    final color = AppColors.moduleColors[colorIdx % AppColors.moduleColors.length];
-    final moy = _moyenne;
-
-    return Scaffold(
-      backgroundColor: context.bgColor,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white),
-              onPressed: () => context.go(AppRoutes.matieres),
+    final couleur = couleurPour(matiere.id);
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        backgroundColor: context.bgColor,
+        body: Column(
+          children: [
+            _Entete(matiere: matiere, couleur: couleur),
+            Material(
+              color: context.surfaceColor,
+              child: TabBar(
+                indicatorColor: couleur,
+                labelColor: context.encre(couleur),
+                unselectedLabelColor: context.textSecondaryColor,
+                labelStyle:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                tabs: const [
+                  Tab(text: 'Cours'),
+                  Tab(text: 'Notes'),
+                  Tab(text: 'Infos'),
+                ],
+              ),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [color, color.withAlpha(180)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(30),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            '${module['credits']} ECTS · Coeff. ${module['coeff']}',
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          module['nom'] as String,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 22),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(Icons.person_rounded, color: Colors.white70, size: 14),
-                            const SizedBox(width: 4),
-                            Text(module['enseignant'] as String, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: TabBarView(
+                  children: [
+                    _OngletCours(matiere.id),
+                    _OngletNotes(matiere, couleur),
+                    _OngletInfos(matiere, couleur),
+                  ],
                 ),
               ),
             ),
-            bottom: TabBar(
-              controller: _tabController,
-              indicatorColor: color,
-              labelColor: color,
-              unselectedLabelColor: context.textSecondaryColor,
-              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              tabs: const [
-                Tab(text: 'Cours'),
-                Tab(text: 'Notes'),
-                Tab(text: 'Infos'),
-              ],
-            ),
-          ),
-        ],
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-            _buildCours(color),
-            _buildNotes(color, moy),
-            _buildInfos(module, color),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildCours(Color color) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: _cours.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, i) {
-        final c = _cours[i];
-        final type = c['type'] as String;
-        final typeColor = switch (type) {
-          'TD' => AppColors.teal,
-          'TP' => AppColors.secondary,
-          _ => color,
-        };
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: context.surfaceColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: typeColor.withAlpha(40)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: typeColor.withAlpha(20), borderRadius: BorderRadius.circular(8)),
-                child: Text(type, style: TextStyle(color: typeColor, fontWeight: FontWeight.w700, fontSize: 11)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(c['titre'] as String, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: context.textPrimaryColor)),
-                    Text('${c['date']} · ${c['duree']}', style: TextStyle(fontSize: 11, color: context.textSecondaryColor)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
-            ],
-          ),
-        );
-      },
-    );
-  }
+class _Entete extends StatelessWidget {
+  final MatiereModel matiere;
+  final Color couleur;
+  const _Entete({required this.matiere, required this.couleur});
 
-  Widget _buildNotes(Color color, double moy) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Moyenne card
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [color, color.withAlpha(180)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Moyenne actuelle', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                    Text('${moy.toStringAsFixed(2)}/20', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 30, letterSpacing: -1)),
-                    Text(
-                      moy >= 16 ? 'Très Bien' : moy >= 14 ? 'Bien' : moy >= 12 ? 'Assez Bien' : moy >= 10 ? 'Passable' : 'Insuffisant',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white.withAlpha(30), shape: BoxShape.circle),
-                child: const Icon(Icons.bar_chart_rounded, color: Colors.white, size: 32),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        ..._notes.map((n) {
-          final note = n['note'] as double;
-          final noteColor = AppColors.noteColor(note);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: context.surfaceColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: noteColor.withAlpha(40)),
-              ),
-              child: Row(
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(gradient: degrade(couleur)),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 20, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: noteColor.withAlpha(20), borderRadius: BorderRadius.circular(8)),
-                    child: Text(n['type'] as String, style: TextStyle(color: noteColor, fontWeight: FontWeight.w700, fontSize: 11)),
+                  const AppBackButton(
+                      accueil: AppRoutes.matieres, color: Colors.white),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                            '${matiere.credits} ECTS · Coeff. ${matiere.coefficient}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
+                        Text(matiere.nom,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 22)),
+                        if (matiere.enseignantNom.isNotEmpty)
+                          Text(matiere.enseignantNom,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 13)),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(n['label'] as String, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: context.textPrimaryColor))),
-                  Text('Coeff. ${n['coeff']}', style: TextStyle(fontSize: 11, color: context.textSecondaryColor)),
-                  const SizedBox(width: 12),
-                  Text('${note.toStringAsFixed(1)}/20', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: noteColor)),
                 ],
               ),
             ),
+          ),
+        ),
+      );
+}
+
+class _OngletCours extends ConsumerWidget {
+  final String matiereId;
+  const _OngletCours(this.matiereId);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => VueAsync(
+        valeur: ref.watch(coursPubliesProvider(matiereId)),
+        reessayer: () => ref.invalidate(coursPubliesProvider(matiereId)),
+        contenu: (cours) => cours.isEmpty
+            ? const EtatVide(
+                icone: Icons.menu_book_rounded,
+                titre: 'Aucun cours publié',
+                message: 'Les cours apparaîtront ici dès leur publication.',
+              )
+            : ListView(
+                padding: margesPage(context, haut: 16),
+                children: [for (final c in cours) _CarteCours(c)],
+              ),
+      );
+}
+
+class _CarteCours extends StatelessWidget {
+  final CoursModel cours;
+  const _CarteCours(this.cours);
+
+  @override
+  Widget build(BuildContext context) => Carte(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          backgroundColor: context.surfaceColor,
+          builder: (_) => DetailCours(cours),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.menu_book_rounded, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(cours.titre,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: context.textPrimaryColor)),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      dateCourte(cours.createdAt),
+                      if (cours.fichiers.isNotEmpty)
+                        '${cours.fichiers.length} fichier${cours.fichiers.length > 1 ? 's' : ''}',
+                    ].join(' · '),
+                    style: TextStyle(
+                        fontSize: 12, color: context.textSecondaryColor),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.textHintColor),
+          ],
+        ),
+      );
+}
+
+/// Contenu complet d'un cours, partagé avec l'espace enseignant.
+class DetailCours extends StatelessWidget {
+  final CoursModel cours;
+  const DetailCours(this.cours, {super.key});
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+            20, 4, 20, 20 + MediaQuery.paddingOf(context).bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(cours.titre,
+                style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: context.textPrimaryColor)),
+            const SizedBox(height: 4),
+            Text(dateCourte(cours.createdAt),
+                style:
+                    TextStyle(fontSize: 12, color: context.textSecondaryColor)),
+            const SizedBox(height: 16),
+            SelectableText(cours.contenu,
+                style: TextStyle(
+                    fontSize: 14,
+                    height: 1.6,
+                    color: context.textPrimaryColor)),
+            for (final f in cours.fichiers) ...[
+              const SizedBox(height: 12),
+              LienFichier(f),
+            ],
+          ],
+        ),
+      );
+}
+
+class _OngletNotes extends ConsumerWidget {
+  final MatiereModel matiere;
+  final Color couleur;
+  const _OngletNotes(this.matiere, this.couleur);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => VueAsync(
+        valeur: ref.watch(releveProvider),
+        reessayer: () => ref.invalidate(mesNotesProvider),
+        contenu: (releve) {
+          final ligne =
+              releve.where((l) => l.matiere.id == matiere.id).firstOrNull;
+          final moyenne = ligne?.moyenne;
+          if (moyenne == null) {
+            return const EtatVide(
+              icone: Icons.grade_rounded,
+              titre: 'Pas encore de note',
+              message: 'Vos notes apparaîtront ici dès leur saisie.',
+            );
+          }
+          final config = ref.watch(configCalculProvider).requireValue;
+          return ListView(
+            padding: margesPage(context, haut: 16),
+            children: [
+              BandeauPage(
+                gradient: degrade(couleur),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Moyenne actuelle',
+                        style: TextStyle(color: Colors.white, fontSize: 13)),
+                    Text('${moyenne.toStringAsFixed(2)}/20',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 30,
+                            letterSpacing: -1)),
+                    Text(ref.watch(calculProvider).getMention(moyenne, config),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final (type, note) in [
+                ('TD', ligne!.note?.td),
+                if (matiere.aTP) ('TP', ligne.note?.tp),
+                ('Examen', ligne.note?.examen),
+              ])
+                Carte(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(type,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                color: context.textPrimaryColor)),
+                      ),
+                      PastilleNote(note),
+                    ],
+                  ),
+                ),
+            ],
           );
-        }),
-      ],
-    );
-  }
+        },
+      );
+}
 
-  Widget _buildInfos(Map<String, Object> module, Color color) {
+class _OngletInfos extends ConsumerWidget {
+  final MatiereModel matiere;
+  final Color couleur;
+  const _OngletInfos(this.matiere, this.couleur);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(configCalculProvider).valueOrNull;
+    final promo = ref.watch(promoProvider);
+    String pct(double v) => '${(v * 100).round()} %';
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: margesPage(context, haut: 16),
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: context.surfaceColor, borderRadius: BorderRadius.circular(14), border: Border.all(color: context.borderColor)),
+        Carte(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: color.withAlpha(20), borderRadius: BorderRadius.circular(10)),
-                    child: Icon(Icons.info_outline_rounded, color: color),
-                  ),
-                  const SizedBox(width: 10),
-                  Text('À propos de ce cours', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: context.textPrimaryColor)),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(module['description'] as String, style: TextStyle(fontSize: 13, color: context.textSecondaryColor, height: 1.6)),
+              _Ligne(
+                  Icons.person_rounded,
+                  'Enseignant',
+                  matiere.enseignantNom.isEmpty ? '—' : matiere.enseignantNom,
+                  couleur),
+              _Ligne(Icons.workspace_premium_rounded, 'Crédits ECTS',
+                  '${matiere.credits} crédits', couleur),
+              _Ligne(Icons.calculate_rounded, 'Coefficient',
+                  '${matiere.coefficient}', couleur),
+              if (matiere.semestre.isNotEmpty)
+                _Ligne(Icons.date_range_rounded, 'Semestre', matiere.semestre,
+                    couleur),
+              _Ligne(Icons.school_rounded, 'Promotion', promo?.label ?? '—',
+                  couleur),
             ],
           ),
         ),
-
-        const SizedBox(height: 12),
-
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: context.surfaceColor, borderRadius: BorderRadius.circular(14), border: Border.all(color: context.borderColor)),
-          child: Column(
-            children: [
-              _InfoRow(icon: Icons.person_rounded, label: 'Enseignant', value: module['enseignant'] as String, color: color),
-              const Divider(height: 20),
-              _InfoRow(icon: Icons.workspace_premium_rounded, label: 'Crédits ECTS', value: '${module['credits']} crédits', color: color),
-              const Divider(height: 20),
-              _InfoRow(icon: Icons.calculate_rounded, label: 'Coefficient', value: 'Coeff. ${module['coeff']}', color: color),
-              const Divider(height: 20),
-              _InfoRow(icon: Icons.school_rounded, label: 'Filière', value: 'RSS - L2', color: color),
-            ],
+        const SizedBox(height: 16),
+        if (config != null)
+          Carte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const TitreSection('Évaluation',
+                    gradient: AppColors.amberGradient),
+                const SizedBox(height: 8),
+                for (final (label, poids) in matiere.aTP
+                    ? [
+                        ('TD', config.poidsTD),
+                        ('TP', config.poidsTP),
+                        ('Examen', config.poidsExam),
+                      ]
+                    : [
+                        ('TD', config.poidsTDsansTP),
+                        ('Examen', config.poidsExamSansTP),
+                      ])
+                  _Ligne(Icons.pie_chart_rounded, label, pct(poids), couleur),
+              ],
+            ),
           ),
-        ),
-
-        const SizedBox(height: 12),
-
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: context.surfaceColor, borderRadius: BorderRadius.circular(14), border: Border.all(color: context.borderColor)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: AppColors.amberLight, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.event_note_rounded, color: AppColors.amber),
-                  ),
-                  const SizedBox(width: 10),
-                  Text('Évaluation', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: context.textPrimaryColor)),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _EvalRow(label: 'TD', poids: '30%', color: AppColors.teal),
-              const SizedBox(height: 8),
-              _EvalRow(label: 'TP', poids: '20%', color: AppColors.secondary),
-              const SizedBox(height: 8),
-              _EvalRow(label: 'Examen', poids: '50%', color: AppColors.accent),
-            ],
-          ),
-        ),
       ],
     );
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  final IconData icon;
-  final String label, value;
-  final Color color;
-  const _InfoRow({required this.icon, required this.label, required this.value, required this.color});
+class _Ligne extends StatelessWidget {
+  final IconData icone;
+  final String label, valeur;
+  final Color couleur;
+  const _Ligne(this.icone, this.label, this.valeur, this.couleur);
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 18),
-        const SizedBox(width: 12),
-        Text(label, style: TextStyle(fontSize: 13, color: context.textSecondaryColor)),
-        const Spacer(),
-        Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.textPrimaryColor)),
-      ],
-    );
-  }
-}
-
-class _EvalRow extends StatelessWidget {
-  final String label, poids;
-  final Color color;
-  const _EvalRow({required this.label, required this.poids, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 10),
-        Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: context.textPrimaryColor))),
-        Text(poids, style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 13)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Icon(icone, color: couleur, size: 18),
+            const SizedBox(width: 12),
+            Text(label,
+                style:
+                    TextStyle(fontSize: 13, color: context.textSecondaryColor)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(valeur,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: context.textPrimaryColor)),
+            ),
+          ],
+        ),
+      );
 }

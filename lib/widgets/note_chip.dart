@@ -10,7 +10,8 @@ class NoteChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = note != null ? AppColors.noteColor(note!) : AppColors.textHint;
+    final color =
+        note != null ? AppColors.noteColor(note!) : AppColors.textHint;
     final bg = color.withAlpha(26);
 
     return Container(

@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 enum StatutCours { brouillon, publie }
 
 class CoursModel {
@@ -30,12 +32,12 @@ class CoursModel {
       enseignantId: map['enseignantId'] ?? '',
       titre: map['titre'] ?? '',
       contenu: map['contenu'] ?? '',
-      fichiers: List<String>.from(map['fichiers'] ?? []),
+      fichiers: lireTextes(map['fichiers']),
       statut: StatutCours.values.firstWhere(
         (s) => s.name == map['statut'],
         orElse: () => StatutCours.brouillon,
       ),
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
+      createdAt: lireDate(map['createdAt']) ?? dateInconnue,
     );
   }
 

@@ -1,177 +1,290 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/ui.dart';
+import '../../../models/matiere_model.dart';
+import '../../../models/note_model.dart';
+import '../../../models/promo.dart';
+import '../../../models/user_model.dart';
+import '../cours/creer_cours_screen.dart' show AucuneMatiere;
 
 class SaisirNotesScreen extends ConsumerStatefulWidget {
-  final String matiereId;
-  const SaisirNotesScreen({super.key, required this.matiereId});
+  final String? matiereId;
+  const SaisirNotesScreen({super.key, this.matiereId});
 
   @override
   ConsumerState<SaisirNotesScreen> createState() => _SaisirNotesScreenState();
 }
 
-class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen> {
-  String _typeNote = 'td';
-  bool _saving = false;
+class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
+    with SoumissionMixin {
+  late String? _matiereId = widget.matiereId;
+  String _type = 'td';
 
-  final _etudiants = [
-    {'nom': 'Benali Sara', 'etudiantId': 'e1'},
-    {'nom': 'Cherif Karim', 'etudiantId': 'e2'},
-    {'nom': 'Djebbar Lina', 'etudiantId': 'e3'},
-    {'nom': 'Hamdi Youcef', 'etudiantId': 'e4'},
-    {'nom': 'Mansouri Rima', 'etudiantId': 'e5'},
-    {'nom': 'Ouali Mehdi', 'etudiantId': 'e6'},
-  ];
+  /// Saisies non enregistrées, par étudiant. Les autres lignes suivent la base.
+  final _saisies = <String, String>{};
+  int _annulations = 0;
 
-  late List<TextEditingController> _controllers;
+  Future<bool> _abandonner() async =>
+      _saisies.isEmpty ||
+      await confirmer(
+        context,
+        titre: 'Abandonner les notes saisies ?',
+        message: 'Elles n\'ont pas encore été enregistrées.',
+        action: 'Abandonner',
+        danger: true,
+      );
 
-  @override
-  void initState() {
-    super.initState();
-    _controllers = List.generate(_etudiants.length, (_) => TextEditingController());
+  Future<void> _changer(void Function() changement) async {
+    final accord = await _abandonner();
+    if (!mounted) return;
+    if (!accord) return setState(() => _annulations++);
+    setState(() {
+      _saisies.clear();
+      changement();
+    });
   }
 
   Future<void> _enregistrer() async {
-    setState(() => _saving = true);
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() => _saving = false);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Notes enregistrées avec succès !'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
+    final notes = <String, double?>{};
+    for (final MapEntry(key: uid, value: texte) in _saisies.entries) {
+      final note = Valider.note(texte);
+      if (texte.trim().isNotEmpty && note == null) {
+        afficherMessage(
+            context, 'Corrigez les notes en rouge : elles vont de 0 à 20.',
+            erreur: true);
+        return;
+      }
+      notes[uid] = note;
     }
+    final ok = await soumettre(
+      () => ref
+          .read(repositoryProvider)
+          .enregistrerNotes(_matiereId!, _type, notes),
+      succes: 'Notes enregistrées',
+    );
+    if (ok && mounted) setState(_saisies.clear);
+  }
+
+  static double? _valeur(NoteModel? n, String type) => switch (type) {
+        'td' => n?.td,
+        'tp' => n?.tp,
+        _ => n?.examen,
+      };
+
+  @override
+  Widget build(BuildContext context) => GardeSaisie(
+        modifie: _saisies.isNotEmpty,
+        child: Scaffold(
+          backgroundColor: context.bgColor,
+          appBar: barreApp('Saisir les notes',
+              accueil: AppRoutes.dashboardEnseignant),
+          body: VueAsync(
+            valeur: ref.watch(matieresEnseignantProvider),
+            reessayer: () => ref.invalidate(matieresEnseignantProvider),
+            contenu: (liste) {
+              if (liste.isEmpty) return const AucuneMatiere();
+              final matiere =
+                  liste.where((m) => m.id == _matiereId).firstOrNull ??
+                      liste.first;
+              _matiereId = matiere.id;
+              if (!matiere.aTP && _type == 'tp') _type = 'td';
+              return _page(liste, matiere);
+            },
+          ),
+        ),
+      );
+
+  Widget _page(List<MatiereModel> liste, MatiereModel matiere) {
+    final promo = Promo.depuisId(matiere.promoId);
+    final etudiants = promo == null
+        ? const AsyncData(<UserModel>[])
+        : ref.watch(etudiantsPromoProvider(promo));
+    final notes = ref.watch(notesMatiereProvider(matiere.id));
+    return Column(
+      children: [
+        Padding(
+          padding: margesPage(context).copyWith(bottom: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelecteurMatiere(
+                // Le champ revient à la matière en cours si l'on annule.
+                key: ValueKey((matiere.id, _annulations)),
+                matieres: liste,
+                valeur: matiere.id,
+                onChange: envoi ? null : (v) => _changer(() => _matiereId = v),
+              ),
+              const SizedBox(height: 12),
+              ChoixPastilles<String>(
+                options: [
+                  ('td', 'TD'),
+                  if (matiere.aTP) ('tp', 'TP'),
+                  ('examen', 'Examen'),
+                ],
+                valeur: _type,
+                onChange: envoi ? null : (v) => _changer(() => _type = v),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: VueAsync(
+            valeur: combiner([etudiants, notes],
+                () => (etudiants.requireValue, notes.requireValue)),
+            reessayer: () {
+              if (promo != null) ref.invalidate(etudiantsPromoProvider(promo));
+              ref.invalidate(notesMatiereProvider(matiere.id));
+            },
+            contenu: (donnees) {
+              final (inscrits, existantes) = donnees;
+              if (inscrits.isEmpty) {
+                return const EtatVide(
+                  icone: Icons.groups_rounded,
+                  titre: 'Aucun étudiant inscrit',
+                  message:
+                      'Les étudiants apparaîtront ici dès leur inscription.',
+                );
+              }
+              final parEtudiant = {for (final n in existantes) n.etudiantId: n};
+              return Column(
+                children: [
+                  Expanded(
+                    child: ListView.builder(
+                      padding: margesPage(context).copyWith(bottom: 8),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      itemCount: inscrits.length,
+                      itemBuilder: (_, i) {
+                        final e = inscrits[i];
+                        final valeur = _valeur(parEtudiant[e.uid], _type);
+                        return _LigneSaisie(
+                          key: ValueKey((matiere.id, _type, e.uid)),
+                          etudiant: e,
+                          enregistree: valeur,
+                          saisie: _saisies[e.uid],
+                          dernier: i == inscrits.length - 1,
+                          actif: !envoi,
+                          onChange: (t) => setState(() => _saisies[e.uid] = t),
+                        );
+                      },
+                    ),
+                  ),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                      child: GradientButton(
+                        label: _saisies.isEmpty
+                            ? 'Enregistrer les notes'
+                            : 'Enregistrer ${_saisies.length} note${_saisies.length > 1 ? 's' : ''}',
+                        icone: Icons.save_rounded,
+                        chargement: envoi,
+                        onPressed: _saisies.isEmpty ? null : _enregistrer,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LigneSaisie extends StatefulWidget {
+  final UserModel etudiant;
+  final double? enregistree;
+  final String? saisie;
+  final bool dernier, actif;
+  final ValueChanged<String> onChange;
+
+  const _LigneSaisie({
+    super.key,
+    required this.etudiant,
+    required this.enregistree,
+    required this.saisie,
+    required this.dernier,
+    required this.actif,
+    required this.onChange,
+  });
+
+  @override
+  State<_LigneSaisie> createState() => _LigneSaisieState();
+}
+
+class _LigneSaisieState extends State<_LigneSaisie> {
+  late final _ctrl = TextEditingController(text: _texte);
+
+  String get _texte => widget.saisie ?? _fmt(widget.enregistree);
+
+  static String _fmt(double? n) => n == null
+      ? ''
+      : n == n.roundToDouble()
+          ? n.toStringAsFixed(0)
+          : '$n';
+
+  @override
+  void didUpdateWidget(_LigneSaisie ancien) {
+    super.didUpdateWidget(ancien);
+    if (_ctrl.text != _texte) _ctrl.text = _texte;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: const Text('Saisir les notes'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_rounded), onPressed: () => context.go(AppRoutes.dashboardEnseignant)),
-      ),
-      body: Column(
+    final note = Valider.note(_texte);
+    final invalide = _texte.trim().isNotEmpty && note == null;
+    final couleur = invalide
+        ? AppColors.danger
+        : note == null
+            ? null
+            : AppColors.noteColor(note);
+    return Carte(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      bordure: couleur?.withAlpha(120),
+      child: Row(
         children: [
-          // Type de note
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Type de note', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.textSecondaryColor)),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _TypeBtn(label: 'TD', selected: _typeNote == 'td', onTap: () => setState(() => _typeNote = 'td'), color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    _TypeBtn(label: 'TP', selected: _typeNote == 'tp', onTap: () => setState(() => _typeNote = 'tp'), color: AppColors.success),
-                    const SizedBox(width: 8),
-                    _TypeBtn(label: 'Examen', selected: _typeNote == 'exam', onTap: () => setState(() => _typeNote = 'exam'), color: AppColors.accent),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // En-tête liste
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(child: Text('Étudiant', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: context.textSecondaryColor))),
-                Container(
-                  width: 90,
-                  child: Text('Note /20', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: context.textSecondaryColor)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Liste étudiants
+          Avatar(widget.etudiant.nomComplet),
+          const SizedBox(width: 12),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _etudiants.length,
-              itemBuilder: (context, i) {
-                final e = _etudiants[i];
-                final ctrl = _controllers[i];
-                final noteText = ctrl.text;
-                double? note = double.tryParse(noteText);
-                Color borderColor = context.borderColor;
-                if (note != null) {
-                  borderColor = AppColors.noteColor(note).withAlpha(120);
-                }
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: context.surfaceColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: borderColor),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: AppColors.primaryLight,
-                        child: Text(
-                          (e['nom'] as String).split(' ').map((w) => w[0]).take(2).join(),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(e['nom'] as String, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: context.textPrimaryColor))),
-                      SizedBox(
-                        width: 90,
-                        child: TextField(
-                          controller: ctrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          textAlign: TextAlign.center,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            hintText: '—',
-                            hintStyle: const TextStyle(color: AppColors.textHint),
-                            contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                            filled: true,
-                            fillColor: note != null ? AppColors.noteColor(note).withAlpha(15) : context.surfaceVariantColor,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-                          ),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                            color: note != null ? AppColors.noteColor(note) : context.textPrimaryColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+            child: Text(widget.etudiant.nomComplet,
+                style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: context.textPrimaryColor)),
           ),
-
-          // Bouton enregistrer
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(12)),
-                child: ElevatedButton.icon(
-                  onPressed: _saving ? null : _enregistrer,
-                  icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.save_rounded, color: Colors.white),
-                  label: const Text('Enregistrer les notes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          SizedBox(
+            width: 96,
+            child: Semantics(
+              label: 'Note sur 20 de ${widget.etudiant.nomComplet}',
+              child: TextField(
+                controller: _ctrl,
+                enabled: widget.actif,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: widget.dernier
+                    ? TextInputAction.done
+                    : TextInputAction.next,
+                textAlign: TextAlign.center,
+                onChanged: widget.onChange,
+                decoration: InputDecoration(
+                  hintText: '—',
+                  suffixText: '/20',
+                  isDense: true,
+                  errorText: invalide ? '0 à 20' : null,
                 ),
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: couleur == null ? null : context.encre(couleur)),
               ),
             ),
           ),
@@ -181,32 +294,8 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen> {
   }
 
   @override
-  void dispose() { for (final c in _controllers) c.dispose(); super.dispose(); }
-}
-
-class _TypeBtn extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color color;
-  const _TypeBtn({required this.label, required this.selected, required this.onTap, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? color.withAlpha(20) : context.surfaceColor,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: selected ? color : context.borderColor, width: selected ? 1.5 : 1),
-          ),
-          child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, color: selected ? color : context.textSecondaryColor)),
-        ),
-      ),
-    );
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
   }
 }

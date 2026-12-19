@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/dates.dart';
+import '../../../core/widgets/fichiers.dart';
+import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/ui.dart';
+import '../../../models/devoir_model.dart';
+import '../../../models/matiere_model.dart';
+import '../../auth/providers/session_provider.dart';
+import '../cours/creer_cours_screen.dart' show AucuneMatiere;
 
 class CreerDevoirScreen extends ConsumerStatefulWidget {
   const CreerDevoirScreen({super.key});
@@ -12,174 +20,196 @@ class CreerDevoirScreen extends ConsumerStatefulWidget {
   ConsumerState<CreerDevoirScreen> createState() => _CreerDevoirScreenState();
 }
 
-class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen> {
+class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
+    with SoumissionMixin {
   final _formKey = GlobalKey<FormState>();
   final _titreCtrl = TextEditingController();
   final _consigneCtrl = TextEditingController();
-  String _matiere = 'Algorithmique';
+  String? _matiere;
   String _typeNote = 'tp';
-  DateTime _deadline = DateTime.now().add(const Duration(days: 7));
-  bool _loading = false;
+  late DateTime _deadline = _finDeJournee(DateTime.now(), jours: 7);
+  FichierChoisi? _fichier;
+  bool _enregistre = false;
 
-  static const _matieres = ['Algorithmique', 'Bases de données', 'Réseaux', 'Mathématiques', 'SE', 'Anglais'];
-  static const _types = {'td': 'TD — Travaux Dirigés', 'tp': 'TP — Travaux Pratiques', 'examen': 'Examen'};
+  bool get _modifie =>
+      !_enregistre &&
+      (_titreCtrl.text.isNotEmpty ||
+          _consigneCtrl.text.isNotEmpty ||
+          _fichier != null);
 
-  Future<void> _publier() async {
+  /// La date limite comprend toute la journée choisie.
+  static DateTime _finDeJournee(DateTime d, {int jours = 0}) =>
+      DateTime(d.year, d.month, d.day + jours, 23, 59);
+
+  Future<void> _choisirDate() async {
+    final maintenant = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _deadline,
+      firstDate: maintenant,
+      lastDate: maintenant.add(const Duration(days: 365)),
+    );
+    if (date != null && mounted)
+      setState(() => _deadline = _finDeJournee(date));
+  }
+
+  Future<void> _publier(List<MatiereModel> matieres) async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() => _loading = false);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Devoir publié avec succès !'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
-      context.go(AppRoutes.dashboardEnseignant);
-    }
+    final uid = ref.read(currentUserProvider).valueOrNull?.uid;
+    if (uid == null) return;
+    final matiere = matieres.firstWhere((m) => m.id == _matiere);
+    final repo = ref.read(repositoryProvider);
+    String? url;
+    final ok = await soumettre(
+      avant: () async {
+        if (_fichier == null) return;
+        url = await repo.envoyerFichier(
+            dossier: 'devoirs',
+            uid: uid,
+            fichier: _fichier!.fichier,
+            nom: _fichier!.nom);
+      },
+      () => repo.creerDevoir(DevoirModel(
+        id: '',
+        matiereId: matiere.id,
+        coursId: '',
+        titre: _titreCtrl.text.trim(),
+        consigne: _consigneCtrl.text.trim(),
+        fichierConsigne: url,
+        deadline: _deadline,
+        typeNote: _typeNote,
+        enseignantId: uid,
+        promoId: matiere.promoId,
+        createdAt: DateTime.now(),
+      )),
+      succes: 'Devoir publié',
+    );
+    if (!ok || !mounted) return;
+    setState(() => _enregistre = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.retour(AppRoutes.dashboardEnseignant);
+    });
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: const Text('Créer un devoir'),
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.go(AppRoutes.dashboardEnseignant)),
-      ),
-      body: Form(
+  Widget build(BuildContext context) => GardeSaisie(
+        modifie: _modifie,
+        child: Scaffold(
+          backgroundColor: context.bgColor,
+          appBar: barreApp('Créer un devoir',
+              accueil: AppRoutes.dashboardEnseignant),
+          body: VueAsync(
+            valeur: ref.watch(matieresEnseignantProvider),
+            reessayer: () => ref.invalidate(matieresEnseignantProvider),
+            contenu: (liste) =>
+                liste.isEmpty ? const AucuneMatiere() : _formulaire(liste),
+          ),
+        ),
+      );
+
+  Widget _formulaire(List<MatiereModel> liste) => Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: margesPage(context, haut: 12),
           children: [
-            _Label('Matière'),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: _matiere,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.book_rounded)),
-              items: _matieres.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-              onChanged: (v) => setState(() => _matiere = v!),
+            SelecteurMatiere(
+              matieres: liste,
+              valeur: _matiere,
+              onChange: envoi ? null : (v) => setState(() => _matiere = v),
             ),
             const SizedBox(height: 16),
-
-            _Label('Titre du devoir'),
-            const SizedBox(height: 8),
             TextFormField(
               controller: _titreCtrl,
-              decoration: const InputDecoration(hintText: 'Ex: TP 3 — Tri rapide', prefixIcon: Icon(Icons.assignment_rounded)),
-              validator: (v) => v!.isEmpty ? 'Requis' : null,
+              enabled: !envoi,
+              onChanged: (_) => setState(() {}),
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Titre du devoir',
+                hintText: 'Ex : TP 3 — Tri rapide',
+                prefixIcon: Icon(Icons.assignment_rounded),
+              ),
+              validator: Valider.requis,
             ),
             const SizedBox(height: 16),
-
-            _Label('Type de note'),
-            const SizedBox(height: 8),
-            ..._types.entries.map((e) => RadioListTile<String>(
-              title: Text(e.value, style: const TextStyle(fontSize: 14)),
-              value: e.key,
-              groupValue: _typeNote,
-              fillColor: WidgetStateProperty.all(AppColors.primary),
-              contentPadding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              onChanged: (v) => setState(() => _typeNote = v!),
-            )),
+            Text('Type de note',
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: context.textSecondaryColor)),
+            const SizedBox(height: 6),
+            ChoixPastilles<String>(
+              options: const [('td', 'TD'), ('tp', 'TP'), ('examen', 'Examen')],
+              valeur: _typeNote,
+              onChange: envoi ? null : (v) => setState(() => _typeNote = v),
+            ),
             const SizedBox(height: 16),
-
-            _Label('Date limite de rendu'),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () async {
-                final date = await showDatePicker(
-                  context: context,
-                  initialDate: _deadline,
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(const Duration(days: 180)),
-                  builder: (ctx, child) => Theme(
-                    data: Theme.of(ctx).copyWith(colorScheme: const ColorScheme.light(primary: AppColors.primary)),
-                    child: child!,
-                  ),
-                );
-                if (date != null) setState(() => _deadline = date);
-              },
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: context.surfaceColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.borderColor),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 12),
-                    Text(
-                      '${_deadline.day.toString().padLeft(2,'0')}/${_deadline.month.toString().padLeft(2,'0')}/${_deadline.year}',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.textPrimaryColor),
+            Carte(
+              onTap: envoi ? null : _choisirDate,
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  const Icon(Icons.calendar_today_rounded,
+                      color: AppColors.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Date limite de rendu',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: context.textSecondaryColor)),
+                        Text(dateHeure(_deadline),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                color: context.textPrimaryColor)),
+                      ],
                     ),
-                    const Spacer(),
-                    const Icon(Icons.edit_rounded, size: 16, color: AppColors.textHint),
-                  ],
-                ),
+                  ),
+                  Icon(Icons.edit_rounded,
+                      size: 18, color: context.textHintColor),
+                ],
               ),
             ),
             const SizedBox(height: 16),
-
-            _Label('Consigne'),
-            const SizedBox(height: 8),
             TextFormField(
               controller: _consigneCtrl,
-              maxLines: 6,
+              enabled: !envoi,
+              onChanged: (_) => setState(() {}),
+              minLines: 5,
+              maxLines: 14,
+              textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
+                labelText: 'Consigne',
                 hintText: 'Décrivez le travail à effectuer…',
                 alignLabelWithHint: true,
               ),
-              validator: (v) => v!.isEmpty ? 'Requis' : null,
+              validator: Valider.requis,
             ),
             const SizedBox(height: 16),
-
-            GestureDetector(
-              onTap: () {},
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: context.surfaceColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.borderColor)),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.upload_file_rounded, color: AppColors.primary),
-                    SizedBox(width: 8),
-                    Text('Joindre un fichier consigne', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
+            SelecteurFichier(
+              fichier: _fichier,
+              actif: !envoi,
+              onChange: (f) => setState(() => _fichier = f),
             ),
-
             const SizedBox(height: 28),
-
-            SizedBox(
-              height: 50,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: AppColors.accentGradient, borderRadius: BorderRadius.circular(12)),
-                child: ElevatedButton.icon(
-                  onPressed: _loading ? null : _publier,
-                  icon: _loading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.send_rounded, color: Colors.white),
-                  label: const Text('Publier le devoir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                ),
-              ),
+            GradientButton(
+              label: 'Publier le devoir',
+              icone: Icons.send_rounded,
+              gradient: AppColors.accentGradient,
+              chargement: envoi,
+              onPressed: () => _publier(liste),
             ),
           ],
         ),
-      ),
-    );
+      );
+
+  @override
+  void dispose() {
+    _titreCtrl.dispose();
+    _consigneCtrl.dispose();
+    super.dispose();
   }
-
-  @override
-  void dispose() { _titreCtrl.dispose(); _consigneCtrl.dispose(); super.dispose(); }
-}
-
-class _Label extends StatelessWidget {
-  final String text;
-  const _Label(this.text);
-  @override
-  Widget build(BuildContext context) => Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.textSecondaryColor));
 }

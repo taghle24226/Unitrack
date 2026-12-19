@@ -1,149 +1,105 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/ui.dart';
 
-class NotesScreen extends StatelessWidget {
+class NotesScreen extends ConsumerWidget {
   const NotesScreen({super.key});
 
-  static const _notes = [
-    {'matiere': 'Mathématiques', 'code': 'MATH', 'note': 14.5, 'coeff': 6, 'colorIdx': 0},
-    {'matiere': 'Algorithmique', 'code': 'ALGO', 'note': 16.0, 'coeff': 5, 'colorIdx': 1},
-    {'matiere': 'Bases de données', 'code': 'BDD', 'note': 11.5, 'coeff': 4, 'colorIdx': 2},
-    {'matiere': 'Réseaux', 'code': 'RES', 'note': 9.0, 'coeff': 4, 'colorIdx': 3},
-    {'matiere': 'Systèmes d\'exploitation', 'code': 'SE', 'note': 13.0, 'coeff': 5, 'colorIdx': 4},
-    {'matiere': 'Anglais technique', 'code': 'ANG', 'note': 15.0, 'coeff': 2, 'colorIdx': 5},
-  ];
-
-  double get _moyenne {
-    double total = 0, coeffTotal = 0;
-    for (final n in _notes) {
-      total += (n['note'] as double) * (n['coeff'] as int);
-      coeffTotal += n['coeff'] as int;
-    }
-    return coeffTotal > 0 ? total / coeffTotal : 0;
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final moy = _moyenne;
-
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: const Text('Mes notes'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => context.go(AppRoutes.dashboardEtudiant),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Carte moyenne générale
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Moyenne générale', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${moy.toStringAsFixed(2)} / 20',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 28, letterSpacing: -1),
+      appBar: barreApp('Mes notes', accueil: AppRoutes.dashboardEtudiant),
+      body: VueAsync(
+        valeur: ref.watch(releveProvider),
+        reessayer: () => ref.invalidate(mesNotesProvider),
+        contenu: (lignes) {
+          if (lignes.isEmpty) {
+            return const EtatVide(
+              icone: Icons.grade_rounded,
+              titre: 'Aucune note',
+              message:
+                  'Les matières de votre promotion ne sont pas encore créées.',
+            );
+          }
+          final moyenne = ref.watch(calculProvider).moyenneGenerale(
+              lignes.map((l) => (l.moyenne, l.matiere.coefficient)));
+          return ListView(
+            padding: margesPage(context),
+            children: [
+              BandeauPage(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Moyenne générale provisoire',
+                              style:
+                                  TextStyle(color: Colors.white, fontSize: 13)),
+                          const SizedBox(height: 4),
+                          Text(
+                            moyenne == null
+                                ? 'Pas encore de note'
+                                : '${moyenne.toStringAsFixed(2)} / 20',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: moyenne == null ? 18 : 28,
+                                letterSpacing: -0.5),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(30),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      moy >= 10 ? Icons.check_circle_rounded : Icons.warning_rounded,
-                      color: Colors.white,
-                      size: 30,
                     ),
-                  ),
+                    if (moyenne != null)
+                      Icon(
+                          moyenne >= 10
+                              ? Icons.check_circle_rounded
+                              : Icons.warning_rounded,
+                          color: Colors.white,
+                          size: 34),
+                  ],
                 ),
-              ],
-            ),
-          ),
-
-          // Liste des notes
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _notes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, i) {
-                final n = _notes[i];
-                final color = AppColors.moduleColors[n['colorIdx'] as int];
-                final note = n['note'] as double;
-                final noteColor = AppColors.noteColor(note);
-                return Container(
+              ),
+              const SizedBox(height: 16),
+              for (final l in lignes)
+                Carte(
+                  margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: context.surfaceColor,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: context.borderColor),
-                  ),
+                  onTap: () =>
+                      context.ouvrir('/etudiant/matieres/${l.matiere.id}'),
                   child: Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color.withAlpha(20),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: Text(
-                            (n['code'] as String).length >= 3 ? (n['code'] as String).substring(0, 3) : (n['code'] as String),
-                            style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
-                          ),
-                        ),
-                      ),
+                      IconeMatiere(l.matiere),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(n['matiere'] as String, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.textPrimaryColor)),
-                            Text('Coeff. ${n['coeff']}', style: TextStyle(fontSize: 12, color: context.textSecondaryColor)),
+                            Text(l.matiere.nom,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                    color: context.textPrimaryColor)),
+                            Text('Coeff. ${l.matiere.coefficient}',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.textSecondaryColor)),
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: noteColor.withAlpha(20),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${note.toStringAsFixed(1)}/20',
-                          style: TextStyle(color: noteColor, fontWeight: FontWeight.w800, fontSize: 15),
-                        ),
-                      ),
+                      PastilleNote(l.moyenne),
                     ],
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }

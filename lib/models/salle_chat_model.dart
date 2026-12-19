@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 enum TypeSalle { promo, matiere, groupeRevision }
 
 class SalleChatModel {
@@ -11,6 +13,8 @@ class SalleChatModel {
   final List<String> membres;
   final List<String> accesNiveauxRequis;
   final DateTime? dernierMessageAt;
+  final String? dernierMessage;
+  final String? dernierAuteurId;
 
   const SalleChatModel({
     required this.id,
@@ -21,6 +25,8 @@ class SalleChatModel {
     required this.membres,
     required this.accesNiveauxRequis,
     this.dernierMessageAt,
+    this.dernierMessage,
+    this.dernierAuteurId,
   });
 
   factory SalleChatModel.fromMap(Map<String, dynamic> map, String docId) {
@@ -33,11 +39,11 @@ class SalleChatModel {
       ),
       niveau: map['niveau'] ?? '',
       filiere: map['filiere'] ?? '',
-      membres: List<String>.from(map['membres'] ?? []),
-      accesNiveauxRequis: List<String>.from(map['accesNiveauxRequis'] ?? []),
-      dernierMessageAt: map['dernierMessageAt'] != null
-          ? (map['dernierMessageAt'] as Timestamp).toDate()
-          : null,
+      membres: lireTextes(map['membres']),
+      accesNiveauxRequis: lireTextes(map['accesNiveauxRequis']),
+      dernierMessageAt: lireDate(map['dernierMessageAt']),
+      dernierMessage: map['dernierMessage'],
+      dernierAuteurId: map['dernierAuteurId'],
     );
   }
 

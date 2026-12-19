@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 enum UserRole { etudiant, enseignant, scolarite }
 
 class UserModel {
@@ -13,6 +15,10 @@ class UserModel {
   final DateTime createdAt;
   final List<String> matieres;
 
+  /// `false` tant que la scolarité n'a pas validé un compte enseignant ou
+  /// scolarité. Absent des anciens documents, qui restent valides.
+  final bool compteValide;
+
   const UserModel({
     required this.uid,
     required this.email,
@@ -23,7 +29,10 @@ class UserModel {
     required this.niveau,
     required this.createdAt,
     this.matieres = const [],
+    this.compteValide = true,
   });
+
+  String get nomComplet => '$prenom $nom'.trim();
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
@@ -37,8 +46,9 @@ class UserModel {
       ),
       filiere: map['filiere'] ?? '',
       niveau: map['niveau'] ?? '',
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
-      matieres: List<String>.from(map['matieres'] ?? []),
+      createdAt: lireDate(map['createdAt']) ?? dateInconnue,
+      matieres: lireTextes(map['matieres']),
+      compteValide: map['compteValide'] != false,
     );
   }
 
@@ -52,5 +62,6 @@ class UserModel {
         'niveau': niveau,
         'createdAt': Timestamp.fromDate(createdAt),
         'matieres': matieres,
+        'compteValide': compteValide,
       };
 }

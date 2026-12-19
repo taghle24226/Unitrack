@@ -25,7 +25,8 @@ class ThemeNotifier extends Notifier<ThemeMode> {
   bool get isDark => state == ThemeMode.dark;
 }
 
-final themeProvider = NotifierProvider<ThemeNotifier, ThemeMode>(ThemeNotifier.new);
+final themeProvider =
+    NotifierProvider<ThemeNotifier, ThemeMode>(ThemeNotifier.new);
 
 // ─── Locale ───────────────────────────────────────────────────────────────────
 
@@ -48,7 +49,8 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider =
+    NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
 // ─── Supported languages ──────────────────────────────────────────────────────
 
@@ -69,3 +71,39 @@ const languageFlags = {
   'ar': '🇩🇿',
   'en': '🇬🇧',
 };
+
+// ─── Préférences de notifications ─────────────────────────────────────────────
+enum CategorieNotif {
+  devoirs(parDefaut: true),
+  notes(parDefaut: true),
+  messages(parDefaut: false);
+
+  final bool parDefaut;
+  const CategorieNotif({required this.parDefaut});
+}
+
+class PrefsNotifNotifier extends Notifier<Map<CategorieNotif, bool>> {
+  static String _cle(CategorieNotif c) => 'notif_${c.name}';
+
+  @override
+  Map<CategorieNotif, bool> build() =>
+      {for (final c in CategorieNotif.values) c: c.parDefaut};
+
+  Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = {
+      for (final c in CategorieNotif.values)
+        c: prefs.getBool(_cle(c)) ?? c.parDefaut,
+    };
+  }
+
+  Future<void> definir(CategorieNotif categorie, bool active) async {
+    state = {...state, categorie: active};
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_cle(categorie), active);
+  }
+}
+
+final prefsNotifProvider =
+    NotifierProvider<PrefsNotifNotifier, Map<CategorieNotif, bool>>(
+        PrefsNotifNotifier.new);

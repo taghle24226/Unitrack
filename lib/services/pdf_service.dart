@@ -1,22 +1,36 @@
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter/services.dart' show Uint8List, rootBundle;
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:path_provider/path_provider.dart';
-import 'dart:io';
+
+import '../core/utils/dates.dart';
+import '../models/promo.dart';
+import '../models/resultat_model.dart';
 import '../models/user_model.dart';
 
 class PdfService {
-  Future<File> genererBulletin({
+  /// Contenu du bulletin officiel. Les polices sont embarquées : les polices
+  /// PDF standard ne couvrent pas tous les noms.
+  Future<Uint8List> genererBulletin({
     required UserModel user,
-    required List<Map<String, dynamic>> notes,
-    required double moyenne,
-    required String mention,
-    required String semestre,
-    required String anneeUniv,
-    required DateTime datePublication,
+    required ResultatModel resultat,
   }) async {
-    final pdf = pw.Document();
+    final notes = resultat.lignes;
+    final moyenne = resultat.moyenneGenerale;
+    final admis = resultat.statut == 'Admis';
+    final pdf = pw.Document(
+      title: 'Bulletin ${user.nomComplet}',
+      theme: pw.ThemeData.withFont(
+        base: pw.Font.ttf(
+            await rootBundle.load('assets/fonts/Roboto-Regular.ttf')),
+        bold:
+            pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Bold.ttf')),
+      ),
+    );
 
     pdf.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -31,10 +45,13 @@ class PdfService {
             children: [
               pw.Text(
                 'BULLETIN DE RÉSULTATS',
-                style: pw.TextStyle(color: PdfColors.white, fontSize: 20, fontWeight: pw.FontWeight.bold),
+                style: pw.TextStyle(
+                    color: PdfColors.white,
+                    fontSize: 20,
+                    fontWeight: pw.FontWeight.bold),
               ),
               pw.Text(
-                '$anneeUniv — $semestre',
+                '${resultat.anneeUniv} — ${Semestre.label(resultat.semestre)}',
                 style: const pw.TextStyle(color: PdfColors.white, fontSize: 13),
               ),
             ],
@@ -50,25 +67,28 @@ class PdfService {
               children: [
                 pw.Text(
                   '${user.prenom} ${user.nom}',
-                  style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                      fontSize: 14, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.Text('${user.filiere} — ${user.niveau}'),
-                pw.Text('Publié le ${datePublication.toLocal().toString().split(' ')[0]}'),
+                pw.Text(
+                    'Publié le ${dateCourte(resultat.publieAt ?? DateTime.now())}'),
               ],
             ),
             pw.Container(
-              padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding:
+                  const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: pw.BoxDecoration(
-                color: moyenne >= 10
+                color: admis
                     ? const PdfColor.fromInt(0xFFE0FAF1)
                     : const PdfColor.fromInt(0xFFFFECEE),
                 borderRadius: pw.BorderRadius.circular(6),
               ),
               child: pw.Text(
-                moyenne >= 10 ? 'ADMIS(E)' : 'AJOURNÉ(E)',
+                resultat.statut.toUpperCase(),
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  color: moyenne >= 10
+                  color: admis
                       ? const PdfColor.fromInt(0xFF00C07F)
                       : const PdfColor.fromInt(0xFFFF3B3B),
                 ),
@@ -96,7 +116,8 @@ class PdfService {
             ),
             ...notes.asMap().entries.map((e) {
               final n = e.value;
-              String fmt(dynamic v) => v == null ? '—' : (v as num).toStringAsFixed(1);
+              String fmt(dynamic v) =>
+                  v == null ? '—' : (v as num).toStringAsFixed(1);
               return pw.TableRow(
                 decoration: pw.BoxDecoration(
                   color: e.key.isOdd
@@ -113,7 +134,8 @@ class PdfService {
                 ]
                     .map((v) => pw.Container(
                           padding: const pw.EdgeInsets.all(8),
-                          child: pw.Text(v, style: const pw.TextStyle(fontSize: 11)),
+                          child: pw.Text(v,
+                              style: const pw.TextStyle(fontSize: 11)),
                         ))
                     .toList(),
               );
@@ -130,7 +152,7 @@ class PdfService {
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
             pw.Text(
-              'Mention : $mention',
+              'Mention : ${resultat.mention}',
               style: pw.TextStyle(
                   fontSize: 13,
                   fontWeight: pw.FontWeight.bold,
@@ -141,22 +163,23 @@ class PdfService {
       ],
     ));
 
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/bulletin_${user.uid}.pdf');
-    await file.writeAsBytes(await pdf.save());
-    return file;
+    return pdf.save();
   }
 
-  Future<void> partager(File file) async {
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path)],
-        text: 'Bulletin UniTrack',
-      ),
-    );
-  }
-
-  Future<void> previsualiser(File file, context) async {
-    await Printing.layoutPdf(onLayout: (_) => file.readAsBytes());
+  /// Ouvre la feuille de partage (enregistrer, imprimer, envoyer).
+  /// [origine] est obligatoire sur iPad, où la feuille est ancrée au bouton.
+  Future<void> partager(
+    Uint8List pdf, {
+    required String nom,
+    required Rect? origine,
+  }) async {
+    // Dossier temporaire : un relevé de notes n'a pas à rester sur l'appareil.
+    final fichier = File('${(await getTemporaryDirectory()).path}/$nom.pdf');
+    await fichier.writeAsBytes(pdf, flush: true);
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(fichier.path, mimeType: 'application/pdf')],
+      subject: 'Bulletin UniTrack',
+      sharePositionOrigin: origine,
+    ));
   }
 }

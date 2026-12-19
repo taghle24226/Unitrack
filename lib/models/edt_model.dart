@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'parse.dart';
+
 class EdtModel {
   final String id;
   final String filiere;
@@ -28,13 +30,12 @@ class EdtModel {
       id: docId,
       filiere: map['filiere'] ?? '',
       niveau: map['niveau'] ?? '',
-      semaineDu: (map['semaineDu'] as Timestamp).toDate(),
-      version: map['version'] ?? 1,
+      semaineDu: lireDate(map['semaineDu']) ?? dateInconnue,
+      version: lireInt(map['version']) ?? 1,
       estActuelle: map['estActuelle'] ?? false,
-      creneaux: List<Map<String, dynamic>>.from(map['creneaux'] ?? []),
+      creneaux: lireMaps(map['creneaux']),
       motifModif: map['motifModif'],
-      publieAt:
-          map['publieAt'] != null ? (map['publieAt'] as Timestamp).toDate() : null,
+      publieAt: lireDate(map['publieAt']),
     );
   }
 

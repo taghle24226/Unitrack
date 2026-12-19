@@ -1,6 +1,8 @@
 import '../models/config_calcul_model.dart';
 import '../models/note_model.dart';
 import '../models/matiere_model.dart';
+import '../models/absence_model.dart';
+import '../models/resultat_model.dart';
 
 class CalculService {
   // Calcule la moyenne d'une matière selon la config scolarité
@@ -77,7 +79,134 @@ class CalculService {
     double poidsExam,
     double poidsTDTP,
   ) {
-    return ((seuilModule - moyenneTDTP * poidsTDTP) / poidsExam)
-        .clamp(0, 20);
+    return ((seuilModule - moyenneTDTP * poidsTDTP) / poidsExam).clamp(0, 20);
+  }
+
+  /// Moyenne sur les seules notes déjà saisies, `null` s'il n'y en a aucune.
+  ///
+  /// En cours de semestre, compter 0 pour un examen pas encore passé
+  /// afficherait une moyenne trompeuse.
+  double? moyenneProvisoire(
+    NoteModel? note,
+    MatiereModel matiere,
+    ConfigCalculModel config,
+  ) {
+    if (note == null) return null;
+    final composantes = matiere.aTP
+        ? [
+            (note.td, config.poidsTD),
+            (note.tp, config.poidsTP),
+            (note.examen, config.poidsExam),
+          ]
+        : [
+            (note.td, config.poidsTDsansTP),
+            (note.examen, config.poidsExamSansTP),
+          ];
+    double total = 0, poids = 0;
+    for (final (valeur, p) in composantes) {
+      if (valeur == null) continue;
+      total += valeur * p;
+      poids += p;
+    }
+    return poids == 0 ? null : total / poids;
+  }
+
+  /// Note d'examen nécessaire pour atteindre [seuil], `null` si l'examen est
+  /// déjà noté. Une valeur supérieure à 20 signifie « hors d'atteinte ».
+  double? examenPourAtteindre(
+    double seuil,
+    NoteModel? note,
+    MatiereModel matiere,
+    ConfigCalculModel config,
+  ) {
+    if (note?.examen != null) return null;
+    final poidsExam = matiere.aTP ? config.poidsExam : config.poidsExamSansTP;
+    if (poidsExam == 0) return null;
+    final acquis = matiere.aTP
+        ? (note?.td ?? 0) * config.poidsTD + (note?.tp ?? 0) * config.poidsTP
+        : (note?.td ?? 0) * config.poidsTDsansTP;
+    final requise = (seuil - acquis) / poidsExam;
+    return requise < 0 ? 0 : requise;
+  }
+
+  /// Moyenne pondérée par les coefficients, `null` sans aucune note.
+  double? moyenneGenerale(Iterable<(double?, int)> moyennesEtCoefficients) {
+    double total = 0;
+    int coefficients = 0;
+    for (final (moyenne, coefficient) in moyennesEtCoefficients) {
+      if (moyenne == null) continue;
+      total += moyenne * coefficient;
+      coefficients += coefficient;
+    }
+    return coefficients == 0 ? null : total / coefficients;
+  }
+
+  /// « Admis » au-dessus du seuil de semestre, « Rattrapage » entre le seuil
+  /// de matière et celui du semestre, « Ajourné » en dessous.
+  String getStatut(double moyenne, ConfigCalculModel config) {
+    if (moyenne >= config.seuilSemestre) return 'Admis';
+    if (moyenne >= config.seuilMatiere) return 'Rattrapage';
+    return 'Ajourné';
+  }
+
+  /// Vrai si une note attendue n'a pas été saisie.
+  bool notesManquantes(NoteModel? note, MatiereModel matiere) =>
+      note == null ||
+      note.td == null ||
+      note.examen == null ||
+      (matiere.aTP && note.tp == null);
+
+  /// Résultat définitif d'un étudiant. Une note absente compte pour 0.
+  ResultatModel calculerResultat({
+    required String etudiantId,
+    required String semestre,
+    required String anneeUniv,
+    required List<MatiereModel> matieres,
+    required List<NoteModel> notes,
+    required List<AbsenceModel> absences,
+    required ConfigCalculModel config,
+    required DateTime publieAt,
+  }) {
+    final lignes = <Map<String, dynamic>>[];
+    final moyennes = <(double?, int)>[];
+    int credits = 0;
+    for (final matiere in matieres) {
+      final note = notes
+              .where((n) =>
+                  n.etudiantId == etudiantId && n.matiereId == matiere.id)
+              .firstOrNull ??
+          NoteModel(id: '', etudiantId: etudiantId, matiereId: matiere.id);
+      final moyenne = calculerMoyenneMatiere(note, matiere, config);
+      if (estMatiereValidee(moyenne, config)) credits += matiere.credits;
+      moyennes.add((moyenne, matiere.coefficient));
+      lignes.add({
+        'matiere': matiere.nom,
+        'coefficient': matiere.coefficient,
+        'credits': matiere.credits,
+        'td': note.td,
+        'tp': note.tp,
+        'exam': note.examen,
+        'moyenne': moyenne,
+        'absences': absences
+            .where(
+                (a) => a.etudiantId == etudiantId && a.matiereId == matiere.id)
+            .length,
+      });
+    }
+    final generale = moyenneGenerale(moyennes) ?? 0;
+    return ResultatModel(
+      id: '',
+      etudiantId: etudiantId,
+      semestre: semestre,
+      anneeUniv: anneeUniv,
+      moyenneGenerale: generale,
+      mention: getMention(generale, config),
+      statut: getStatut(generale, config),
+      publie: true,
+      verrouille: true,
+      publieAt: publieAt,
+      credits: credits,
+      lignes: lignes,
+    );
   }
 }

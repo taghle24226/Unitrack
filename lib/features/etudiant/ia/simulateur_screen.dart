@@ -1,208 +1,161 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/providers/donnees_providers.dart';
+import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/ui.dart';
 
-class SimulateurScreen extends StatefulWidget {
+class SimulateurScreen extends ConsumerStatefulWidget {
   const SimulateurScreen({super.key});
 
   @override
-  State<SimulateurScreen> createState() => _SimulateurScreenState();
+  ConsumerState<SimulateurScreen> createState() => _SimulateurScreenState();
 }
 
-class _SimulateurScreenState extends State<SimulateurScreen> {
-  final _matieres = [
-    {'nom': 'Mathématiques', 'coeff': 3, 'colorIdx': 0},
-    {'nom': 'Algorithmique',  'coeff': 3, 'colorIdx': 1},
-    {'nom': 'Bases de données','coeff': 2,'colorIdx': 2},
-    {'nom': 'Réseaux',        'coeff': 2, 'colorIdx': 3},
-    {'nom': 'SE',             'coeff': 3, 'colorIdx': 4},
-    {'nom': 'Anglais',        'coeff': 1, 'colorIdx': 5},
-  ];
-
-  late List<double> _notes;
-
-  @override
-  void initState() {
-    super.initState();
-    _notes = List.filled(_matieres.length, 10.0);
-  }
-
-  double get _moyenne {
-    double total = 0, coeff = 0;
-    for (int i = 0; i < _matieres.length; i++) {
-      total += _notes[i] * (_matieres[i]['coeff'] as int);
-      coeff += _matieres[i]['coeff'] as int;
-    }
-    return coeff > 0 ? total / coeff : 0;
-  }
-
-  String get _mention {
-    final m = _moyenne;
-    if (m >= 16) return 'Très Bien';
-    if (m >= 14) return 'Bien';
-    if (m >= 12) return 'Assez Bien';
-    if (m >= 10) return 'Passable';
-    return 'Insuffisant';
-  }
-
-  Color get _color {
-    final m = _moyenne;
-    if (m >= 14) return AppColors.success;
-    if (m >= 10) return AppColors.warning;
-    return AppColors.danger;
-  }
+class _SimulateurScreenState extends ConsumerState<SimulateurScreen> {
+  /// Notes déplacées par l'étudiant. Les autres gardent leur moyenne réelle,
+  /// ou 10 si la matière n'a pas encore de note.
+  final _simulees = <String, double>{};
 
   @override
   Widget build(BuildContext context) {
-    final moy = _moyenne;
-
     return Scaffold(
       backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: const Text('Simulateur de notes'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => context.go(AppRoutes.prediction),
+      appBar: barreApp('Simulateur', accueil: AppRoutes.prediction, actions: [
+        TextButton(
+          onPressed: _simulees.isEmpty ? null : () => setState(_simulees.clear),
+          child: const Text('Réinitialiser'),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => setState(() => _notes = List.filled(_matieres.length, 10.0)),
-            child: const Text('Réinitialiser', style: TextStyle(color: AppColors.primary)),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Résultat en temps réel
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_color, _color.withAlpha(180)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      ]),
+      body: VueAsync(
+        valeur: ref.watch(releveProvider),
+        reessayer: () => ref.invalidate(mesNotesProvider),
+        contenu: (lignes) {
+          if (lignes.isEmpty) {
+            return const EtatVide(
+              icone: Icons.auto_graph_rounded,
+              titre: 'Aucune matière à simuler',
+              message:
+                  'Les matières de votre promotion ne sont pas encore créées.',
+            );
+          }
+          double note(LigneNote l) =>
+              _simulees[l.matiere.id] ?? l.moyenne ?? 10;
+          final calcul = ref.watch(calculProvider);
+          final config = ref.watch(configCalculProvider).requireValue;
+          final moyenne = calcul.moyenneGenerale(
+              lignes.map((l) => (note(l), l.matiere.coefficient)))!;
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: BandeauPage(
+                  gradient: degrade(
+                      HSLColor.fromColor(AppColors.noteColor(moyenne))
+                          .withLightness(0.36)
+                          .toColor()),
+                  child: Row(
                     children: [
-                      const Text('Simulation en temps réel', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                      const SizedBox(height: 4),
-                      Text(
-                        moy.toStringAsFixed(2),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 36, letterSpacing: -1),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Simulation en temps réel',
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 12)),
+                            Text(moyenne.toStringAsFixed(2),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 36,
+                                    letterSpacing: -1)),
+                            Text('/20 · ${calcul.getMention(moyenne, config)}',
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 14)),
+                          ],
+                        ),
                       ),
-                      Text('/20 · $_mention', style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 14)),
+                      Text(calcul.getStatut(moyenne, config),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15)),
                     ],
                   ),
                 ),
-                Column(
+              ),
+              Expanded(
+                child: ListView(
+                  padding: margesPage(context, haut: 0),
                   children: [
-                    _ResultBadge(
-                      label: moy >= 10 ? '✓ Validé' : '✗ Non validé',
-                      color: moy >= 10 ? Colors.white : Colors.orange,
-                    ),
+                    for (final l in lignes)
+                      _Curseur(
+                        ligne: l,
+                        note: note(l),
+                        onChange: (v) =>
+                            setState(() => _simulees[l.matiere.id] = v),
+                      ),
                   ],
                 ),
-              ],
-            ),
-          ),
-
-          // Sliders par matière
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _matieres.length,
-              itemBuilder: (context, i) {
-                final m = _matieres[i];
-                final color = AppColors.moduleColors[m['colorIdx'] as int];
-                final note = _notes[i];
-                final noteColor = AppColors.noteColor(note);
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: context.surfaceColor,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: context.borderColor),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 10, height: 10,
-                            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(m['nom'] as String, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: context.textPrimaryColor))),
-                          Text('Coeff. ${m['coeff']}', style: TextStyle(fontSize: 11, color: context.textSecondaryColor)),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(color: noteColor.withAlpha(20), borderRadius: BorderRadius.circular(8)),
-                            child: Text('${note.toStringAsFixed(1)}/20', style: TextStyle(color: noteColor, fontWeight: FontWeight.w700, fontSize: 13)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          activeTrackColor: color,
-                          inactiveTrackColor: color.withAlpha(30),
-                          thumbColor: color,
-                          overlayColor: color.withAlpha(30),
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-                        ),
-                        child: Slider(
-                          value: note,
-                          min: 0,
-                          max: 20,
-                          divisions: 40,
-                          onChanged: (v) => setState(() => _notes[i] = v),
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('0', style: TextStyle(fontSize: 10, color: context.textHintColor)),
-                          Text('10 (seuil)', style: TextStyle(fontSize: 10, color: context.textHintColor)),
-                          Text('20', style: TextStyle(fontSize: 10, color: context.textHintColor)),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _ResultBadge extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _ResultBadge({required this.label, required this.color});
+class _Curseur extends StatelessWidget {
+  final LigneNote ligne;
+  final double note;
+  final ValueChanged<double> onChange;
+  const _Curseur(
+      {required this.ligne, required this.note, required this.onChange});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(color: Colors.white.withAlpha(30), borderRadius: BorderRadius.circular(10)),
-      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13)),
+    final couleur = couleurPour(ligne.matiere.id);
+    return Carte(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ligne.matiere.nom,
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: context.textPrimaryColor)),
+                    Text('Coeff. ${ligne.matiere.coefficient}',
+                        style: TextStyle(
+                            fontSize: 11, color: context.textSecondaryColor)),
+                  ],
+                ),
+              ),
+              PastilleNote(note),
+            ],
+          ),
+          Slider(
+            value: note,
+            max: 20,
+            divisions: 40,
+            activeColor: couleur,
+            inactiveColor: couleur.withAlpha(45),
+            label: note.toStringAsFixed(1),
+            semanticFormatterCallback: (v) =>
+                '${ligne.matiere.nom}, ${v.toStringAsFixed(1)} sur 20',
+            onChanged: onChange,
+          ),
+        ],
+      ),
     );
   }
 }

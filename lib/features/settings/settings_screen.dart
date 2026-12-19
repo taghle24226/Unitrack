@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/providers/settings_provider.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../auth/providers/auth_provider.dart';
+import '../../core/widgets/ui.dart';
+import '../auth/providers/session_provider.dart';
 import '../../models/user_model.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -15,46 +15,28 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
-    final locale    = ref.watch(localeProvider);
-    final isDark    = themeMode == ThemeMode.dark;
-    final userAsync = ref.watch(currentUserProvider);
-    final l10n      = ref.watch(l10nProvider);
+    final locale = ref.watch(localeProvider);
+    final isDark = themeMode == ThemeMode.dark;
+    final role = ref.watch(currentUserProvider).valueOrNull?.role;
+    final prefs = ref.watch(prefsNotifProvider);
+    void definir(CategorieNotif c, bool v) =>
+        ref.read(prefsNotifProvider.notifier).definir(c, v);
+    final l10n = ref.watch(l10nProvider);
 
     return Scaffold(
       backgroundColor: context.bgColor,
       appBar: AppBar(
         title: Text(l10n.settings),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () {
-            final user = userAsync.valueOrNull;
-            if (user == null) {
-              context.go(AppRoutes.login);
-            } else {
-              switch (user.role) {
-                case UserRole.etudiant:
-                  context.go(AppRoutes.profil);
-                case UserRole.enseignant:
-                  context.go(AppRoutes.profilEnseignant);
-                case UserRole.scolarite:
-                  context.go(AppRoutes.profilScolarite);
-              }
-            }
-          },
-        ),
+        leading: const AppBackButton(accueil: AppRoutes.splash),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: margesPage(context),
         children: [
           // ── Apparence ─────────────────────────────────────────────────
           _SectionLabel(title: l10n.appearance),
           const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: context.surfaceColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.borderColor),
-            ),
+          Carte(
+            padding: EdgeInsets.zero,
             child: SwitchListTile(
               secondary: Container(
                 padding: const EdgeInsets.all(8),
@@ -73,8 +55,7 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(l10n.darkMode,
                   style: const TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 14)),
-              subtitle: Text(
-                  isDark ? l10n.darkModeOn : l10n.darkModeOff,
+              subtitle: Text(isDark ? l10n.darkModeOn : l10n.darkModeOff,
                   style: const TextStyle(fontSize: 12)),
               value: isDark,
               activeThumbColor: AppColors.primary,
@@ -90,21 +71,17 @@ class SettingsScreen extends ConsumerWidget {
           // ── Langue ────────────────────────────────────────────────────
           _SectionLabel(title: l10n.language),
           const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: context.surfaceColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.borderColor),
-            ),
+          Carte(
+            padding: EdgeInsets.zero,
             child: Column(
               children: supportedLocales.asMap().entries.map((entry) {
-                final i       = entry.key;
-                final loc     = entry.value;
-                final code    = loc.languageCode;
-                final name    = languageNames[code] ?? code;
-                final flag    = languageFlags[code] ?? '';
+                final i = entry.key;
+                final loc = entry.value;
+                final code = loc.languageCode;
+                final name = languageNames[code] ?? code;
+                final flag = languageFlags[code] ?? '';
                 final selected = locale.languageCode == code;
-                final isLast  = i == supportedLocales.length - 1;
+                final isLast = i == supportedLocales.length - 1;
                 return Column(
                   children: [
                     ListTile(
@@ -144,8 +121,7 @@ class SettingsScreen extends ConsumerWidget {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14)),
                     ),
-                    if (!isLast)
-                      const Divider(height: 1, indent: 60),
+                    if (!isLast) const Divider(height: 1, indent: 60),
                   ],
                 );
               }).toList(),
@@ -155,56 +131,50 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // ── Notifications ─────────────────────────────────────────────
-          _SectionLabel(title: l10n.notificationsSection),
-          const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: context.surfaceColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.borderColor),
+          // Ces catégories n'existent que dans l'espace étudiant.
+          if (role == UserRole.etudiant) ...[
+            _SectionLabel(title: l10n.notificationsSection),
+            const SizedBox(height: 8),
+            Carte(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _ToggleRow(
+                    icon: Icons.assignment_rounded,
+                    iconColor: AppColors.accent,
+                    label: l10n.notifAssignments,
+                    value: prefs[CategorieNotif.devoirs]!,
+                    isFirst: true,
+                    onChanged: (v) => definir(CategorieNotif.devoirs, v),
+                  ),
+                  const Divider(height: 1, indent: 60),
+                  _ToggleRow(
+                    icon: Icons.grade_rounded,
+                    iconColor: AppColors.success,
+                    label: l10n.notifGrades,
+                    value: prefs[CategorieNotif.notes]!,
+                    onChanged: (v) => definir(CategorieNotif.notes, v),
+                  ),
+                  const Divider(height: 1, indent: 60),
+                  _ToggleRow(
+                    icon: Icons.chat_bubble_rounded,
+                    iconColor: AppColors.secondary,
+                    label: l10n.notifMessages,
+                    value: prefs[CategorieNotif.messages]!,
+                    isLast: true,
+                    onChanged: (v) => definir(CategorieNotif.messages, v),
+                  ),
+                ],
+              ),
             ),
-            child: Column(
-              children: [
-                _ToggleRow(
-                  icon: Icons.assignment_rounded,
-                  iconColor: AppColors.accent,
-                  label: l10n.notifAssignments,
-                  value: true,
-                  isFirst: true,
-                  onChanged: (_) {},
-                ),
-                const Divider(height: 1, indent: 60),
-                _ToggleRow(
-                  icon: Icons.grade_rounded,
-                  iconColor: AppColors.success,
-                  label: l10n.notifGrades,
-                  value: true,
-                  onChanged: (_) {},
-                ),
-                const Divider(height: 1, indent: 60),
-                _ToggleRow(
-                  icon: Icons.chat_bubble_rounded,
-                  iconColor: AppColors.secondary,
-                  label: l10n.notifMessages,
-                  value: false,
-                  isLast: true,
-                  onChanged: (_) {},
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
+            const SizedBox(height: 20),
+          ],
 
           // ── À propos ──────────────────────────────────────────────────
           _SectionLabel(title: l10n.about),
           const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: context.surfaceColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.borderColor),
-            ),
+          Carte(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _InfoTile(
@@ -324,8 +294,7 @@ class _InfoTile extends StatelessWidget {
       title: Text(label,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       trailing: Text(value,
-          style:
-              TextStyle(fontSize: 12, color: context.textSecondaryColor)),
+          style: TextStyle(fontSize: 12, color: context.textSecondaryColor)),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(isFirst ? 14 : 0),

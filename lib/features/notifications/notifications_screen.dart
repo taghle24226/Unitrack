@@ -2,215 +2,126 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_routes.dart';
+import '../../core/providers/donnees_providers.dart';
 import '../../core/providers/notification_provider.dart';
+import '../../core/utils/dates.dart';
+import '../../core/widgets/ui.dart';
+import '../auth/providers/session_provider.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
-  String _relativeTime(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return "À l'instant";
-    if (diff.inMinutes < 60) return 'Il y a ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'Il y a ${diff.inHours} h';
-    return 'Il y a ${diff.inDays} j';
+  void _marquerLues(WidgetRef ref, Iterable<AppNotification> notifications) {
+    final uid = ref.read(currentUserProvider).valueOrNull?.uid;
+    final ids = [
+      for (final n in notifications)
+        if (!n.isRead) n.id,
+    ];
+    if (uid == null || ids.isEmpty) return;
+    ref.read(repositoryProvider).marquerLues(uid, ids).ignore();
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifications = ref.watch(notificationProvider);
-    final notifier = ref.read(notificationProvider.notifier);
-    final unread = notifier.unreadCount;
-
+    final nonLues = ref.watch(unreadCountProvider);
     return Scaffold(
       backgroundColor: context.bgColor,
-      appBar: AppBar(
-        title: Text(unread > 0 ? 'Notifications ($unread)' : 'Notifications'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      appBar: barreApp(
+        nonLues > 0 ? 'Notifications ($nonLues)' : 'Notifications',
+        accueil: AppRoutes.splash,
         actions: [
-          if (unread > 0)
+          if (nonLues > 0)
             TextButton(
-              onPressed: notifier.markAllAsRead,
-              child: const Text(
-                'Tout lire',
-                style: TextStyle(
-                    color: AppColors.primary, fontWeight: FontWeight.w600),
-              ),
+              onPressed: () => _marquerLues(ref, notifications),
+              child: const Text('Tout lire',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
             ),
         ],
       ),
       body: notifications.isEmpty
-          ? _buildEmpty(context)
+          ? const EtatVide(
+              icone: Icons.notifications_none_rounded,
+              titre: 'Aucune notification',
+              message: 'Vous êtes à jour !',
+            )
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: margesPage(context),
               itemCount: notifications.length,
-              itemBuilder: (context, i) {
-                final notif = notifications[i];
-                return _NotifCard(
-                  notif: notif,
-                  relativeTime: _relativeTime(notif.createdAt),
-                  onTap: () => ref
-                      .read(notificationProvider.notifier)
-                      .markAsRead(notif.id),
-                );
-              },
+              itemBuilder: (_, i) => _CarteNotif(
+                notif: notifications[i],
+                onTap: () {
+                  _marquerLues(ref, [notifications[i]]);
+                  context.ouvrir(notifications[i].route);
+                },
+              ),
             ),
-    );
-  }
-
-  Widget _buildEmpty(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withAlpha(15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.notifications_none_rounded,
-                color: AppColors.primary, size: 40),
-          ),
-          const SizedBox(height: 16),
-          Text('Aucune notification',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.textPrimaryColor)),
-          const SizedBox(height: 6),
-          Text('Vous êtes à jour !',
-              style: TextStyle(
-                  fontSize: 13, color: context.textSecondaryColor)),
-        ],
-      ),
     );
   }
 }
 
-class _NotifCard extends StatelessWidget {
+class _CarteNotif extends StatelessWidget {
   final AppNotification notif;
-  final String relativeTime;
   final VoidCallback onTap;
-
-  const _NotifCard({
-    required this.notif,
-    required this.relativeTime,
-    required this.onTap,
-  });
+  const _CarteNotif({required this.notif, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          color: notif.isRead
-              ? context.surfaceColor
-              : context.surfaceVariantColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: notif.isRead
-                ? context.borderColor
-                : notif.color.withAlpha(80),
-          ),
-        ),
-        child: IntrinsicHeight(
+  Widget build(BuildContext context) => Semantics(
+        label: notif.isRead ? null : 'Non lue',
+        child: Carte(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          bordure: notif.isRead ? null : notif.color.withAlpha(120),
+          onTap: onTap,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Barre colorée gauche si non-lu
-              if (!notif.isRead)
-                Container(
-                  width: 4,
-                  decoration: BoxDecoration(
-                    color: notif.color,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(14),
-                      bottomLeft: Radius.circular(14),
-                    ),
-                  ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: notif.color.withAlpha(context.isDark ? 50 : 28),
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: Icon(notif.icon, color: notif.color, size: 20),
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                      notif.isRead ? 14 : 10, 14, 14, 14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: notif.color.withAlpha(20),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child:
-                            Icon(notif.icon, color: notif.color, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    notif.title,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: notif.isRead
-                                          ? FontWeight.w500
-                                          : FontWeight.w700,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                if (!notif.isRead)
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    margin: const EdgeInsets.only(left: 6),
-                                    decoration: BoxDecoration(
-                                      color: notif.color,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              notif.body,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: context.textSecondaryColor,
-                                height: 1.4,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              relativeTime,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: context.textHintColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(notif.title,
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: notif.isRead
+                                ? FontWeight.w500
+                                : FontWeight.w700,
+                            color: context.textPrimaryColor)),
+                    const SizedBox(height: 3),
+                    Text(notif.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: context.textSecondaryColor)),
+                    const SizedBox(height: 5),
+                    Text(ilYA(notif.createdAt),
+                        style: TextStyle(
+                            fontSize: 11, color: context.textHintColor)),
+                  ],
                 ),
               ),
+              if (!notif.isRead)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(left: 6, top: 6),
+                  decoration:
+                      BoxDecoration(color: notif.color, shape: BoxShape.circle),
+                ),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }
