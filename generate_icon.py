@@ -77,11 +77,14 @@ def draw_cap(draw, cx, cy, size):
         )
 
 
-def generate_icon(size):
-    """Return a PIL Image of the icon at given pixel size."""
-    base = make_gradient_bg(size)
+def generate_icon(size, arrondi=True):
+    """Icône carrée. iOS applique son propre masque : elle doit être pleine."""
+    if not arrondi:
+        grande = make_gradient_bg(1024)
+        draw_cap(ImageDraw.Draw(grande), 512, 512, 1024)
+        return grande.convert('RGB').resize((size, size), Image.LANCZOS)
 
-    # Rounded mask
+    base = make_gradient_bg(size)
     mask = Image.new('L', (size, size), 0)
     r = int(size * 0.22)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=r, fill=255)
@@ -90,7 +93,14 @@ def generate_icon(size):
     result.paste(base, mask=mask)
 
     draw_cap(ImageDraw.Draw(result), size // 2, size // 2, size)
-    return result.convert('RGB')
+    return result
+
+
+def logo_blanc():
+    """Toque seule, sur fond transparent."""
+    toile = Image.new('RGBA', (1024, 1024), (255, 255, 255, 0))
+    draw_cap(ImageDraw.Draw(toile), 512, 512, 1024)
+    return toile
 
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -144,8 +154,25 @@ all_icons = {**ANDROID, **IOS, **WEB, **MACOS}
 for rel_path, px in all_icons.items():
     full_path = os.path.join(BASE, rel_path)
     os.makedirs(os.path.dirname(full_path), exist_ok=True)
-    icon = generate_icon(px)
+    icon = generate_icon(px, arrondi=rel_path not in IOS and 'maskable' not in rel_path)
     icon.save(full_path, 'PNG')
     print(f'✓  {rel_path}  ({px}x{px})')
+
+# Icône adaptative Android (108 dp, dont 72 visibles) et logos de lancement.
+RES = os.path.join(BASE, 'android/app/src/main/res')
+LANCEMENT = os.path.join(BASE, 'ios/Runner/Assets.xcassets/LaunchImage.imageset')
+logo = logo_blanc()
+toque = logo.crop((232, 322, 792, 706))
+for nom, k in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.items():
+    cote = int(108 * k)
+    taille = int(cote * 0.78)
+    avant = Image.new('RGBA', (cote, cote), (255, 255, 255, 0))
+    avant.paste(logo.resize((taille, taille), Image.LANCZOS), ((cote - taille) // 2,) * 2)
+    avant.save(f'{RES}/mipmap-{nom}/ic_launcher_foreground.png')
+    make_gradient_bg(cote).convert('RGB').save(f'{RES}/mipmap-{nom}/ic_launcher_background.png')
+    os.makedirs(f'{RES}/drawable-{nom}', exist_ok=True)
+    toque.resize((int(168 * k), int(115 * k)), Image.LANCZOS).save(f'{RES}/drawable-{nom}/launch_logo.png')
+for suffixe, k in {'': 1, '@2x': 2, '@3x': 3}.items():
+    toque.resize((168 * k, 115 * k), Image.LANCZOS).save(f'{LANCEMENT}/LaunchImage{suffixe}.png')
 
 print('\n✅ Toutes les icônes générées avec succès!')
