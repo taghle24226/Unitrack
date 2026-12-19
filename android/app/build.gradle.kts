@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -8,21 +10,24 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Clé de publication, jamais versionnée. Voir docs/ANDROID_SETUP.md.
+val cle = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.example.uni_track"
     compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Identifiant enregistré dans Firebase. Le Play Store refuse « com.example » :
+        // voir docs/ANDROID_SETUP.md avant une publication.
         applicationId = "com.example.uni_track"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -32,12 +37,29 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!cle.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(cle.getProperty("storeFile"))
+                storePassword = cle.getProperty("storePassword")
+                keyAlias = cle.getProperty("keyAlias")
+                keyPassword = cle.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sans key.properties, la version Release est signée avec la clé de
+            // debug : elle s'installe pour essai mais n'est pas publiable.
+            signingConfig = signingConfigs.getByName(if (cle.isEmpty) "debug" else "release")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
