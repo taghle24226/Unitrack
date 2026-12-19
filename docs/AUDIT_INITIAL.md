@@ -234,7 +234,7 @@ Gravité : **P0** bloquant ou sécurité · **P1** fonction cassée · **P2** g�
 - **Où** : test/, .github
 - **Cause** : Un seul test vide
 - **Reproduction** : `flutter test`
-- **Correction** : Tests ajoutés (TEST_REPORT.md) ; CI écrite, publication en attente (FINAL_REPORT.md)
+- **Correction** : Tests ajoutés (TEST_REPORT.md) ; CI ajoutée (`.github/workflows/ci.yml`)
 
 ### 32. [P3] Dépendances inutilisées
 

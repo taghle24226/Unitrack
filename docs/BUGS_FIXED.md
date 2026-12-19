@@ -34,7 +34,7 @@ Chaque numéro renvoie à [AUDIT_INITIAL.md](AUDIT_INITIAL.md).
 | 28 | P2 | Mode sombre illisible sur la connexion | Couleurs du thème |
 | 29 | P2 | Contenu sous l'encoche, cibles trop petites, éléments non lus par VoiceOver/TalkBack | Corrigé et testé automatiquement |
 | 30 | P2 | Réglages inaccessibles hors connexion à un compte | Écran autorisé |
-| 31 | P3 | Aucun test réel, aucune CI | Tests ajoutés (TEST_REPORT.md) ; CI écrite, publication en attente (FINAL_REPORT.md) |
+| 31 | P3 | Aucun test réel, aucune CI | Tests ajoutés (TEST_REPORT.md) ; CI ajoutée (`.github/workflows/ci.yml`) |
 | 32 | P3 | Dépendances inutilisées | Retirées |
 | 33 | P3 | Nom « uni_track » affiché sur Android, cible iOS 13 | « UniTrack », iOS 15 |
 

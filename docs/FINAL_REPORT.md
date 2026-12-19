@@ -11,7 +11,7 @@ UniTrack fonctionne sur Android et iOS avec le même code et de vraies données 
 | Tests | 1 test vide | 74 + 43 règles + parcours sur 3 appareils |
 | Écrans sur données réelles | Authentification | Tous |
 | Règles de sécurité | Aucune | Firestore et Storage |
-| CI | Aucune | Écrite, pas encore publiée (voir point 8) |
+| CI | Aucune | [GitHub Actions, 4 contrôles réussis](https://github.com/taghle24226/Unitrack/actions/runs/50438894586) |
 
 ## Reste à faire
 
@@ -23,5 +23,3 @@ UniTrack fonctionne sur Android et iOS avec le même code et de vraies données 
 5. Signer pour iPhone et pour le Play Store ([iOS](IOS_SETUP.md), [Android](ANDROID_SETUP.md)).
 6. Compléter les traductions arabe et anglaise, encore partielles.
 7. Migrer vers `material_ui` quand les plugins suivront : c'est l'origine des 64 informations de l'analyse.
-8. **Publier la CI** : GitHub a refusé `.github/workflows/ci.yml` car le jeton utilisé n'a pas la permission `workflow`. Le
-   fichier attend sur la branche locale `ci/github-actions`.
