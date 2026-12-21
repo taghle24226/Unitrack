@@ -93,3 +93,23 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --simulator --debug
+
+  web:
+    name: Build web
+    needs: qualite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unitrack-web
+          path: build/web
+          retention-days: 7

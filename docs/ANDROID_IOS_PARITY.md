@@ -1,6 +1,6 @@
 # Parité Android / iOS
 
-Les deux plateformes partagent le même code Dart. « E2E » désigne le parcours `integration_test/parcours_test.dart`, exécuté sur
+Les deux plateformes partagent le même code Dart, comme la version web (voir [WEB_SETUP](WEB_SETUP.md) pour ses différences). « E2E » désigne le parcours `integration_test/parcours_test.dart`, exécuté sur
 appareil virtuel contre les émulateurs Firebase ; « UI » désigne les tests d'interface automatisés.
 
 ✅ Vérifié et réussi · ⚠️ Partiellement vérifié · ⬜ Non testé · ⛔ Bloqué

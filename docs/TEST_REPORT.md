@@ -55,4 +55,30 @@ session expirée, double appui, bouton retour, formulaires invalides, cibles tac
   pas jusqu'au bout.
 - Le parcours a révélé une barre d'état illisible sur Android et un badge illisible en mode sombre : corrigés.
 
+## Version web et retrait de macOS / Windows (21 décembre 2026)
+
+Après le passage aux fichiers lus en mémoire (nécessaire au navigateur), tout a été relancé :
+
+| Suite | Réussis | Échoués |
+|---|---|---|
+| `flutter test` (avec les nouveaux tests de retour à la page demandée) | 75 | 0 |
+| Parcours complet, iPhone 17e (iOS 27.3) | 1 | 0 |
+| Parcours complet, Android (AVD Medium Phone, API 37) | 1 | 0 |
+
+Vérifié à la main dans un navigateur, contre les émulateurs Firebase :
+
+| Vérification | Web |
+|---|---|
+| Build `flutter build web --release` | ✅ |
+| Sans configuration web : message clair au lieu d'une page blanche | ✅ |
+| Connexion étudiant et enseignant | ✅ |
+| Rechargement de la page : session conservée, même écran | ✅ (`localhost`, mode debug, voir [WEB_SETUP](WEB_SETUP.md)) |
+| Adresse directe (`/etudiant/notes`) et bouton Retour du navigateur | ✅ |
+| Rendu de devoir avec fichier joint, relu dans Storage (contenu et type) | ✅ |
+| Correction par l'enseignant, ouverture du fichier | ✅ |
+| Bulletin PDF téléchargé (PDF valide, nom correct) | ✅ |
+| Largeur téléphone (390 px) et ordinateur | ✅ |
+| Chrome, Safari et Firefox séparément | ⬜ un seul moteur testé |
+| Vrai projet Firebase | ⛔ application web à déclarer dans la console |
+
 Captures : [iOS](captures/ios) · [Android](captures/android).
