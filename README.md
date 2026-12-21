@@ -1,7 +1,7 @@
 # UniTrack
 
 Application de suivi universitaire (Flutter + Firebase) pour **Android, iOS et le web**.
-Les versions bureau macOS et Windows ont été retirées.
+Les versions bureau (macOS, Windows, Linux) ont été retirées.
 
 | Rôle | Ce qu'il peut faire |
 |---|---|

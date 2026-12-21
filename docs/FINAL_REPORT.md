@@ -1,7 +1,7 @@
 # Bilan
 
 UniTrack fonctionne sur Android, iOS et le web avec le même code et de vraies données Firestore. Les versions bureau
-macOS et Windows ont été retirées. Les 33 problèmes de
+macOS, Windows et Linux ont été retirées. Les 33 problèmes de
 [l'audit](AUDIT_INITIAL.md) sont traités ; la connexion Google est masquée en attendant sa configuration.
 
 | | Avant | Après |
