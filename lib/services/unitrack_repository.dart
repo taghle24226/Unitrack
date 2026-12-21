@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:firebase_storage/firebase_storage.dart';
 
 import '../models/absence_model.dart';
@@ -414,15 +414,34 @@ class UniTrackRepository {
   Future<String> envoyerFichier({
     required String dossier,
     required String uid,
-    required File fichier,
+    required Uint8List octets,
     required String nom,
   }) async {
     final nomSur = nom.replaceAll(RegExp(r'[^\w.\-À-ÿ ]'), '_');
     final ref = _storage()
         .ref('$dossier/$uid/${DateTime.now().millisecondsSinceEpoch}_$nomSur');
-    await ref.putFile(fichier).timeout(const Duration(minutes: 2));
+    await ref
+        .putData(octets, SettableMetadata(contentType: typeMime(nom)))
+        .timeout(const Duration(minutes: 2));
     return ref.getDownloadURL();
   }
+
+  /// Type du fichier d'après son extension : le navigateur l'utilise pour
+  /// afficher un PDF ou une image au lieu de les télécharger.
+  static String? typeMime(String nom) =>
+      switch (nom.split('.').last.toLowerCase()) {
+        'pdf' => 'application/pdf',
+        'png' => 'image/png',
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'txt' => 'text/plain',
+        'zip' => 'application/zip',
+        'doc' => 'application/msword',
+        'docx' =>
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        _ => null,
+      };
 
   /// Nom d'origine à partir de l'adresse renvoyée par [envoyerFichier].
   static String nomFichier(String url) {

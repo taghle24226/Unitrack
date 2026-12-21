@@ -1,8 +1,6 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/services.dart' show Uint8List, rootBundle;
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
@@ -174,10 +172,12 @@ class PdfService {
     required Rect? origine,
   }) async {
     // Dossier temporaire : un relevé de notes n'a pas à rester sur l'appareil.
-    final fichier = File('${(await getTemporaryDirectory()).path}/$nom.pdf');
-    await fichier.writeAsBytes(pdf, flush: true);
+    // Sur le web, le fichier est téléchargé si le navigateur ne sait pas le partager.
     await SharePlus.instance.share(ShareParams(
-      files: [XFile(fichier.path, mimeType: 'application/pdf')],
+      files: [
+        XFile.fromData(pdf, name: '$nom.pdf', mimeType: 'application/pdf')
+      ],
+      fileNameOverrides: ['$nom.pdf'],
       subject: 'Bulletin UniTrack',
       sharePositionOrigin: origine,
     ));

@@ -69,13 +69,28 @@ const _ecransConnexion = {
 };
 
 /// Décide de la redirection selon la session. `null` : on reste sur [chemin].
-String? redirection(AsyncValue<UserModel?> session, String chemin) {
+///
+/// [suite] est l'adresse demandée avant l'écran de démarrage : sur le web,
+/// un favori ou un rechargement de page ramène ainsi à la bonne page.
+String? redirection(AsyncValue<UserModel?> session, String chemin,
+    {String? suite}) {
   // Les réglages (thème, langue) sont utiles avant même de se connecter.
   if (chemin == AppRoutes.settings) return null;
 
   if (!session.hasValue) {
     if (_ecransConnexion.contains(chemin)) return null;
-    return chemin == AppRoutes.splash ? null : AppRoutes.splash;
+    if (chemin == AppRoutes.splash) return null;
+    return Uri(path: AppRoutes.splash, queryParameters: {'suite': chemin})
+        .toString();
+  }
+
+  // Seule une adresse interne est suivie : jamais « //autre-site ».
+  if (chemin == AppRoutes.splash &&
+      suite != null &&
+      suite.startsWith('/') &&
+      !suite.startsWith('//') &&
+      suite != AppRoutes.splash) {
+    return redirection(session, suite) ?? suite;
   }
 
   final user = session.value;
@@ -106,8 +121,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: notifier,
-    redirect: (_, state) =>
-        redirection(ref.read(currentUserProvider), state.matchedLocation),
+    redirect: (_, state) => redirection(
+        ref.read(currentUserProvider), state.matchedLocation,
+        suite: state.uri.queryParameters['suite']),
     errorBuilder: (_, __) => const PageIntrouvable(),
     routes: [
       // ── Auth ──────────────────────────────────────────────────────────

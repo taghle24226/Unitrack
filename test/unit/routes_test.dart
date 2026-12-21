@@ -44,8 +44,28 @@ void main() {
     expect(redirection(compte(UserRole.etudiant, niveau: ''), AppRoutes.notes),
         AppRoutes.completerProfil);
   });
-  test('pendant le chargement : écran de démarrage', () {
+  test('pendant le chargement : écran de démarrage, sans oublier la page', () {
+    const chargement = AsyncLoading<UserModel?>();
+    final attente = redirection(chargement, AppRoutes.notes)!;
+    expect(Uri.parse(attente).path, AppRoutes.splash);
+    expect(Uri.parse(attente).queryParameters['suite'], AppRoutes.notes);
+    expect(redirection(chargement, AppRoutes.login), isNull);
+    expect(redirection(chargement, AppRoutes.splash), isNull);
+  });
+  test('après le démarrage : retour à la page demandée si elle est permise',
+      () {
+    final etudiant = compte(UserRole.etudiant);
+    expect(redirection(etudiant, AppRoutes.splash, suite: AppRoutes.notes),
+        AppRoutes.notes);
+    // Page d'un autre rôle : accueil du rôle, comme une navigation normale.
+    expect(redirection(etudiant, AppRoutes.splash, suite: AppRoutes.creerCours),
+        accueilDe(UserRole.etudiant));
+    // Adresse externe ignorée.
+    expect(redirection(etudiant, AppRoutes.splash, suite: '//exemple.com'),
+        accueilDe(UserRole.etudiant));
     expect(
-        redirection(const AsyncLoading(), AppRoutes.notes), AppRoutes.splash);
+        redirection(const AsyncData(null), AppRoutes.splash,
+            suite: AppRoutes.notes),
+        AppRoutes.login);
   });
 }

@@ -168,12 +168,10 @@ void main() {
     await patienter(t);
 
     // Pièce jointe : envoi et relecture dans Storage.
-    final fichier = File('${Directory.systemTemp.path}/note demo.txt');
-    await fichier.writeAsString('fichier fictif');
     final adresse = await conteneur(t).read(repositoryProvider).envoyerFichier(
           dossier: 'rendus',
           uid: 'etudiant',
-          fichier: fichier,
+          octets: utf8.encode('fichier fictif'),
           nom: 'note demo.txt',
         );
     final reponse =

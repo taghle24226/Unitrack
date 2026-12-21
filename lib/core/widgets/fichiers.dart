@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,18 +9,19 @@ import 'ui.dart';
 
 class FichierChoisi {
   final String nom;
-  final File fichier;
-  const FichierChoisi(this.nom, this.fichier);
+
+  /// Contenu lu en mémoire : le navigateur ne donne pas accès aux chemins.
+  final Uint8List octets;
+  const FichierChoisi(this.nom, this.octets);
 }
 
 /// Ouvre le sélecteur du système. Renvoie `null` en cas d'annulation ou de
 /// refus, après avoir expliqué pourquoi.
 Future<FichierChoisi?> choisirFichier(BuildContext context) async {
   try {
-    final resultat = await FilePicker.platform.pickFiles();
+    final resultat = await FilePicker.platform.pickFiles(withData: true);
     final choix = resultat?.files.single;
     if (choix == null) return null;
-    if (choix.path == null) throw const FileSystemException();
     if (choix.size > UniTrackRepository.tailleMaxFichier) {
       if (context.mounted) {
         afficherMessage(context, 'Fichier trop volumineux (20 Mo maximum).',
@@ -29,7 +29,9 @@ Future<FichierChoisi?> choisirFichier(BuildContext context) async {
       }
       return null;
     }
-    return FichierChoisi(choix.name, File(choix.path!));
+    final octets = choix.bytes;
+    if (octets == null) throw StateError('Fichier illisible');
+    return FichierChoisi(choix.name, octets);
   } catch (_) {
     if (context.mounted) {
       afficherMessage(context,

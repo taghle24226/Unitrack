@@ -56,7 +56,7 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
         fichiers.add(await repo.envoyerFichier(
             dossier: 'cours',
             uid: uid,
-            fichier: _fichier!.fichier,
+            octets: _fichier!.octets,
             nom: _fichier!.nom));
       },
       () => repo.creerCours(CoursModel(

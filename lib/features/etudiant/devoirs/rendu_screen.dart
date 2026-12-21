@@ -44,7 +44,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         url = await repo.envoyerFichier(
           dossier: 'rendus',
           uid: user.uid,
-          fichier: _fichier!.fichier,
+          octets: _fichier!.octets,
           nom: _fichier!.nom,
         );
       },

@@ -67,10 +67,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     setState(() => _envoiFichier = true);
     try {
       final url = await ref.read(repositoryProvider).envoyerFichier(
-          dossier: 'messages',
-          uid: uid,
-          fichier: choix.fichier,
-          nom: choix.nom);
+          dossier: 'messages', uid: uid, octets: choix.octets, nom: choix.nom);
       if (mounted) _envoyer(fichier: {'nom': choix.nom, 'url': url});
     } catch (e) {
       if (mounted) afficherMessage(context, messageErreur(e), erreur: true);

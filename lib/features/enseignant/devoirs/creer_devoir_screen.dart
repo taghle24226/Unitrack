@@ -66,7 +66,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
         url = await repo.envoyerFichier(
             dossier: 'devoirs',
             uid: uid,
-            fichier: _fichier!.fichier,
+            octets: _fichier!.octets,
             nom: _fichier!.nom);
       },
       () => repo.creerDevoir(DevoirModel(
