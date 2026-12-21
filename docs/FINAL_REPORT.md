@@ -13,7 +13,7 @@ macOS et Windows ont été retirées. Les 33 problèmes de
 | Web | Jamais compilé | ✅ build et parcours principaux vérifiés ([WEB_SETUP](WEB_SETUP.md)) |
 | Écrans sur données réelles | Authentification | Tous |
 | Règles de sécurité | Aucune | Firestore et Storage |
-| CI | Aucune | [GitHub Actions, 4 contrôles réussis](https://github.com/taghle24226/Unitrack/actions/runs/50438894586) |
+| CI | Aucune | [GitHub Actions, 5 contrôles réussis dont le web](https://github.com/taghle24226/Unitrack/actions/runs/50924236908) |
 
 ## Reste à faire
 
