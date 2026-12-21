@@ -27,18 +27,6 @@ class DefaultFirebaseOptions {
         return android;
       case TargetPlatform.iOS:
         return ios;
-      case TargetPlatform.macOS:
-        return macos;
-      case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
       default:
         throw UnsupportedError(
           'DefaultFirebaseOptions are not supported for this platform.',
@@ -61,14 +49,5 @@ class DefaultFirebaseOptions {
     projectId: 'unitrack-2026',
     storageBucket: 'unitrack-2026.firebasestorage.app',
     iosBundleId: 'com.example.uniTrack',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCJze0GjV8fDteuucmfjEcF_06_xE9aeA0',
-    appId: '1:720225884111:ios:98ffabce1e03f6cd2024ba',
-    messagingSenderId: '720225884111',
-    projectId: 'unitrack-2026',
-    storageBucket: 'unitrack-2026.firebasestorage.app',
-    iosBundleId: 'spnm.track',
   );
 }

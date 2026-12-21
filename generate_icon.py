@@ -139,17 +139,7 @@ WEB = {
     'web/icons/Icon-maskable-512.png': 512,
 }
 
-MACOS = {
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png':   16,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png':   32,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png':   64,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png':  128,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png':  256,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png':  512,
-    'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png': 1024,
-}
-
-all_icons = {**ANDROID, **IOS, **WEB, **MACOS}
+all_icons = {**ANDROID, **IOS, **WEB}
 
 for rel_path, px in all_icons.items():
     full_path = os.path.join(BASE, rel_path)
