@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Les branches de travail passent les mêmes contrôles avant la demande de fusion.
+    branches: [main, 'feat/**']
   pull_request:
 
 permissions:
