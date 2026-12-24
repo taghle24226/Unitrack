@@ -1,20 +1,23 @@
 // Parcours complet sur un appareil, contre les émulateurs Firebase locaux.
 // Voir docs/TEST_REPORT.md pour le lancement.
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:uni_track/core/config/app_config.dart';
 import 'package:uni_track/core/constants/app_routes.dart';
 import 'package:uni_track/core/providers/donnees_providers.dart';
 import 'package:uni_track/core/providers/settings_provider.dart';
 import 'package:uni_track/core/router.dart';
+import 'package:uni_track/core/widgets/ui.dart';
+import 'package:uni_track/features/recherche/lecteur_pdf_screen.dart';
 import 'package:uni_track/main.dart' as app;
 
 void main() {
@@ -48,7 +51,9 @@ void main() {
       .matchedLocation;
 
   Future<void> capture(WidgetTester t, String nom) async {
-    if (Platform.isAndroid && !surfaceConvertie) {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        !surfaceConvertie) {
       await binding.convertFlutterSurfaceToImage();
       surfaceConvertie = true;
     }
@@ -59,7 +64,12 @@ void main() {
   Future<void> toucher(WidgetTester t, Finder f) async {
     await attendre(t, f);
     await t.ensureVisible(f.first);
-    await t.pump();
+    // Le clavier qui se ferme déplace la cible : attendre qu'elle s'arrête.
+    for (var i = 0; i < 20; i++) {
+      final avant = t.getCenter(f.first);
+      await patienter(t, 2);
+      if (t.getCenter(f.first) == avant) break;
+    }
     await t.tap(f.first);
     await patienter(t);
   }
@@ -85,10 +95,48 @@ void main() {
   }
 
   Future<void> deconnecter(WidgetTester t) async {
-    await toucher(t, find.byTooltip('Se déconnecter'));
+    // Icône sur téléphone et tablette, ligne du panneau latéral sur ordinateur.
+    final icone = find.byTooltip('Se déconnecter');
+    await toucher(
+        t, icone.evaluate().isEmpty ? find.text('Se déconnecter') : icone);
     await toucher(t, find.widgetWithText(FilledButton, 'Se déconnecter'));
     await attendre(t, find.text('Se connecter'));
   }
+
+  Future<void> ouvrir(WidgetTester t, String route) async {
+    conteneur(t).read(routerProvider).push(route);
+    await patienter(t, 12);
+  }
+
+  /// Revient à l'accueil, quel que soit le nombre d'écrans empilés.
+  Future<void> revenir(WidgetTester t, String accueil) async {
+    for (var i = 0; i < 5 && chemin(t) != accueil; i++) {
+      await t.binding.handlePopRoute();
+      await patienter(t);
+    }
+    expect(chemin(t), accueil);
+  }
+
+  Future<void> saisir(WidgetTester t, String label, String texte) async {
+    final champ = find.widgetWithText(TextField, label);
+    await attendre(t, champ);
+    await t.ensureVisible(champ.first);
+    await t.enterText(champ.first, texte);
+    await patienter(t, 2);
+  }
+
+  Future<void> choisir(WidgetTester t, String label, String choix) async {
+    await toucher(
+        t,
+        find.ancestor(
+            of: find.text(label), matching: find.byType(InputDecorator)));
+    await toucher(t, find.text(choix).hitTestable().last);
+  }
+
+  /// Document relu sur le serveur, jamais dans le cache.
+  Future<Map<String, dynamic>?> serveur(String chemin) async =>
+      (await db.doc(chemin).get(const GetOptions(source: Source.server)))
+          .data();
 
   /// Ouvre chaque écran, vérifie l'absence d'erreur, capture et revient.
   Future<void> visiter(
@@ -133,9 +181,10 @@ void main() {
 
     // ─── Étudiant ───
     await connecter(t, 'etudiant', AppRoutes.dashboardEtudiant);
-    await attendre(t, find.text('12.3/20'));
+    await attendre(t, find.textContaining('Prochain cours'));
     await capture(t, '02_etudiant_accueil');
     await visiter(t, '03_etudiant', {
+      'aujourdhui': AppRoutes.aujourdhui,
       'matieres': AppRoutes.matieres,
       'matiere': '/etudiant/matieres/algo',
       'devoirs': AppRoutes.devoirs,
@@ -151,6 +200,38 @@ void main() {
       'profil': AppRoutes.profil,
       'reglages': AppRoutes.settings,
     });
+
+    // Recherche dans un vrai PDF : la page citée s'ouvre.
+    await ouvrir(t, AppRoutes.recherche);
+    await saisir(t, 'Notion, question ou titre', 'pivot au hasard');
+    await attendre(t, find.textContaining('page 3'), secondes: 40);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await capture(t, '03_etudiant_recherche');
+    await toucher(t, find.textContaining('page 3'));
+    await attendre(t, find.byType(LecteurPdfScreen));
+    await patienter(t, 25);
+    expect(t.takeException(), isNull);
+    await capture(t, '03_etudiant_passage_original');
+    await t.binding.handlePopRoute();
+    await patienter(t);
+    await saisir(t, 'Notion, question ou titre', 'introuvable');
+    await attendre(t, find.textContaining('document scanné non indexé'));
+    await revenir(t, AppRoutes.dashboardEtudiant);
+
+    // Assistant sans modèle : réponse recopiée et citée.
+    await ouvrir(t, AppRoutes.assistant);
+    await saisir(
+        t, 'Votre question sur un cours', 'Qu\'est-ce qu\'un tri stable ?');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await attendre(t, find.byTooltip('Demander'));
+    for (var i = 0;
+        i < 40 && find.textContaining('page 2').evaluate().isEmpty;
+        i++) {
+      await toucher(t, find.byTooltip('Demander'));
+    }
+    expect(find.textContaining('ordre relatif'), findsWidgets);
+    await capture(t, '03_etudiant_assistant');
+    await revenir(t, AppRoutes.dashboardEtudiant);
 
     // Rendu d'un devoir, relu depuis le serveur.
     conteneur(t).read(routerProvider).push('/etudiant/devoirs/td2/rendu');
@@ -174,9 +255,7 @@ void main() {
           octets: utf8.encode('fichier fictif'),
           nom: 'note demo.txt',
         );
-    final reponse =
-        await (await HttpClient().getUrl(Uri.parse(adresse))).close();
-    expect(await reponse.transform(utf8.decoder).join(), 'fichier fictif');
+    expect((await http.get(Uri.parse(adresse))).body, 'fichier fictif');
 
     // Hors connexion : le message s'affiche, puis part au retour du réseau.
     conteneur(t).read(routerProvider).push('/chat/promo_RSS_L2');
@@ -240,10 +319,59 @@ void main() {
         .get(const GetOptions(source: Source.server));
     expect((corrige['statut'], corrige['note']), ('corrige', 18));
     await patienter(t, 10);
-    if (chemin(t) != AppRoutes.dashboardEnseignant) {
-      await t.binding.handlePopRoute();
-      await patienter(t);
+    await revenir(t, AppRoutes.dashboardEnseignant);
+
+    // Un cours publié, puis un autre laissé en brouillon.
+    for (final (titre, bouton) in [
+      ('Files de priorité', 'Publier le cours'),
+      ('Cours caché', 'Brouillon'),
+    ]) {
+      await ouvrir(t, AppRoutes.creerCours);
+      await choisir(t, 'Matière', 'Algorithmique (RSS - L2)');
+      await saisir(t, 'Titre du cours', titre);
+      await saisir(t, 'Contenu du cours', 'Le tas binaire et ses usages.');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await toucher(t, find.text(bouton));
+      await patienter(t, 15);
+      await revenir(t, AppRoutes.dashboardEnseignant);
     }
+
+    // Notes : saisie, modification puis suppression, relues sur le serveur.
+    final annee = conteneur(t).read(anneeEnCoursProvider);
+    final lina = 'notes/algo_lina_$annee';
+    for (final (valeur, attendu) in [('11,5', 11.5), ('13', 13), ('', null)]) {
+      await ouvrir(t, '/enseignant/notes/algo');
+      final champ = find.descendant(
+          of: find.byWidgetPredicate((w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').contains('Lina Djebbar')),
+          matching: find.byType(TextField));
+      await attendre(t, champ);
+      await t.ensureVisible(champ.first);
+      await t.enterText(champ.first, valeur);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await patienter(t, 3);
+      await toucher(t, find.text('Enregistrer 1 note'));
+      await patienter(t, 15);
+      expect((await serveur(lina))?['td'], attendu);
+      await revenir(t, AppRoutes.dashboardEnseignant);
+    }
+
+    // Appel : absence enregistrée, puis annulée.
+    Future<int> absences() async => (await db
+            .collection('absences')
+            .where('matiereId', isEqualTo: 'algo')
+            .where('etudiantId', isEqualTo: 'youcef')
+            .get(const GetOptions(source: Source.server)))
+        .size;
+    await ouvrir(t, '/enseignant/absences/algo');
+    for (final attendu in [1, 0]) {
+      await toucher(t, find.widgetWithText(SwitchListTile, 'Youcef Hamdi'));
+      await toucher(t, find.textContaining('Enregistrer ·'));
+      await patienter(t, 15);
+      expect(await absences(), attendu);
+    }
+    await revenir(t, AppRoutes.dashboardEnseignant);
     await deconnecter(t);
 
     // ─── Compte non validé ───
@@ -272,6 +400,53 @@ void main() {
       'edt': AppRoutes.publierEdt,
       'profil': AppRoutes.profilScolarite,
     });
+
+    // Validation d'un compte en attente.
+    await ouvrir(t, AppRoutes.utilisateurs);
+    await toucher(t, find.widgetWithText(FilledButton, 'Valider'));
+    await toucher(t, find.widgetWithText(FilledButton, 'Valider').last);
+    await patienter(t, 15);
+    expect((await serveur('utilisateurs/attente'))!['compteValide'], isTrue);
+    await revenir(t, AppRoutes.dashboardScolarite);
+
+    // Publication du semestre, puis rectification motivée.
+    final resultat = 'resultats/${annee}_S1_etudiant';
+    await ouvrir(t, AppRoutes.publierResultats);
+    await choisir(t, 'Promotion', 'RSS - L2');
+    await capture(t, '22_scolarite_apercu');
+    await toucher(
+        t, find.widgetWithText(GradientButton, 'Publier les résultats'));
+    await toucher(t, find.widgetWithText(FilledButton, 'Publier'));
+    await attendre(
+        t, find.widgetWithText(GradientButton, 'Rectifier les résultats'),
+        secondes: 30);
+    final publie = (await serveur(resultat))!;
+    expect((publie['publie'], publie['version']), (true, 1));
+    await toucher(
+        t, find.widgetWithText(GradientButton, 'Rectifier les résultats'));
+    await saisir(t, 'Motif de la rectification', 'Vérification du parcours');
+    await toucher(t, find.widgetWithText(FilledButton, 'Rectifier'));
+    for (var i = 0; i < 30 && (await serveur(resultat))!['version'] != 2; i++) {
+      await patienter(t, 5);
+    }
+    expect((await serveur(resultat))!['version'], 2);
+    await capture(t, '23_scolarite_rectifie');
+    await revenir(t, AppRoutes.dashboardScolarite);
+    await deconnecter(t);
+
+    // ─── Autre promotion : rien de la L2 n'est visible ───
+    await connecter(t, 'nour', AppRoutes.dashboardEtudiant);
+    await ouvrir(t, AppRoutes.recherche);
+    await saisir(t, 'Notion, question ou titre', 'hyperviseur');
+    await attendre(t, find.textContaining('Hyperviseurs'));
+    await saisir(t, 'Notion, question ou titre', 'tri rapide');
+    await attendre(t, find.text('Aucun résultat'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await revenir(t, AppRoutes.dashboardEtudiant);
+    // Un accès direct à un espace interdit ramène à l'accueil.
+    conteneur(t).read(routerProvider).go(AppRoutes.utilisateurs);
+    await patienter(t, 12);
+    expect(chemin(t), AppRoutes.dashboardEtudiant);
     await deconnecter(t);
 
     // ─── L'étudiant retrouve sa correction ───
@@ -279,6 +454,39 @@ void main() {
     conteneur(t).read(routerProvider).push('/etudiant/devoirs/td2/rendu');
     await attendre(t, find.text('Découpage exact.'));
     await capture(t, '30_etudiant_correction');
+    await revenir(t, AppRoutes.dashboardEtudiant);
+
+    // Le cours publié est là, le brouillon non.
+    await ouvrir(t, '/etudiant/matieres/algo');
+    await attendre(t, find.text('Files de priorité'));
+    expect(find.text('Cours caché'), findsNothing);
+    await revenir(t, AppRoutes.dashboardEtudiant);
+
+    // Le bulletin affiche la moyenne publiée.
+    await ouvrir(t, AppRoutes.bulletin);
+    final moyenne = (publie['moyenneGenerale'] as num).toStringAsFixed(2);
+    await attendre(t, find.textContaining(moyenne));
+    await attendre(t, find.textContaining('Version 2'));
+    await capture(t, '31_etudiant_bulletin_publie');
+    await revenir(t, AppRoutes.dashboardEtudiant);
+    await deconnecter(t);
+
+    // ─── Inscription ───
+    conteneur(t).read(routerProvider).push(AppRoutes.register);
+    await patienter(t);
+    await saisir(t, 'Prénom', 'Lou');
+    await saisir(t, 'Nom', 'Nouveau');
+    await saisir(t, 'Adresse email', 'lou@unitrack.test');
+    await saisir(t, 'Mot de passe', 'demo1234');
+    await saisir(t, 'Confirmer le mot de passe', 'demo1234');
+    FocusManager.instance.primaryFocus?.unfocus();
+    TextInput.finishAutofillContext(shouldSave: false);
+    await toucher(t, find.text('Créer mon compte'));
+    for (var i = 0; i < 100 && chemin(t) != AppRoutes.dashboardEtudiant; i++) {
+      await patienter(t, 1);
+    }
+    expect(chemin(t), AppRoutes.dashboardEtudiant);
+    await deconnecter(t);
     binding.reportData = {...?binding.reportData, 'parcoursTermine': true};
-  }, timeout: const Timeout(Duration(minutes: 8)));
+  }, timeout: const Timeout(Duration(minutes: 25)));
 }

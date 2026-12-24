@@ -3,9 +3,12 @@
 // Mot de passe de tous les comptes : demo1234
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { Timestamp, doc, setDoc } from 'firebase/firestore';
+import { readFileSync } from 'node:fs';
+import { pdf } from './pdf_demo.mjs';
 
 const PROJET = 'unitrack-2026'; // identifiant attendu par l'application
 const AUTH = 'http://127.0.0.1:9099';
+const STORAGE = 'http://127.0.0.1:9199/v0/b/unitrack-2026.firebasestorage.app/o';
 const RSS = 'RSS - Réseau Système Sécurité';
 
 const comptes = [
@@ -14,6 +17,7 @@ const comptes = [
   ['lina', 'Lina', 'Djebbar', 'etudiant', RSS, 'L2'],
   ['youcef', 'Youcef', 'Hamdi', 'etudiant', RSS, 'L2'],
   ['rima', 'Rima', 'Mansouri', 'etudiant', 'DSI - Développement Système Informatique', 'L1'],
+  ['nour', 'Nour', 'Saadi', 'etudiant', RSS, 'L3'],
   ['enseignant', 'Nadia', 'Morel', 'enseignant', '', ''],
   ['enseignant2', 'Paul', 'Girard', 'enseignant', '', ''],
   ['scolarite', 'Claire', 'Dubois', 'scolarite', '', ''],
@@ -29,6 +33,20 @@ for (const [uid] of comptes) {
   });
   if (!r.ok) throw new Error(`Compte ${uid} : ${await r.text()}`);
 }
+
+// Documents de cours : un texte de quatre pages et un document scanné.
+async function deposer(nom, octets) {
+  const r = await fetch(`${STORAGE}?name=${encodeURIComponent(nom)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/pdf', Authorization: 'Bearer owner' }, body: octets,
+  });
+  if (!r.ok) throw new Error(`Fichier ${nom} : ${await r.text()}`);
+  const { downloadTokens } = await r.json();
+  return `${STORAGE}/${encodeURIComponent(nom)}?alt=media&token=${downloadTokens}`;
+}
+const corpus = JSON.parse(readFileSync(new URL('../test/donnees/corpus_ia.json', import.meta.url)));
+const supportTris = await deposer('cours/enseignant/1700000000001_complexite-et-tris.pdf',
+  pdf(corpus.documents.find((d) => d.id === 'algo-tris').pages));
+const supportScanne = await deposer('cours/enseignant/1700000000002_notes-scannees.pdf', pdf(['', '']));
 
 const maintenant = new Date();
 const ts = (jours, h = 10, m = 0) => Timestamp.fromDate(
@@ -46,8 +64,14 @@ const docs = {
   'matieres/algo': matiere('Algorithmique', 'info', 'enseignant', 'Nadia Morel', 6, 3, true),
   'matieres/reseaux': matiere('Réseaux', 'info', 'enseignant', 'Nadia Morel', 4, 2, true),
   'matieres/maths': matiere('Mathématiques', 'sciences', 'enseignant2', 'Paul Girard', 5, 2, false),
+  // Second semestre et autre promotion : rien ne doit se mélanger.
+  'modules/projets': { nom: 'Projets', couleur: '#F59E0B', filiere: 'RSS', niveau: 'L2', semestre: 'S2', creditsTotal: 6 },
+  'modules/cloud': { nom: 'Cloud', couleur: '#8B5CF6', filiere: 'RSS', niveau: 'L3', semestre: 'S1', creditsTotal: 6 },
+  'matieres/web': { ...matiere('Développement web', 'projets', 'enseignant', 'Nadia Morel', 6, 3, true), semestre: 'S2' },
+  'matieres/virtualisation': { ...matiere('Virtualisation', 'cloud', 'enseignant2', 'Paul Girard', 6, 3, true), promoId: 'RSS_L3' },
+  'cours/l3': { matiereId: 'virtualisation', enseignantId: 'enseignant2', titre: 'Hyperviseurs', contenu: 'Un hyperviseur de type 1 s’exécute directement sur le matériel.', fichiers: [], statut: 'publie', createdAt: ts(-2) },
   'cours/c1': { matiereId: 'algo', enseignantId: 'enseignant', titre: 'Chapitre 1 — Complexité', contenu: 'Notation O, meilleur cas et pire cas.\n\nExemples : recherche linéaire en O(n), recherche dichotomique en O(log n).', fichiers: [], statut: 'publie', createdAt: ts(-12) },
-  'cours/c2': { matiereId: 'algo', enseignantId: 'enseignant', titre: 'Chapitre 2 — Les tris', contenu: 'Tri par insertion, tri fusion, tri rapide.', fichiers: [], statut: 'publie', createdAt: ts(-3) },
+  'cours/c2': { matiereId: 'algo', enseignantId: 'enseignant', titre: 'Chapitre 2 — Les tris', contenu: 'Tri par insertion, tri fusion, tri rapide.', fichiers: [supportTris, supportScanne], statut: 'publie', createdAt: ts(-3) },
   'cours/c3': { matiereId: 'algo', enseignantId: 'enseignant', titre: 'Chapitre 3 — Les arbres', contenu: 'Plan en cours de rédaction.', fichiers: [], statut: 'brouillon', createdAt: ts(-1) },
   'devoirs/tp1': { matiereId: 'algo', coursId: '', enseignantId: 'enseignant', promoId: 'RSS_L2', titre: 'TP 1 — Tri rapide', consigne: 'Implémentez le tri rapide et analysez sa complexité.', deadline: ts(1, 23, 59), typeNote: 'tp', createdAt: ts(-3) },
   'devoirs/td2': { matiereId: 'reseaux', coursId: '', enseignantId: 'enseignant', promoId: 'RSS_L2', titre: 'TD 2 — Adressage IP', consigne: 'Découpez le réseau 192.168.10.0/24 en quatre sous-réseaux.', deadline: ts(9, 23, 59), typeNote: 'td', createdAt: ts(-2) },
