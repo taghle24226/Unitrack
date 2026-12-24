@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -204,8 +205,15 @@ Future<T?> ouvrirPanneau<T>(BuildContext context, WidgetBuilder contenu) =>
               ),
             ),
             Flexible(
-              child: Material(
-                  type: MaterialType.transparency, child: contenu(ctx)),
+              // Le contenu se règle sur la largeur du panneau, pas de l'écran.
+              child: MediaQuery(
+                data: MediaQuery.of(ctx).copyWith(
+                    size: Size(min(MediaQuery.sizeOf(ctx).width, 640),
+                        MediaQuery.sizeOf(ctx).height)),
+                child: Material(
+                    type: MaterialType.transparency,
+                    child: Builder(builder: contenu)),
+              ),
             ),
           ],
         ),

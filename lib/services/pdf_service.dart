@@ -163,6 +163,8 @@ class PdfService {
   Future<Uint8List> genererBulletin({
     required UserModel user,
     required ResultatModel resultat,
+    String etablissement = '',
+    Uint8List? logo,
   }) async {
     final (pdf, titreGras) = await _document('Bulletin ${user.nomComplet}');
     final admis = resultat.statut == 'Admis';
@@ -181,6 +183,17 @@ class PdfService {
         ),
       ),
       build: (ctx) => [
+        if (etablissement.isNotEmpty) ...[
+          pw.Row(children: [
+            if (logo != null) ...[
+              pw.Image(pw.MemoryImage(logo), width: 40, height: 40),
+              pw.SizedBox(width: 12),
+            ],
+            pw.Expanded(
+                child: _texte(etablissement, titreGras.copyWith(fontSize: 14))),
+          ]),
+          pw.SizedBox(height: 14),
+        ],
         _entete(user, resultat, titreGras, admis),
         pw.SizedBox(height: 20),
         _tableau(resultat, titreGras),
@@ -363,7 +376,8 @@ class PdfService {
 
   /// Pièce commerciale ou administrative : devis, facture, reçu, avoir, bon,
   /// certificat. Rien n'y est calculé : elle reprend ce que le serveur a figé.
-  Future<Uint8List> genererPiece(PieceImprimee p) async {
+  /// [logo] : PNG de l'établissement émetteur.
+  Future<Uint8List> genererPiece(PieceImprimee p, {Uint8List? logo}) async {
     final (pdf, gras) = await _document('${p.titre} ${p.numero}'.trim());
     const petit = pw.TextStyle(fontSize: 9, color: _gris);
     pw.Widget bloc(String titre, List<String> lignes) => pw.Column(
@@ -402,6 +416,10 @@ class PdfService {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
+            if (logo != null) ...[
+              pw.Image(pw.MemoryImage(logo), width: 46, height: 46),
+              pw.SizedBox(width: 12),
+            ],
             pw.Expanded(child: bloc(p.emetteurTitre, p.emetteur)),
             pw.SizedBox(width: 24),
             pw.Expanded(child: bloc(p.destinataireTitre, p.destinataire)),

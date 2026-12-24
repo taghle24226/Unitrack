@@ -379,7 +379,7 @@ describe('Scénario 2 : promotion, classe, dépôt, correction', () => {
 
 describe('Scénario 3 : A et B sont étanches', () => {
   test('aucune lecture ni écriture croisée, pour chaque collection', async () => {
-    const collections = ['members', 'filieres', 'structures', 'modules', 'matieres', 'edt', 'config_calcul', 'classes', 'cours', 'devoirs', 'rendus', 'notes', 'absences', 'resultats', 'publications', 'salles', 'inscriptions', 'candidatures', 'documents', 'reclamations', 'frais', 'encaissements', 'clotures', 'journal', 'acces_support', 'tickets', 'annonces_plateforme'];
+    const collections = ['members', 'filieres', 'structures', 'modules', 'matieres', 'edt', 'examens', 'identite', 'config_calcul', 'classes', 'cours', 'devoirs', 'rendus', 'notes', 'absences', 'resultats', 'publications', 'salles', 'inscriptions', 'candidatures', 'documents', 'reclamations', 'frais', 'encaissements', 'clotures', 'journal', 'acces_support', 'tickets', 'annonces_plateforme'];
     for (const c of collections) {
       for (const uid of ['directionA', 'scolA', 'sara']) {
         await refuse(getDocs(collection(F(uid), `institutions/${instB}/${c}`)));
@@ -657,6 +657,52 @@ describe('Vie de l\'établissement et de la console', () => {
     await dansA(jetons.prof, 'classe.code', { classeId: c.id, operation: 'renouveler' });
   });
 
+  test('examens : conflits, brouillon invisible, annulation affichée', async () => {
+    const examen = (plus = {}) => ({ matiereId: 'algo', session: 'normale', debut: '2027-01-18T08:00:00.000Z', minutes: 120, salle: 'A101', surveillantId: 'prof', visible: false, ...plus });
+    const ici = (uid) => query(collection(F(uid), `institutions/${instA}/examens`), where('visible', '==', true), where('promoId', '==', 'RSS_L2'));
+    await refusServeur(dansA(jetons.prof, 'examen.enregistrer', examen()), 'interdit');
+    await refusServeur(dansA(jetons.scolA, 'examen.enregistrer', examen({ matiereId: 'absente' })), 'matiere');
+    await refusServeur(dansA(jetons.scolA, 'examen.enregistrer', examen({ minutes: 5 })), 'invalide');
+    const { id } = await dansA(jetons.scolA, 'examen.enregistrer', examen());
+    // Brouillon : l'équipe le voit, pas l'étudiant.
+    await accepte(getDoc(doc(F('prof'), `institutions/${instA}/examens/${id}`)));
+    await refuse(getDoc(doc(F('sara'), `institutions/${instA}/examens/${id}`)));
+    assert.equal((await accepte(getDocs(ici('sara')))).size, 0);
+    await refuse(getDocs(collection(F('sara'), `institutions/${instA}/examens`)));
+    await refuse(setDoc(doc(F('scolA'), `institutions/${instA}/examens/direct`), { visible: true, promoId: 'RSS_L2' }));
+
+    await dansA(jetons.scolA, 'examen.enregistrer', examen({ id, visible: true }));
+    assert.equal((await accepte(getDocs(ici('sara')))).size, 1);
+    // Une heure plus tard : même salle, même promotion, même surveillant.
+    const voisin = examen({ debut: '2027-01-18T09:00:00.000Z' });
+    await refusServeur(dansA(jetons.scolA, 'examen.enregistrer', voisin), 'examen-conflit');
+    await refusServeur(dansA(jetons.scolA, 'examen.enregistrer', { ...voisin, salle: ' a101 ', surveillantId: '' }), 'examen-conflit');
+    const force = await dansA(jetons.scolA, 'examen.enregistrer', { ...voisin, confirmer: true });
+    // Deux examens qui se touchent ne se gênent pas.
+    const suivant = await dansA(jetons.scolA, 'examen.enregistrer', examen({ debut: '2027-01-18T11:00:00.000Z', session: 'rattrapage' }));
+    const envois = await Promise.allSettled([1, 2].map(() => dansA(jetons.scolA, 'examen.enregistrer', examen({ debut: '2027-01-20T08:00:00.000Z' }))));
+    assert.equal(envois.filter((x) => x.status === 'fulfilled').length, 1, 'deux agents en même temps : un seul passe');
+
+    await dansA(jetons.scolA, 'examen.annuler', { id });
+    assert.equal((await lireDoc(`institutions/${instA}/examens/${id}`)).annule, true, 'annoncé, il reste affiché');
+    await refusServeur(dansA(jetons.scolA, 'examen.enregistrer', examen({ id })), 'examen-annule');
+    for (const x of [force.id, suivant.id]) {
+      await dansA(jetons.scolA, 'examen.annuler', { id: x });
+      assert.equal(await lireDoc(`institutions/${instA}/examens/${x}`), undefined, 'un brouillon disparaît');
+    }
+  });
+
+  test('logo : PNG seulement, par la direction, lu dans son établissement', async () => {
+    await refusServeur(dansA(jetons.scolA, 'parametres.logo', { png: PNG }), 'interdit');
+    await refusServeur(dansA(jetons.adminA, 'parametres.logo', { png: Buffer.from('<svg/>').toString('base64') }), 'logo');
+    await refusServeur(dansA(jetons.adminA, 'parametres.logo', { png: 'A'.repeat(300_000) }), 'invalide');
+    await dansA(jetons.adminA, 'parametres.logo', { png: PNG });
+    const chemin = `institutions/${instA}/identite/logo`;
+    assert.equal((await accepte(getDoc(doc(F('sara'), chemin)))).get('png'), PNG);
+    await refuse(setDoc(doc(F('directionA'), chemin), { png: PNG }));
+    await refuse(getDoc(doc(F('directionB'), chemin)));
+  });
+
   test('candidature : déposée une fois, admise une fois, matricule attribué', async () => {
     const { code } = await lireDoc(`institutions/${instA}`);
     const info = await o.appeler(null, 'public.etablissement', { code });
@@ -786,7 +832,7 @@ async function figer(fichier) {
   await copier(P, ['equipe', 'offres', 'demandes', 'devis', 'contrats', 'factures', 'paiements', 'avoirs', 'remboursements', 'courriels', 'invitations', 'journal', 'annonces', 'parametres']);
   for (const { id, ...e } of await liste('institutions')) {
     base[`institutions/${id}`] = simple(e);
-    await copier(`institutions/${id}`, ['members', 'filieres', 'structures', 'modules', 'matieres', 'classes', 'devoirs', 'rendus', 'notes', 'absences', 'inscriptions', 'candidatures', 'documents', 'reclamations', 'frais', 'encaissements', 'clotures', 'compteurs', 'journal', 'tickets', 'annonces_plateforme', 'acces_support']);
+    await copier(`institutions/${id}`, ['members', 'filieres', 'structures', 'modules', 'matieres', 'examens', 'identite', 'classes', 'devoirs', 'rendus', 'notes', 'absences', 'inscriptions', 'candidatures', 'documents', 'reclamations', 'frais', 'encaissements', 'clotures', 'compteurs', 'journal', 'tickets', 'annonces_plateforme', 'acces_support']);
     for (const c of await liste(`institutions/${id}/classes`)) {
       await copier(`institutions/${id}/classes/${c.id}`, ['participants', 'annonces', 'prive']);
       for (const a of await liste(`institutions/${id}/classes/${c.id}/annonces`)) await copier(`institutions/${id}/classes/${c.id}/annonces/${a.id}`, ['commentaires']);

@@ -6,6 +6,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
 import '../../../core/utils/libelles.dart';
 import '../../../core/widgets/liste_donnees.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/panneau_formulaire.dart';
 import '../../../core/widgets/partage.dart';
 import '../../../core/widgets/ui.dart';
@@ -232,13 +233,13 @@ class DocumentsScreen extends ConsumerWidget {
       );
 }
 
-class LigneDocument extends StatelessWidget {
+class LigneDocument extends ConsumerWidget {
   final Fiche d;
   final VoidCallback? annuler;
   const LigneDocument(this.d, {super.key, this.annuler});
 
   @override
-  Widget build(BuildContext context) => LigneDonnee(
+  Widget build(BuildContext context, WidgetRef ref) => LigneDonnee(
         icone: Icons.description_rounded,
         titre: '${libelleDocument(d.texte('type'))} ${d.texte('numero')}',
         detail:
@@ -251,7 +252,8 @@ class LigneDocument extends StatelessWidget {
             Builder(
               builder: (b) => IconButton(
                   tooltip: t('Télécharger le PDF'),
-                  onPressed: () => partagerPiece(b, pieceDocument(d)),
+                  onPressed: () =>
+                      partagerPiece(b, pieceDocument(d), logo: lireLogo(ref)),
                   icon: const Icon(Icons.picture_as_pdf_rounded)),
             ),
           if (annuler != null)

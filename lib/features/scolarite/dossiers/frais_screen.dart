@@ -10,6 +10,7 @@ import '../../../core/utils/libelles.dart';
 import '../../../core/utils/montants.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/liste_donnees.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/panneau_formulaire.dart';
 import '../../../core/widgets/partage.dart';
 import '../../../core/widgets/ui.dart';
@@ -342,8 +343,9 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
                   Builder(
                     builder: (b) => IconButton(
                         tooltip: t('Télécharger le PDF'),
-                        onPressed: () =>
-                            partagerPiece(b, pieceRecuFrais(f, _nomEtab)),
+                        onPressed: () => partagerPiece(
+                            b, pieceRecuFrais(f, _nomEtab),
+                            logo: lireLogo(ref)),
                         icon: const Icon(Icons.picture_as_pdf_rounded)),
                   ),
                   if (gere && f.texte('statut') == 'valide')

@@ -140,6 +140,11 @@ service cloud.firestore {
         allow list: if lit() && personnelIci();
         allow create, update: if ecrit() && gereEtudes() && request.resource.data.creneaux is list;
       }
+      // Écrits par le serveur. Un brouillon ne se voit pas chez les étudiants.
+      match /examens/{id} {
+        allow read: if lit() && (personnelIci() || (resource.data.visible == true && resource.data.promoId == maPromoIci()));
+      }
+      match /identite/{id} { allow read: if admis() || equipe('etablissements'); }
       match /config_calcul/{id} {
         function p(v) { return v is number && v >= 0 && v <= 1; }
         allow read: if lit();

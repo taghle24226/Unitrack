@@ -15,6 +15,7 @@ import '../../models/devoir_model.dart';
 import '../../models/rendu_model.dart';
 import '../../models/seance.dart';
 import '../../services/agenda.dart';
+import '../examens/examens.dart';
 
 /// Journée de l'étudiant : séances et échéances dans l'ordre.
 class AujourdhuiScreen extends ConsumerStatefulWidget {
@@ -94,6 +95,7 @@ class _AujourdhuiScreenState extends ConsumerState<AujourdhuiScreen> {
           ),
         ]),
         const SizedBox(height: 16),
+        ExamensAVenir(jour: jour),
         TitreSection(t('Séances')),
         const SizedBox(height: 12),
         if (seances.isEmpty)

@@ -24,6 +24,7 @@ import '../features/enseignant/rendus/corriger_rendu_screen.dart';
 import '../features/enseignant/rendus/rendus_screen.dart';
 import '../features/etablissements/etablissements_screen.dart';
 import '../features/etablissements/rejoindre_screen.dart';
+import '../features/examens/examens_screen.dart';
 import '../features/etudiant/absences/absences_screen.dart';
 import '../features/etudiant/bulletin/bulletin_screen.dart';
 import '../features/etudiant/chat/chat_list_screen.dart';
@@ -51,6 +52,7 @@ import '../features/public/invitation_screen.dart';
 import '../features/public/offres_public_screen.dart';
 import '../features/public/suivi_screen.dart';
 import '../features/recherche/recherche_screen.dart';
+import '../features/scolarite/charge/charge_screen.dart';
 import '../features/scolarite/config_calcul/config_calcul_screen.dart';
 import '../features/scolarite/credits/credits_screen.dart';
 import '../features/scolarite/dashboard/dashboard_scolarite_screen.dart';
@@ -106,6 +108,8 @@ const droitsPages = <String, Set<String>>{
   AppRoutes.structure: {'structure.gerer'},
   AppRoutes.credits: {'structure.gerer'},
   AppRoutes.publierEdt: {'structure.gerer'},
+  AppRoutes.examens: {'structure.gerer'},
+  AppRoutes.charge: {'structure.gerer'},
   AppRoutes.configCalcul: {'resultats.publier'},
   AppRoutes.publierResultats: {'resultats.publier'},
   AppRoutes.statistiques: {'rapports.lire'},
@@ -514,6 +518,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 promo: Promo.depuisId(state.uri.queryParameters['promo'] ?? ''),
                 jour: int.tryParse(state.uri.queryParameters['jour'] ?? ''),
               ))),
+      GoRoute(
+          path: AppRoutes.examens, builder: (_, __) => const ExamensScreen()),
+      GoRoute(path: AppRoutes.charge, builder: (_, __) => const ChargeScreen()),
       GoRoute(
           path: AppRoutes.utilisateurs,
           builder: (_, state) => UtilisateursScreen(

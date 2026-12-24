@@ -150,7 +150,7 @@ jobs:
           nohup npm run emulateurs > emulateurs.log 2>&1 &
           timeout 180 bash -c 'until grep -q "All emulators ready" emulateurs.log; do sleep 2; done'
           npm run demo
-      - name: Parcours des trois rôles
+      - name: Parcours des deux universités et de la console
         run: |
           "$CHROMEWEBDRIVER/chromedriver" --port=4444 &
           CAPTURES=build/captures flutter drive -d web-server --browser-name chrome --headless \

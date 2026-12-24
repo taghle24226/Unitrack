@@ -8,8 +8,10 @@ import '../../../core/providers/accueil_providers.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/providers/firebase_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/identite.dart';
 import '../../../core/widgets/liste_donnees.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/panneau_formulaire.dart';
 import '../../../core/widgets/partage.dart';
 import '../../../core/widgets/ui.dart';
@@ -143,6 +145,37 @@ class ParametresScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _changerLogo(BuildContext context, WidgetRef ref) async {
+    final choix = await choisirFichier(context);
+    if (choix == null || !context.mounted) return;
+    final String png;
+    try {
+      png = await preparerLogo(choix.octets);
+    } catch (_) {
+      if (context.mounted) {
+        afficherMessage(context, t('Choisissez une image PNG ou JPEG.'),
+            erreur: true);
+      }
+      return;
+    }
+    if (context.mounted) await _enregistrerLogo(context, ref, png);
+  }
+
+  Future<void> _enregistrerLogo(
+      BuildContext context, WidgetRef ref, String png) async {
+    try {
+      await appelerServeur(context, ref, 'parametres.logo', {'png': png});
+      if (context.mounted) {
+        afficherMessage(
+            context, png.isEmpty ? t('Logo retiré') : t('Logo enregistré'));
+      }
+    } catch (x) {
+      if (context.mounted) {
+        afficherMessage(context, messageErreur(x), erreur: true);
+      }
+    }
+  }
+
   static List<Map<String, String>> _feries(CalendrierUniversitaire c,
           {String? sans, Map<String, String>? plus}) =>
       [
@@ -202,6 +235,26 @@ class ParametresScreen extends ConsumerWidget {
           OutlinedButton(
               onPressed: () => context.ouvrir(AppRoutes.demarrage),
               child: Text(t('Guide de démarrage'))),
+        ],
+      ),
+      const SizedBox(height: 14),
+      CarteInfos(
+        titre: t('Logo'),
+        lignes: [
+          (
+            t('Utilisation'),
+            t('Menu, choix de l\'établissement et documents PDF.')
+          ),
+        ],
+        actions: [
+          LogoEtablissement(e.id, taille: 48),
+          FilledButton(
+              onPressed: () => _changerLogo(context, ref),
+              child: Text(t('Choisir une image'))),
+          if (ref.watch(logoProvider(e.id)).valueOrNull != null)
+            OutlinedButton(
+                onPressed: () => _enregistrerLogo(context, ref, ''),
+                child: Text(t('Retirer'))),
         ],
       ),
       const SizedBox(height: 14),

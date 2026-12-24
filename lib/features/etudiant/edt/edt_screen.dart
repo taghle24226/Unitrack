@@ -10,6 +10,7 @@ import '../../../core/widgets/agenda_widgets.dart';
 import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/seance.dart';
+import '../../examens/examens.dart';
 
 class EdtScreen extends ConsumerStatefulWidget {
   const EdtScreen({super.key});
@@ -36,11 +37,17 @@ class _EdtScreenState extends ConsumerState<EdtScreen> {
         reessayer: () => ref.invalidate(monEdtProvider),
         contenu: (edt) {
           if (edt == null) {
-            return EtatVide(
-              icone: Icons.calendar_month_rounded,
-              titre: t('Emploi du temps non publié'),
-              message: t(
-                  'La scolarité n\'a pas encore publié celui de votre promotion.'),
+            return ListView(
+              padding: margesPage(context, sousBarre: true),
+              children: [
+                const ExamensAVenir(),
+                EtatVide(
+                  icone: Icons.calendar_month_rounded,
+                  titre: t('Emploi du temps non publié'),
+                  message: t(
+                      'La scolarité n\'a pas encore publié celui de votre promotion.'),
+                ),
+              ],
             );
           }
           final semaine = SemaineType.depuisCreneaux(edt.creneaux);
@@ -48,6 +55,7 @@ class _EdtScreenState extends ConsumerState<EdtScreen> {
           return ListView(
             padding: margesPage(context, sousBarre: true),
             children: [
+              const ExamensAVenir(),
               SelecteurJours(
                 jour: _jour,
                 semaine: semaine,

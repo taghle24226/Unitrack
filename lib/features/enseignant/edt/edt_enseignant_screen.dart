@@ -9,6 +9,7 @@ import '../../../core/widgets/agenda_widgets.dart';
 import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/seance.dart';
+import '../../examens/examens.dart';
 
 class EdtEnseignantScreen extends ConsumerStatefulWidget {
   const EdtEnseignantScreen({super.key});
@@ -48,6 +49,9 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
           return ListView(
             padding: margesPage(context, sousBarre: true),
             children: [
+              ExamensAVenir(matieres: {
+                for (final m in matieres.valueOrNull ?? const []) m.id as String
+              }),
               SelecteurJours(
                 jour: _jour,
                 semaine: semaine,

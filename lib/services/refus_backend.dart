@@ -22,6 +22,14 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       'introuvable' => t('Cet élément n\'existe plus.'),
       'trop-essais' =>
         t('Trop de tentatives. Réessayez dans quelques minutes.'),
+      // Examens et identité
+      'examen-conflit' =>
+        t('Salle, promotion ou surveillant déjà pris à ce moment.'),
+      'examen-annule' => t('Cet examen est annulé. Créez-en un autre.'),
+      'surveillant' =>
+        t('Ce surveillant n\'a plus d\'accès actif. Choisissez-en un autre.'),
+      'logo' => t('Choisissez une image PNG ou JPEG.'),
+      'matiere' => t('Cette matière n\'existe plus.'),
       // Accès
       'invitation' => t('Cette invitation n\'est plus valable.'),
       'invitation-expiree' =>

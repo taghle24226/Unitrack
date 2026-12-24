@@ -214,6 +214,25 @@ void main() {
     await attendre(t, find.text('Se connecter'));
     await capture(t, '01_connexion');
 
+    // ─── Mot de passe oublié : le lien est bien créé, sans dire si le compte existe ───
+    await toucher(t, find.textContaining('Mot de passe oublié'));
+    await attendre(t, find.text('Envoyer le lien'));
+    await t.enterText(
+        find.byType(TextField).last, 'proprietaire@unitrack.test');
+    await toucher(t, find.text('Envoyer le lien'));
+    await attendre(t, find.text('Vérifiez vos emails'));
+    final liens = await http.get(
+        Uri.parse('http://${AppConfig.hoteEmulateurs}:9099/emulator/v1/'
+            'projects/unitrack-2026/oobCodes'),
+        headers: {'Authorization': 'Bearer owner'});
+    expect(
+        ((jsonDecode(liens.body) as Map)['oobCodes'] as List).any((c) =>
+            c['requestType'] == 'PASSWORD_RESET' &&
+            c['email'] == 'proprietaire@unitrack.test'),
+        isTrue);
+    await toucher(t, find.text('Retour à la connexion'));
+    await attendre(t, find.text('Se connecter'));
+
     // ─── Mauvais mot de passe : message clair ───
     // Même compte que l'essai suivant : sur le web, le formulaire du navigateur
     // garde l'adresse saisie par le test et la remettrait.
@@ -531,6 +550,8 @@ void main() {
       'config': AppRoutes.configCalcul,
       'resultats': AppRoutes.publierResultats,
       'edt': AppRoutes.publierEdt,
+      'examens': AppRoutes.examens,
+      'charge': AppRoutes.charge,
       'profil': AppRoutes.profilScolarite,
       'etudiants': AppRoutes.etudiantsScolarite,
       'candidatures': AppRoutes.candidatures,
@@ -575,6 +596,19 @@ void main() {
     }
     expect((await serveur(resultat))!['version'], 2);
     await capture(t, '23_scolarite_rectifie');
+    await toucher(t, find.text('Historique des versions'));
+    await attendre(t, find.byTooltip('Procès-verbal (PDF)'));
+    expect(find.byTooltip('Procès-verbal (PDF)'), findsNWidgets(2));
+    await capture(t, '23_scolarite_proces_verbal');
+    await revenir(t, AppRoutes.dashboardScolarite);
+
+    // L'examen de L3, encore brouillon, est annoncé.
+    await ouvrir(t, AppRoutes.examens);
+    await toucher(t, find.text('Virtualisation'));
+    await toucher(t, find.text('Visible des étudiants'));
+    await toucher(t, find.widgetWithText(GradientButton, 'Enregistrer'));
+    await attendre(t, find.text('Examen enregistré'));
+    await capture(t, '23_scolarite_examens');
     await revenir(t, AppRoutes.dashboardScolarite);
     await deconnecter(t);
 
@@ -625,6 +659,12 @@ void main() {
     await saisir(t, 'Notion, question ou titre', 'tri rapide');
     await attendre(t, find.text('Aucun résultat'));
     FocusManager.instance.primaryFocus?.unfocus();
+    await revenir(t, AppRoutes.dashboardEtudiant);
+    // L'examen annoncé par la scolarité, et aucun de L2.
+    await ouvrir(t, AppRoutes.edt);
+    await attendre(t, find.text('Virtualisation'));
+    expect(find.text('Algorithmique'), findsNothing);
+    await capture(t, '28_etudiant_l3_examen');
     await revenir(t, AppRoutes.dashboardEtudiant);
     // Un accès direct à un espace interdit ramène à l'accueil.
     conteneur(t).read(routerProvider).go(AppRoutes.utilisateurs);

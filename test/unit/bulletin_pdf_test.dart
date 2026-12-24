@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uni_track/core/l10n/langue.dart';
+import 'package:uni_track/features/scolarite/resultats/publier_resultats_screen.dart';
+import 'package:uni_track/models/promo.dart';
+import 'package:uni_track/models/publication_model.dart';
 import 'package:uni_track/models/resultat_model.dart';
 import 'package:uni_track/models/user_model.dart';
 import 'package:uni_track/services/pdf_service.dart';
@@ -128,4 +132,42 @@ void main() {
       expect(pages(pdf), attendu);
     });
   }
+
+  test('procès-verbal : figé, trié, sans étudiant perdu', () async {
+    final piece = pieceProcesVerbal(
+      cle: (
+        promo: Promo.depuisId('RSS_L2')!,
+        semestre: 'S1',
+        annee: '2026-2027'
+      ),
+      version: VersionPublication.fromMap(
+          {'etat': 'finale', 'auteurNom': 'Claire Dubois', 'total': 2}, '2'),
+      resultats: [
+        ResultatModel.fromMap(
+            {'etudiantId': 'z', 'moyenneGenerale': 9, 'statut': 'Ajourné'},
+            'z'),
+        ResultatModel.fromMap({
+          'etudiantId': 'e',
+          'moyenneGenerale': 14.5,
+          'statut': 'Admis',
+          'credits': 30
+        }, 'e'),
+      ],
+      etudiants: {'e': etudiant('Sara', 'Benali')},
+      etablissement: 'Université des Dunes',
+    );
+    expect([for (final l in piece.lignes) l.first],
+        ['Ancien étudiant', 'Sara Benali']);
+    expect(piece.totaux.first.$2, '1');
+    final logo = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    expect(pages(await PdfService().genererPiece(piece, logo: logo)), 1);
+    expect(
+        pages(await PdfService().genererBulletin(
+            user: etudiant('Sara', 'Benali'),
+            resultat: resultat(4),
+            etablissement: 'جامعة الكثبان',
+            logo: logo)),
+        1);
+  });
 }

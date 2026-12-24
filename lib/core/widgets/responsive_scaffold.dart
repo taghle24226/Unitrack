@@ -17,6 +17,7 @@ import '../router.dart';
 import '../theme/app_theme.dart';
 import '../utils/libelles.dart';
 import 'dashboard_widgets.dart';
+import 'logo.dart';
 import 'marque.dart';
 import 'ui.dart';
 import 'verre.dart';
@@ -141,6 +142,10 @@ List<Destination> _administration(UserModel user, bool frais) {
     Destination(
         Icons.calendar_view_week_rounded, t('Plannings'), AppRoutes.publierEdt,
         groupe: t('Pédagogie')),
+    Destination(Icons.edit_calendar_rounded, t('Examens'), AppRoutes.examens),
+    Destination(
+        Icons.co_present_rounded, t('Charge des enseignants'), AppRoutes.charge,
+        court: t('Charge')),
     Destination(
         Icons.stars_rounded, t('Modules et crédits'), AppRoutes.credits),
     Destination(Icons.groups_rounded, t('Classes'), AppRoutes.classesScolarite),
@@ -824,6 +829,7 @@ class _PanneauLateral extends ConsumerWidget {
                     detail: t('Tous les établissements'),
                     onTap: () => aller(AppRoutes.etablissements))
                 : _Espace(
+                    institutionId: ref.watch(institutionIdProvider),
                     titre: ref.watch(etablissementProvider
                         .select((e) => e.valueOrNull?.nom ?? '…')),
                     detail: [
@@ -890,10 +896,13 @@ class _BoutonReduire extends ConsumerWidget {
 
 /// Établissement ouvert, année et rôle : toujours visibles. Un appui en change.
 class _Espace extends StatelessWidget {
-  final String titre, detail;
+  final String titre, detail, institutionId;
   final VoidCallback onTap;
   const _Espace(
-      {required this.titre, required this.detail, required this.onTap});
+      {required this.titre,
+      required this.detail,
+      required this.onTap,
+      this.institutionId = ''});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -909,6 +918,10 @@ class _Espace extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(children: [
+              if (institutionId.isNotEmpty) ...[
+                LogoEtablissement(institutionId, taille: 34),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

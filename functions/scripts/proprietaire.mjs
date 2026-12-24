@@ -7,6 +7,7 @@
 //
 // --telephone +222XXXXXXXX enregistre le second facteur SMS exigé par la
 // console, si le compte n'en a aucun. Un facteur existant n'est jamais remplacé.
+import { randomUUID } from 'node:crypto';
 import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -37,7 +38,9 @@ if (!appliquer) { console.log('Simulation : rien n\'a été écrit. Ajoutez --ap
 if (!emulateur && lire('confirmer') !== `${projet}/${uid}`) { console.error(`Projet réel : ajoutez --confirmer "${projet}/${uid}".`); process.exit(1); }
 // Le facteur d'abord : s'il échoue, aucun accès n'est donné.
 if (telephone) {
-  await getAuth().updateUser(uid, { multiFactor: { enrolledFactors: [{ factorId: 'phone', phoneNumber: telephone, displayName: 'Téléphone', enrollmentTime: new Date().toUTCString() }] } });
+  // Le vrai service attribue lui-même un identifiant au facteur ; l'émulateur l'exige.
+  const facteur = emulateur ? { uid: randomUUID() } : {};
+  await getAuth().updateUser(uid, { multiFactor: { enrolledFactors: [{ ...facteur, factorId: 'phone', phoneNumber: telephone, displayName: 'Téléphone', enrollmentTime: new Date().toUTCString() }] } });
 }
 const lot = db.batch();
 lot.set(equipe.doc(uid), { email: compte.email, nom: compte.displayName ?? 'Propriétaire', permissions: ['proprietaire'], actif: true, majLe: FieldValue.serverTimestamp() });

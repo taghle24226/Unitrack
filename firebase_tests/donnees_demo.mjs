@@ -11,6 +11,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { Timestamp, collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { HOTE, outils } from './outils.mjs';
 import { pdf } from './pdf_demo.mjs';
+import { logo } from './png_demo.mjs';
 
 const PROJET = 'unitrack-2026'; // identifiant attendu par l'application
 const o = outils(PROJET);
@@ -223,6 +224,16 @@ await ecrire(Object.fromEntries([
   note(IA, 'algo', 'etudiant', { td: 14, tp: 15.5 }), note(IA, 'reseaux', 'etudiant', { td: 8, tp: 9 }), note(IA, 'maths', 'etudiant', { td: 12, examen: 13 }),
   note(IA, 'algo', 'karim', { td: 11, tp: 10, examen: 9 }), note(IB, 'algo', 'mariem', { td: 6, tp: 7, examen: 5 }),
 ]));
+
+// ── Identité et examens ─────────────────────────────────────────────────────
+await enA('directiona', 'parametres.logo', { png: logo('A', [79, 70, 229]).toString('base64') });
+await enB('directionb', 'parametres.logo', { png: logo('B', [190, 60, 60]).toString('base64') });
+const examen = (matiereId, jours, h, salle, plus = {}) => ({ matiereId, session: 'normale', debut: ts(jours, h).toDate().toISOString(), minutes: 120, salle, surveillantId: 'enseignant2', visible: true, ...plus });
+await enA('scolarite', 'examen.enregistrer', examen('algo', 20, 9, 'Amphi A'));
+await enA('scolarite', 'examen.enregistrer', examen('maths', 22, 9, 'Amphi A', { surveillantId: 'enseignant' }));
+await enA('scolarite', 'examen.enregistrer', examen('reseaux', 40, 14, 'Labo 1', { session: 'rattrapage' }));
+await enA('scolarite', 'examen.enregistrer', examen('virtualisation', 25, 9, 'Salle 12', { visible: false }));
+await enB('scolariteb', 'examen.enregistrer', examen('algo', 30, 9, 'Amphi A', { surveillantId: '' }));
 
 // ── Classe, démarches et frais ──────────────────────────────────────────────
 const { classeId } = await enA('enseignant', 'classe.creer', { nom: 'Algorithmique L2', matiereId: 'algo', approbation: false, groupes: ['TD1', 'TD2'] });

@@ -9,6 +9,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/parse.dart';
 import '../../../models/promo.dart';
@@ -37,7 +38,12 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
     setState(() => _export = true);
     try {
       final service = PdfService();
-      final pdf = await service.genererBulletin(user: user, resultat: resultat);
+      final pdf = await service.genererBulletin(
+        user: user,
+        resultat: resultat,
+        etablissement: ref.read(etablissementProvider).valueOrNull?.nom ?? '',
+        logo: await lireLogo(ref),
+      );
       await service.partager(pdf,
           nom: 'bulletin_${resultat.semestre}_${resultat.anneeUniv}',
           origine: origine);

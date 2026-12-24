@@ -1,26 +1,79 @@
 # Matrice de vérification
 
-Session du 24 décembre 2026. Mac Apple Silicon M5, Flutter 3.50.0, Xcode 27.3. Comptes fictifs et émulateurs Firebase locaux
-uniquement. Le projet Firebase réel n'a été ni lu, ni modifié.
+24 décembre 2026, version à plusieurs établissements. Mac Apple Silicon M5, Flutter 3.50.0, Xcode 27.3. Comptes fictifs et émulateurs
+Firebase locaux uniquement. Le projet Firebase réel n'a été ni lu, ni modifié.
 
 **Preuves** — E2E : `integration_test/parcours_test.dart` sur appareil virtuel · UI : `test/widget` · U : `test/unit` ·
-R : `firebase_tests` (règles réelles, émulateur).
+R : `firebase_tests` (règles réelles, émulateur) · B : `plateforme.test.mjs` (vraies fonctions, émulateurs) ·
+M : `migration_institution.test.mjs`.
 **Résultats** — ✅ conforme · ⚠️ partiel · ⬜ non vérifié · ⛔ impossible en l'état · — sans objet.
 
-Les résultats antérieurs à cette session sont dans [TEST_REPORT.md](TEST_REPORT.md).
+Chiffres et commandes : [TEST_REPORT.md](TEST_REPORT.md). « Serveur » : la vérification ne dépend pas de l'appareil.
+
+## 0. Plateforme et séparation des établissements
+
+### Scénarios demandés
+
+| # | Scénario | Résultat | Preuve |
+|---|---|---|---|
+| 1 | Devis, facture, paiement partiel, solde, activation **une seule fois**, invitation | ✅ | B, E2E (console) |
+| 2 | Import, enseignant affecté, classe, dépôt, correction, bulletin | ✅ | B, E2E, UI |
+| 3 | Rien de A ne change ni ne se voit dans B : données, fichiers, recherche, rôle, hors ligne | ✅ | B, E2E, UI |
+| 4 | Facture en double, événement répété, justificatif rejeté, mauvaise devise, deux validations, remboursement | ✅ | B |
+| 5 | Expiration de A, grâce, lecture seule, export, renouvellement, sans toucher B | ✅ | B |
+| 6 | Migration rejouée deux fois, totaux, restauration | ✅ | M |
+
+### Console du propriétaire
+
+| Parcours | Attendu | Android | iOS | Web | Preuve |
+|---|---|---|---|---|---|
+| Entrée | Mot de passe et second facteur | ✅ | ✅ | ✅ | E2E, B |
+| Sans second facteur | Rien n'est montré, le serveur refuse | Serveur | Serveur | Serveur | B, UI |
+| Six groupes | Affichés avec données | ✅ | ✅ | ✅ | E2E, UI |
+| Valider un virement | Facture soldée, espace ouvert une fois | ✅ | ✅ | ✅ | E2E, B |
+| Lire les dossiers d'étudiants | **Refus** | ✅ | ✅ | ✅ | E2E, B |
+| Indicateurs | Essai et facture due hors encaissements, devises séparées | Serveur | Serveur | Serveur | B |
+| Suspension, réactivation, résiliation | Données gardées | Serveur | Serveur | Serveur | B |
+| Équipe et permissions | Limitées, propriétaire non modifiable | Serveur | Serveur | Serveur | B |
+| Facture en PDF, export CSV | Fichier produit | ⚠️ | ⚠️ | ⚠️ | UI ; fenêtre d'enregistrement du système non automatisée |
+
+### Établissements
+
+| Parcours | Attendu | Android | iOS | Web | Preuve |
+|---|---|---|---|---|---|
+| Enseignant partagé | Choisit A ou B, contenus distincts | ✅ | ✅ | ✅ | E2E, UI |
+| Mêmes codes RSS L2, salles et matières | Aucun mélange, deux barèmes | ✅ | ✅ | ✅ | E2E, B |
+| Écriture hors ligne puis changement | Reste dans A, refusée si l'accès est retiré | Serveur | Serveur | Serveur | B (SDK Firebase web) |
+| Demande d'accès, puis validation | Attente, puis accès | ✅ | ✅ | ✅ | E2E, B |
+| Direction : réglages, contrat, export | Affichés avec données | ✅ | ✅ | ✅ | E2E, UI |
+| Finances : frais seulement | Ni résultats, ni contrat | ✅ | ✅ | ✅ | E2E, UI |
+| Étudiants et enseignants | **Aucune information commerciale** | ✅ | ✅ | ✅ | B, UI |
+| Quota d'étudiants | Affiché avant import, refus au-delà | Serveur | Serveur | Serveur | B |
+| Certificat vérifiable | Sans exposer le dossier | Serveur | Serveur | Serveur | B |
+| Droit limité à un campus | Appliqué par les règles | Serveur | Serveur | Serveur | B |
+
+### Classes
+
+| Parcours | Attendu | Android | iOS | Web | Preuve |
+|---|---|---|---|---|---|
+| Cinq onglets | Affichés avec données | ✅ | ✅ | ✅ | E2E, UI |
+| Rejoindre par code ou lien | Conditions vérifiées, aucun droit d'administration | Serveur | Serveur | Serveur | B, UI |
+| QR lu par l'appareil photo | Ouvre la demande | ⬜ | ⬜ | ⬜ | Appareil réel requis |
+| QCM | Corrigé gardé par le serveur, une tentative | Serveur | Serveur | Serveur | B, UI |
+| Correction reportée au carnet | Une fois, tracée | Serveur | Serveur | Serveur | B |
 
 ## 1. Authentification
 
 | Parcours | Préconditions | Attendu | Android | iOS | Web | Preuve |
 |---|---|---|---|---|---|---|
-| Connexion des trois rôles | Compte validé | Accueil du rôle | ✅ | ✅ | ✅ | E2E, UI |
+| Connexion de chaque rôle | Accès actif | Accueil du rôle | ✅ | ✅ | ✅ | E2E, UI |
 | Mauvais mot de passe | — | Message clair, saisie gardée | ✅ | ✅ | ✅ | E2E, UI |
-| Inscription étudiant | Email libre | Accès direct à sa promotion | ✅ | ✅ | ✅ | E2E, UI, R |
-| Inscription enseignant | — | Compte en attente | ⚠️ | ⚠️ | ⚠️ | UI, R |
-| Inscription scolarité | — | Compte en attente | ⚠️ | ⚠️ | ⚠️ | R |
+| Inscription | Email libre | Compte sans établissement, aucun accès | ✅ | ✅ | ✅ | E2E, UI |
+| Demande d'accès étudiant ou enseignant | Code de l'établissement | En attente d'une validation | ✅ | ✅ | ✅ | E2E, B |
+| Personnel administratif | Invitation | Aucune inscription libre ; lien personnel | Serveur | Serveur | Serveur | B |
 | Compte en attente | Non validé | Aucune donnée, écran dédié | ✅ | ✅ | ✅ | E2E, R |
 | Validation par la scolarité | Compte en attente | Compte utilisable | ✅ | ✅ | ✅ | E2E, UI, R |
-| Mot de passe oublié | — | Ne dit pas si le compte existe | ⚠️ | ⚠️ | ⚠️ | Affichage (UI) ; aucun email envoyé |
+| Mot de passe oublié | — | Lien créé, sans dire si le compte existe | ✅ | ✅ | ✅ | E2E : lien relu dans l'émulateur ; aucun email réel |
 | Déconnexion, autre compte | Session ouverte | Aucune donnée du précédent | ✅ | ✅ | ✅ | E2E, UI |
 | Route d'un autre rôle | Connecté | Retour à son accueil | ✅ | ✅ | ✅ | E2E, UI, U |
 | Google | OAuth absent | Bouton masqué | ✅ | ✅ | ✅ | Voir « Interventions » |
@@ -94,6 +147,7 @@ Les résultats antérieurs à cette session sont dans [TEST_REPORT.md](TEST_REPO
 | Recherche lexicale | — | Page citée, droits respectés | ✅ | ✅ | ✅ | E2E, UI, U |
 | Recherche par le sens (e5) | Modèle installé | Vecteurs conformes | ✅ | ✅ | — | `modele_e5_test.dart` |
 | Assistant sans modèle | — | Extrait exact, ou absence dite | ✅ | ✅ | ✅ | E2E, UI, U |
+| Assistant, question sans réponse | Jeu distinct FR, AR, EN | Refus | ⚠️ | ⚠️ | ⚠️ | 28 refus sur 36 : [IA.md](IA.md) |
 | Assistant avec Qwen3 | Service local | Citations contrôlées | ⬜ | ⬜ | — | Mac : [IA.md](IA.md) |
 | Téléphone physique | — | — | ⬜ | ⬜ | — | Aucun appareil branché |
 
@@ -103,10 +157,12 @@ Une ligne prouvée seulement par UI, U ou R est vérifiée dans le code commun, 
 
 | Sujet | Ce qui manque |
 |---|---|
-| Firebase de production | Déployer les règles ([MIGRATION.md](MIGRATION.md)) ; état actuel des règles non confirmé |
+| Firebase de production | Forfait Blaze, Identity Platform, règles et fonctions à déployer ([SUPERADMIN_SETUP.md](SUPERADMIN_SETUP.md)) ; état actuel non confirmé |
+| Emails et SMS | Service d'envoi d'emails à choisir ; SMS à activer |
+| Paiement en ligne | Contrat marchand et documentation officielle du prestataire |
 | Google, Android | Activer Google dans Firebase Auth, enregistrer l'empreinte SHA de la clé, nouveau `google-services.json` |
 | Google, iOS | `GIDClientID` et schéma d'URL ; application iOS à enregistrer sous `com.sup.uniTrack` ; « Se connecter avec Apple » |
 | Google, web | Application web déclarée, domaine autorisé |
 | iPhone réel | Certificat Apple |
 | Play Store | Identifiant autre que `com.example.*`, clé de signature |
-| Établissement | Règlement de compensation, d'absence et de retard ; fuseau horaire (`Africa/Algiers` par défaut) |
+| Établissement | Règlement de compensation, d'absence et de retard |

@@ -32,11 +32,13 @@ Future<void> _partager(BuildContext context, String nom, String type,
   }
 }
 
-Future<void> partagerPiece(BuildContext context, PieceImprimee piece) {
+/// [logo] : lecture du logo de l'établissement émetteur, s'il en a un.
+Future<void> partagerPiece(BuildContext context, PieceImprimee piece,
+    {Future<Uint8List?>? logo}) {
   final nom = '${piece.titre}_${piece.numero}'
       .replaceAll(RegExp(r'[^\p{L}\p{N}_-]+', unicode: true), '_');
   return _partager(context, '$nom.pdf', 'application/pdf',
-      () => PdfService().genererPiece(piece));
+      () async => PdfService().genererPiece(piece, logo: await logo));
 }
 
 Future<void> partagerCsv(BuildContext context, String nom,

@@ -10,6 +10,7 @@ import '../../core/utils/libelles.dart';
 import '../../core/widgets/dashboard_widgets.dart';
 import '../../core/widgets/identite.dart';
 import '../../core/widgets/liste_donnees.dart';
+import '../../core/widgets/logo.dart';
 import '../../core/widgets/ui.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
@@ -175,7 +176,7 @@ class _Etablissement extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.apartment_rounded, color: context.accent),
+            LogoEtablissement(a.institutionId),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

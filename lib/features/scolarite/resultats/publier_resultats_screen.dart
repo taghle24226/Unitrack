@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
@@ -8,13 +9,17 @@ import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/partage.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/verre.dart';
 import '../../../models/promo.dart';
 import '../../../models/publication_model.dart';
 import '../../../models/resultat_model.dart';
 import '../../../models/user_model.dart';
+import '../../../services/auth_service.dart';
+import '../../../services/pdf_service.dart';
 import '../../../services/periode_notes.dart';
 import '../../auth/providers/session_provider.dart';
 
@@ -445,7 +450,7 @@ class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
       );
 
   void _historique(String id) =>
-      ouvrirPanneau<void>(context, (_) => _Historique(id));
+      ouvrirPanneau<void>(context, (_) => _Historique(id, _cle));
 }
 
 /// Où en est la publication : rien, version visible, ou envoi interrompu.
@@ -585,7 +590,33 @@ class _DialoguePublicationState extends State<_DialoguePublication> {
 
 class _Historique extends ConsumerWidget {
   final String id;
-  const _Historique(this.id);
+  final CleApercu cle;
+  const _Historique(this.id, this.cle);
+
+  /// Document de jury : les résultats figés de cette version, sans rien
+  /// recalculer ni décider. Les signatures restent à la main.
+  Future<void> _procesVerbal(
+      BuildContext bouton, WidgetRef ref, VersionPublication v) async {
+    try {
+      final etab = ref.read(etablissementProvider).valueOrNull?.nom ?? '';
+      final logo = lireLogo(ref);
+      final service = ref.read(publicationServiceProvider);
+      final etudiants =
+          await ref.read(etudiantsPromoProvider(cle.promo).future);
+      final piece = pieceProcesVerbal(
+        cle: cle,
+        version: v,
+        resultats: await service.resultatsVersion(id, v.version),
+        etudiants: {for (final e in etudiants) e.uid: e},
+        etablissement: etab,
+      );
+      if (bouton.mounted) await partagerPiece(bouton, piece, logo: logo);
+    } catch (e) {
+      if (bouton.mounted) {
+        afficherMessage(bouton, messageErreur(e), erreur: true);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ConstrainedBox(
@@ -618,6 +649,13 @@ class _Historique extends ConsumerWidget {
                                 couleur: AppColors.success)
                             : Etiquette(t('Inachevée'),
                                 couleur: AppColors.danger),
+                        if (v.etat == EtatPublication.finale)
+                          Builder(
+                            builder: (b) => IconButton(
+                                tooltip: t('Procès-verbal (PDF)'),
+                                onPressed: () => _procesVerbal(b, ref, v),
+                                icon: const Icon(Icons.picture_as_pdf_rounded)),
+                          ),
                       ]),
                       const SizedBox(height: 6),
                       for (final ligne in [
@@ -641,4 +679,55 @@ class _Historique extends ConsumerWidget {
           ),
         ),
       );
+}
+
+/// Procès-verbal des résultats d'une version publiée.
+PieceImprimee pieceProcesVerbal({
+  required CleApercu cle,
+  required VersionPublication version,
+  required List<ResultatModel> resultats,
+  required Map<String, UserModel> etudiants,
+  required String etablissement,
+}) {
+  int nombre(String statut) =>
+      resultats.where((r) => r.statut == statut).length;
+  final lignes = [
+    for (final r in resultats)
+      [
+        etudiants[r.etudiantId]?.nomComplet ?? t('Ancien étudiant'),
+        etudiants[r.etudiantId]?.matricule ?? '',
+        moyenneTexte(r.moyenneGenerale, seuil: r.seuilSemestre),
+        '${r.credits}',
+        t(r.statut),
+      ],
+  ]..sort((a, b) => a.first.toLowerCase().compareTo(b.first.toLowerCase()));
+  return PieceImprimee(
+    titre: t('Procès-verbal des résultats'),
+    numero: '${cle.promo.label} · ${cle.semestre} · ${cle.annee}',
+    emetteurTitre: t('Établissement'),
+    emetteur: [etablissement],
+    destinataireTitre: t('Promotion'),
+    destinataire: [cle.promo.label, t(Semestre.label(cle.semestre))],
+    demonstration: AppConfig.emulateurs,
+    reperes: [
+      (t('Année universitaire'), cle.annee),
+      (t('Version'), '${version.version}'),
+      if (version.date != null) (t('Publié le'), dateHeure(version.date!)),
+      (t('Par'), version.auteurNom),
+      (t('Motif'), version.motif),
+    ],
+    colonnes: [
+      t('Étudiant'), t('Matricule'), t('Moyenne'), t('Crédits'), //
+      t('Décision'),
+    ],
+    lignes: lignes,
+    totaux: [
+      for (final s in const ['Admis', 'Rattrapage', 'Ajourné'])
+        (t(s), '${nombre(s)}'),
+    ],
+    notes: [
+      t('Résultats tels que publiés, selon le barème de l\'établissement. Ce document ne remplace pas la délibération du jury.'),
+      t('Date et signatures du jury :'),
+    ],
+  );
 }

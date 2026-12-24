@@ -8,6 +8,7 @@ import '../../core/providers/firebase_providers.dart';
 import '../../core/utils/libelles.dart';
 import '../../core/utils/montants.dart';
 import '../../core/widgets/liste_donnees.dart';
+import '../../core/widgets/logo.dart';
 import '../../core/widgets/panneau_formulaire.dart';
 import '../../core/widgets/partage.dart';
 import '../../core/widgets/ui.dart';
@@ -273,11 +274,17 @@ class _Fiche extends ConsumerWidget {
     return ListView(
       padding: margesPage(context, sousBarre: true, colonne: colonneConsole),
       children: [
-        Text(e.texte('nom'),
-            style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: context.textPrimaryColor)),
+        Row(children: [
+          LogoEtablissement(e.id, taille: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(e.texte('nom'),
+                style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: context.textPrimaryColor)),
+          ),
+        ]),
         const SizedBox(height: 8),
         Wrap(spacing: 6, runSpacing: 6, children: [
           EtiquetteEtat(etat),
@@ -645,5 +652,8 @@ String libelleOperation(String action) => switch (action) {
       'membre.suspendu' => t('Accès suspendu'),
       'membre.refuse' => t('Demande refusée'),
       'parametres' => t('Réglages modifiés'),
+      'examen.creation' => t('Examen ajouté'),
+      'examen.modification' => t('Examen modifié'),
+      'examen.annulation' => t('Examen annulé'),
       _ => action,
     };

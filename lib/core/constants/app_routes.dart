@@ -76,6 +76,8 @@ class AppRoutes {
   static const credits = '/scolarite/credits';
   static const publierResultats = '/scolarite/resultats';
   static const publierEdt = '/scolarite/edt';
+  static const examens = '/scolarite/examens';
+  static const charge = '/scolarite/charge';
   static const utilisateurs = '/scolarite/utilisateurs';
   static const statistiques = '/scolarite/statistiques';
 

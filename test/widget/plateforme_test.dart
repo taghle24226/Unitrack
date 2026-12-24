@@ -58,6 +58,8 @@ Future<Map<String?, List<String>>> _routes(Universites u) async {
       '${AppRoutes.etudiantsScolarite}/M1',
       AppRoutes.candidatures,
       AppRoutes.structure,
+      AppRoutes.examens,
+      AppRoutes.charge,
       AppRoutes.classesScolarite,
       '${AppRoutes.classesScolarite}/$classe',
       AppRoutes.documents,
