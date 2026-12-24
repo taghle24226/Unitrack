@@ -131,4 +131,13 @@ void main() {
         if (libelleOperation(c) == c) c,
     ], isEmpty);
   });
+
+  // Sans ce schéma d'URL, Firebase arrête l'application iOS au moment
+  // d'envoyer le code du second facteur.
+  test('iOS : schéma de retour du second facteur déclaré', () {
+    final id = RegExp(r"appId: '(1:\d+:ios:\w+)'")
+        .firstMatch(File('lib/firebase_options.dart').readAsStringSync())![1]!;
+    expect(File('ios/Runner/Info.plist').readAsStringSync(),
+        contains('<string>app-${id.replaceAll(':', '-')}</string>'));
+  });
 }

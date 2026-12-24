@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/l10n/langue.dart';
 import '../../core/providers/firebase_providers.dart';
 import '../../core/utils/montants.dart';
+import '../../core/widgets/dashboard_widgets.dart';
 import '../../core/widgets/formulaire.dart';
 import '../../core/widgets/liste_donnees.dart';
 import '../../core/widgets/partage.dart';
@@ -109,6 +111,26 @@ class VueGeneraleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PageConsole(
         racine: true,
         titre: t('Vue générale'),
+        // Sur un écran plus large, la navigation porte ces actions.
+        actions: LargeurNavigation.de(context) > 0
+            ? null
+            : [
+                IconButton(
+                  tooltip: t('Mes établissements'),
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  onPressed: () => context.go(AppRoutes.etablissements),
+                ),
+                IconButton(
+                  tooltip: t('Paramètres'),
+                  icon: const Icon(Icons.settings_rounded),
+                  onPressed: () => context.ouvrir(AppRoutes.settings),
+                ),
+                IconButton(
+                  tooltip: t('Se déconnecter'),
+                  icon: const Icon(Icons.logout_rounded),
+                  onPressed: () => seDeconnecter(context, ref),
+                ),
+              ],
         contenu: (context) {
           final p =
               ref.watch(currentUserProvider).valueOrNull?.plateforme ?? {};

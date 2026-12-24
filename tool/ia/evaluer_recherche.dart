@@ -18,11 +18,12 @@ import 'corpus.dart';
 
 void main(List<String> args) {
   final passages = chargerCorpus();
-  final questions = chargerQuestions();
   String? option(String nom) {
     final i = args.indexOf(nom);
     return i < 0 ? null : args[i + 1];
   }
+
+  final questions = chargerQuestions(option('--jeu') ?? 'ia');
 
   if (option('--jetons') case final sortie?) {
     final jetons = TokeniseurE5(File(option('--modele')!).readAsBytesSync());
@@ -100,6 +101,15 @@ void main(List<String> args) {
     ];
     print('| $mode | sans réponse : aucun résultat '
         '| ${pc(sans.where((x) => x.$3 == 0).length, sans.length)} | | |');
+    for (final genre in {for (final x in sans) x.$1.genre}) {
+      if (genre.isEmpty) continue;
+      final g = [
+        for (final x in sans)
+          if (x.$1.genre == genre) x
+      ];
+      print('| $mode | — $genre : aucun résultat '
+          '| ${pc(g.where((x) => x.$3 == 0).length, g.length)} | | |');
+    }
     if (args.contains('--details')) {
       for (final (q, rang, n) in l) {
         if (rang != 1)

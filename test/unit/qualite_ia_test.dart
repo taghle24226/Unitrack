@@ -29,4 +29,24 @@ void main() {
       if (q.document == null) expect(r.trouvee, isFalse, reason: q.texte);
     }
   });
+
+  test('jeu de rejet : hors sujet refusé, aucune bonne question rejetée',
+      () async {
+    final compte = <String, int>{};
+    final questions = chargerQuestions('rejet');
+    for (final q in questions) {
+      final r =
+          await Assistant(null).repondre(q.texte, index.chercher(q.texte));
+      final page = r.citations.any(
+          (c) => c.passage.source.id == q.document && c.passage.page == q.page);
+      if (q.document == null ? !r.trouvee : page) {
+        compte.update(q.genre, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    expect(questions.length, 54);
+    expect(compte['horsSujet'], 12);
+    expect(compte['reponse'], 18);
+    // Niveau mesuré, pas un objectif : voir docs/IA.md.
+    expect(compte['voisin']! + compte['piege']!, greaterThanOrEqualTo(16));
+  });
 }

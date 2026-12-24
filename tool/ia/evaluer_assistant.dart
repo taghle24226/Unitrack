@@ -1,7 +1,7 @@
 /// Évalue l'assistant sur le jeu de démonstration, avec ou sans modèle.
 ///
 /// Usage : dart run tool/ia/evaluer_assistant.dart [--service http://127.0.0.1:8090]
-///   [--vecteurs v.json] [--part 0/2] [--details]
+///   [--vecteurs v.json] [--jeu rejet] [--details]
 library;
 
 import 'dart:convert';
@@ -29,7 +29,7 @@ Future<void> main(List<String> args) async {
   }
 
   final passages = chargerCorpus();
-  final questions = chargerQuestions();
+  final questions = chargerQuestions(option('--jeu') ?? 'ia');
   Map? vecteurs;
   if (option('--vecteurs') case final f?) {
     vecteurs = jsonDecode(File(f).readAsStringSync()) as Map;
@@ -52,6 +52,7 @@ Future<void> main(List<String> args) async {
   var sans = 0, refus = 0, citations = 0, citationsExactes = 0, repli = 0;
   var brutes = 0, brutesExactes = 0;
   final temps = <int>[];
+  final parGenre = <String, (int, int)>{};
   for (final (i, q) in questions.indexed) {
     final resultats = index.chercher(q.texte,
         vecteur: vecteurs == null ? null : vecteur('questions', i));
@@ -94,6 +95,11 @@ Future<void> main(List<String> args) async {
               ? 'FAUX ou autre page'
               : 'non trouvé';
     }
+    final (ok, n) = parGenre['${q.genre} ${q.langue}'] ?? (0, 0);
+    parGenre['${q.genre} ${q.langue}'] = (
+      ok + (verdict == 'juste' || verdict == 'refus correct' ? 1 : 0),
+      n + 1
+    );
     if (args.contains('--details')) {
       print('$verdict | ${q.texte} | ${r.texte ?? '—'}'
           '${r.redigee ? '' : ' [recopié]'}');
@@ -108,6 +114,12 @@ Future<void> main(List<String> args) async {
   print('Une réponse est donnée : ${pc(trouvees, avecReponse)}, '
       'bonne page citée : ${pc(bonnePage, avecReponse)}');
   print('Questions sans réponse refusées : ${pc(refus, sans)}');
+  for (final genre in {for (final q in questions) q.genre}) {
+    for (final l in genre.isEmpty ? const [] : const ['fr', 'ar', 'en']) {
+      final (ok, n) = parGenre['$genre $l'] ?? (0, 0);
+      print('  $genre $l : ${pc(ok, n)}');
+    }
+  }
   print('Citations affichées exactes : ${pc(citationsExactes, citations)}');
   if (modele != null) {
     print('Citations du modèle exactes avant vérification : '

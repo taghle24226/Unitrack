@@ -73,6 +73,31 @@ similarité moyenne de chaque langue est retirée avant le classement.
 
 Un simulateur utilise le processeur du Mac : un vrai téléphone sera plus lent. Il n'a pas été mesuré.
 
+## Rejet des questions sans réponse
+
+Second jeu, `test/donnees/questions_rejet.json`, écrit après le choix des seuils et jamais utilisé pour les régler :
+36 questions sans réponse et 18 avec réponse, à parts égales en français, arabe et anglais. Assistant sans modèle :
+
+| Questions | FR | AR | EN | Total |
+|---|---|---|---|---|
+| Hors sujet (« Qui a peint la Joconde ? ») | 4/4 | 4/4 | 4/4 | **12/12 refusées** |
+| Notion voisine absente du cours (« algorithme de Dijkstra ») | 3/4 | 3/4 | 4/4 | 10/12 refusées |
+| Pièges qui reprennent les mots du cours (« Qui a inventé le tri rapide ? ») | 2/4 | 2/4 | 2/4 | **6/12 refusées** |
+| Le cours répond : bonne page citée | 6/6 | 6/6 | 6/6 | 18/18 |
+
+Au total, 28 questions sans réponse sur 36 sont refusées (78 %). Les 8 autres affichent un extrait exact et cité, mais qui ne
+répond pas à la question. Sur le premier jeu, le taux était de 12/12 : il était trop favorable. Aucun seuil n'a été modifié
+après cette mesure, sinon ce jeu ne contrôlerait plus rien.
+
+La recherche par mots seule, sans assistant, ne renvoie aucun résultat pour 14 questions sur 36 : c'est une liste de passages à lire,
+pas une réponse.
+
+**Non mesuré** : le rejet par la recherche hybride sur ce second jeu. Le modèle e5 (123 Mo) n'est plus sur ce Mac. Commande :
+
+```bash
+tool/ia/telecharger.sh e5 && JEU=rejet tool/ia/evaluer.sh
+```
+
 ## Assistant
 
 Mêmes 57 questions. « Correct » : mot attendu présent et bonne page citée.
@@ -112,6 +137,12 @@ tool/ia/evaluer.sh
 
 ```bash
 dart run tool/ia/evaluer_assistant.dart
+```
+
+Rejet, sur le second jeu :
+
+```bash
+dart run tool/ia/evaluer_assistant.dart --jeu rejet --details
 ```
 
 Service Qwen3 sur `127.0.0.1:8090` :

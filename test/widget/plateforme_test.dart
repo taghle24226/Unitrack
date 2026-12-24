@@ -206,6 +206,18 @@ void main() {
       expect(find.text('Algo de B'), findsOneWidget);
     });
 
+    testWidgets('téléphone : le propriétaire peut quitter la console',
+        (tester) async {
+      final u = await _donnees();
+      final app = await _ouvrir(tester, u, 'pdg');
+      await app.ouvrir(AppRoutes.console);
+      for (final nom in [
+        'Mes établissements', 'Paramètres', 'Se déconnecter' //
+      ]) {
+        expect(find.byTooltip(nom), findsOneWidget, reason: nom);
+      }
+    });
+
     testWidgets('sans second facteur, la console ne montre rien',
         (tester) async {
       final u = await _donnees();

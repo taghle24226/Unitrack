@@ -2,7 +2,67 @@
 
 Rien n'a été déployé. Tout ce qui suit a été essayé sur les émulateurs Firebase locaux, avec des comptes fictifs.
 
-## Ce qui change dans les données
+1. [Vers plusieurs établissements](#1-vers-plusieurs-établissements) : copie des anciennes données dans un établissement pilote.
+2. [Notes datées et résultats versionnés](#2-notes-datées-et-résultats-versionnés) : changement précédent, toujours valable.
+
+## 1. Vers plusieurs établissements
+
+L'ancienne application rangeait tout à la racine, pour une seule école. La commande copie ces données vers **un** établissement que
+vous choisissez. Elle **refuse tout projet réel** : elle ne marche que sur les émulateurs.
+
+L'établissement pilote doit déjà exister et être ouvert. Émulateurs démarrés, depuis `functions/` :
+
+```bash
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+```
+
+```bash
+node scripts/migration.mjs inventaire --projet unitrack-2026
+```
+
+```bash
+node scripts/migration.mjs simuler --projet unitrack-2026 --institution <ID>
+```
+
+```bash
+node scripts/migration.mjs appliquer --projet unitrack-2026 --institution <ID> --sauvegarde <dossier>
+```
+
+```bash
+node scripts/migration.mjs verifier --projet unitrack-2026 --institution <ID>
+```
+
+| Commande | Effet |
+|---|---|
+| `inventaire` | Compte les anciennes données et fichiers. N'écrit rien |
+| `simuler` | Montre chaque correspondance, le quota et les cas ambigus. N'écrit rien |
+| `appliquer` | Écrit d'abord une sauvegarde contrôlée (SHA-256), puis copie. Reprend après une coupure, sans doublon |
+| `verifier` | Compare volumes et totaux, et l'empreinte de chaque fichier |
+| `annuler` | Retire les copies intactes. Garde celles modifiées depuis |
+| `restaurer --sauvegarde <dossier>` | Remet les données d'origine. Refuse une sauvegarde altérée |
+| `fermer` / `rouvrir` | Ferme ou rouvre les anciens accès à la racine |
+
+| Avant | Après |
+|---|---|
+| `utilisateurs/{uid}` | `users/{uid}` (identité) et `institutions/{id}/members/{uid}` (rôle) |
+| `modules`, `matieres`, `edt`, `cours`, `notes`… | `institutions/{id}/…` |
+| `config_calcul/defaut` | `institutions/{id}/config_calcul/defaut` |
+| Fichiers `cours/…`, `rendus/…` | `institutions/{id}/cours/…`, adresses mises à jour dans les documents |
+
+**Cas laissés à une personne.** Une note sans année certaine ou une référence cassée n'est pas devinée : elle est rangée à part.
+Un compte scolarité sans validation explicite arrive **en attente** : aucun droit de direction n'est supposé.
+
+**Transition.** Les originaux ne sont ni modifiés ni supprimés. Tant que `fermer` n'est pas lancé, un ancien client continue
+d'écrire à la racine ; relancer `appliquer` reprend ces ajouts et signale les conflits. `fermer` est réversible.
+
+**Pour la production**, il faudra une décision à part : sauvegarde complète (`gcloud firestore export`), essai sur une copie du
+projet, et retrait volontaire du verrou « émulateurs seulement ». Rien de cela n'est fait.
+
+## 2. Notes datées et résultats versionnés
+
+Ces commandes et cet ordre concernent l'ancienne application à un seul établissement.
+
+### Ce qui change dans les données
 
 | Donnée | Avant | Maintenant | Anciennes versions de l'application |
 |---|---|---|---|
@@ -14,7 +74,7 @@ Rien n'a été déployé. Tout ce qui suit a été essayé sur les émulateurs F
 
 Aucun champ n'est supprimé ni renommé.
 
-## Notes sans année
+### Notes sans année
 
 L'application ne demande aucune migration : elle lit les deux formats et date chaque note à sa prochaine saisie.
 Une ancienne note n'est rattachée à une année que si tout concorde : dernière modification pendant cette année, et matière
@@ -42,7 +102,7 @@ cd firebase_tests && node migration_notes.mjs annuler <sauvegarde.json>
 Passer ce script sur la production serait une décision à part, après une sauvegarde complète
 (`gcloud firestore export`) et une simulation relue par la scolarité.
 
-## Ordre de mise en service
+### Ordre de mise en service
 
 1. Sauvegarder Firestore et les règles actuelles.
 2. Déployer les règles : `firebase deploy --only firestore:rules,storage`. Elles acceptent l'ancienne et la nouvelle application.
@@ -52,7 +112,7 @@ Passer ce script sur la production serait une décision à part, après une sauv
 La nouvelle application **ne peut pas publier de résultats avec les anciennes règles**. Les règles passent donc en premier.
 Un étudiant resté sur l'ancienne version ne voit pas une note datée : d'où l'intérêt de le mettre à jour sans tarder.
 
-## Publication et rectification
+### Publication et rectification
 
 1. Le dossier passe à l'état `preparation`, réservé à un agent. Un second agent est refusé.
 2. Les résultats sont déposés par lots dans la version en préparation, invisibles des étudiants.
@@ -62,7 +122,7 @@ Une coupure laisse le dossier en `preparation` : l'écran le signale et propose 
 demande un motif. L'ancienne version reste dans l'historique, avec auteur, motif et heure. Essai : 401 résultats, panne entre
 deux lots, reprise, deux agents simultanés.
 
-## Retour arrière
+### Retour arrière
 
 - **Application** : réinstaller la version précédente. Elle lit les résultats publiés ; les notes saisies depuis portent une année
   et ne lui sont pas visibles. Les originaux copiés par la migration, eux, n'ont pas bougé.

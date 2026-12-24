@@ -72,14 +72,16 @@ before(async () => {
   await new Promise((pret) => {
     env.withSecurityRulesDisabled((ctx) => { admin = ctx.firestore(); pret(); return new Promise((r) => { finAdmin = r; }); });
   });
-  await o.compte('pdg', { telephone: '+22220000001' });
+  await o.compte('pdg');
   const script = (...a) => execFileSync('node', ['scripts/proprietaire.mjs', '--projet', PROJET, '--uid', 'pdg', ...a], {
     cwd: new URL('../functions/', import.meta.url), encoding: 'utf8',
     env: { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' },
   });
   assert.match(script(), /Simulation/);
+  assert.match(script('--telephone', '+22220000001'), /Simulation/);
   assert.equal(await lireDoc(`${P}/equipe/pdg`), undefined, 'la simulation n\'écrit rien');
-  script('--appliquer');
+  script('--telephone', '+22220000001', '--appliquer');
+  assert.throws(() => script('--telephone', '+22220000002', '--appliquer'), 'un second facteur existant ne se remplace pas');
   pdg = await o.connecter('pdg@unitrack.test');
 });
 after(async () => {

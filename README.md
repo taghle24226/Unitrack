@@ -1,46 +1,55 @@
 # UniTrack
 
-Application de suivi universitaire (Flutter + Firebase) pour **Android, iOS et le web**.
-Les versions bureau (macOS, Windows, Linux) ont été retirées.
+Plateforme de gestion universitaire pour plusieurs établissements indépendants : **Android, iOS et web** (Flutter + Firebase).
 
-| Rôle | Ce qu'il peut faire |
+Chaque établissement a son espace, ses équipes, ses données et son contrat. **Seuls les établissements paient UniTrack** : rien n'est
+demandé aux étudiants ni aux enseignants, sans publicité ni commission.
+
+| Espace | Ce qu'on y fait |
 |---|---|
-| **Étudiant** | Matières et cours, devoirs et rendus, notes, absences, emploi du temps, discussions, objectifs et simulation, bulletin PDF, recherche dans les cours, assistant de révision |
-| **Enseignant** | Publier cours et devoirs, corriger les rendus, saisir notes et absences, consulter son planning, chercher dans ses cours |
-| **Scolarité** | Valider les comptes, gérer modules, crédits et matières, régler le barème, publier emplois du temps (conflits signalés) et résultats (versionnés), consulter les statistiques |
+| **Console du propriétaire** (`/platform`) | Clients, offres, devis, contrats, factures, virements à vérifier, assistance, équipe, journal |
+| **Administration** | Réglages, équipe, campus, candidatures, inscriptions, import, classes, documents, abonnement, export |
+| **Scolarité** | Accès à valider, modules et crédits, barème, plannings, résultats versionnés, réclamations |
+| **Finances** (facultatif) | Frais de scolarité de l'établissement, bourses, encaissements, clôtures |
+| **Enseignant** | Classes, cours, devoirs, QCM, corrections, notes, appel, planning |
+| **Étudiant** | Aujourd'hui, classes, travaux, notes, planning, bulletin, démarches, recherche dans les cours |
+
+> **État** : tout fonctionne sur émulateurs, avec deux universités fictives. **Rien n'est déployé.** Aucun prestataire de paiement ni
+> service d'email réel n'est branché. Détail et suite : [AVANCEMENT](docs/AVANCEMENT.md).
+
+![Console du propriétaire](docs/captures/plateforme/console_vue_generale.png)
 
 ## Démarrer sans toucher à la production
 
-Prérequis : Flutter 3.50, Node 22, Java 21, Android Studio et/ou Xcode, un navigateur pour le web.
+Prérequis : Flutter 3.50, Node 22, Java 21, un navigateur, et Android Studio ou Xcode pour les téléphones.
 
 ```bash
 flutter pub get
 ```
 
 ```bash
-cd firebase_tests && npm ci && npm run emulateurs
+npm --prefix functions ci && npm --prefix firebase_tests ci
 ```
 
-Dans un deuxième terminal, chargez la promotion fictive :
+Émulateurs, à laisser ouverts :
 
 ```bash
-cd firebase_tests && npm run demo
+npm --prefix firebase_tests run emulateurs
 ```
 
-Puis lancez l'application sur les émulateurs Firebase :
+Dans un deuxième terminal, les deux universités fictives, puis l'application :
 
 ```bash
-flutter run --dart-define=USE_FIREBASE_EMULATORS=true
+npm --prefix firebase_tests run demo
 ```
-
-Version web, dans le navigateur (détails dans [WEB_SETUP](docs/WEB_SETUP.md)) :
 
 ```bash
 flutter run -d web-server --web-hostname localhost --web-port 5050 --dart-define=USE_FIREBASE_EMULATORS=true
 ```
 
-Comptes fictifs, mot de passe `demo1234` : `etudiant@unitrack.test`, `enseignant@unitrack.test`,
-`scolarite@unitrack.test`, `attente@unitrack.test` (enseignant non validé).
+Ouvrez **http://localhost:5050**, ou **http://localhost:5050/platform** pour la console. Comptes et visite guidée :
+[DEMO](docs/DEMO.md).
+
 Sans l'option `USE_FIREBASE_EMULATORS`, l'application vise le vrai projet Firebase. L'option est ignorée en Release.
 
 ## Fonctions facultatives
@@ -53,15 +62,14 @@ Sans modèle, la recherche et l'assistant fonctionnent. Chiffres, licences et li
 
 ## Avant la mise en service
 
-1. **Déployer les règles de sécurité.** Elles sont dans le dépôt mais ne s'appliquent qu'après la commande ci-dessous.
-   Les déployer **avant** la nouvelle application, voir [MIGRATION](docs/MIGRATION.md) :
-   ```bash
-   firebase deploy --only firestore:rules,storage
-   ```
-2. **Créer le premier compte scolarité** : s'inscrire dans l'application, puis passer `compteValide` à `true`
-   dans `utilisateurs/{uid}` depuis la console Firebase. Ce compte validera ensuite les autres.
-3. **Relire les anciens comptes enseignant et scolarité** : ceux créés avant ce champ sont considérés comme valides.
-4. **Pour le web** : déclarer l'application web dans Firebase, puis compiler et héberger (voir [WEB_SETUP](docs/WEB_SETUP.md)).
+Rien n'est automatique, et chaque étape demande votre décision. Dans l'ordre :
+
+1. Forfait Blaze et Identity Platform (SMS) sur le projet Firebase.
+2. Sauvegarde, puis déploiement des règles, des index et des fonctions.
+3. Accès propriétaire par commande, simulée par défaut : [SUPERADMIN_SETUP](docs/SUPERADMIN_SETUP.md).
+4. Anciennes données : [MIGRATION](docs/MIGRATION.md).
+5. Application web déclarée et hébergée : [WEB_SETUP](docs/WEB_SETUP.md).
+6. Avant le premier contrat payant : liste dans [AVANCEMENT](docs/AVANCEMENT.md).
 
 ## Vérifier
 
@@ -83,15 +91,19 @@ cd firebase_tests && npm test
 lib/core/        configuration, routeur, thème, composants partagés
 lib/models/      modèles, lecture tolérante de Firestore
 lib/services/    accès Firebase, calculs, PDF
-lib/features/    écrans, par rôle
-firebase_tests/  tests des règles et données fictives
+lib/features/    écrans, par espace
+functions/       backend TypeScript : contrats, factures, rôles, inscriptions, classes
+firebase_tests/  tests des règles et du backend, données fictives
 integration_test/ parcours complet, rappels, modèle et fluidité sur appareil
 tool/ia/         téléchargement vérifié et évaluation des modèles
 ```
 
-Documentation : [audit](docs/AUDIT_INITIAL.md) · [corrections](docs/BUGS_FIXED.md) · [iOS](docs/IOS_SETUP.md) ·
-[Android](docs/ANDROID_SETUP.md) · [web](docs/WEB_SETUP.md) · [parité](docs/ANDROID_IOS_PARITY.md) · [tests](docs/TEST_REPORT.md) ·
-[matrice QA](docs/QA_MATRIX.md) · [migration](docs/MIGRATION.md) · [IA](docs/IA.md) · [captures avant/après](docs/captures/README.md) ·
-[bilan](docs/FINAL_REPORT.md)
+Documentation : [architecture](docs/ARCHITECTURE.md) · [rôles](docs/ROLES.md) · [facturation](docs/BILLING.md) ·
+[console](docs/SUPERADMIN_SETUP.md) · [démonstration](docs/DEMO.md) · [migration](docs/MIGRATION.md) ·
+[avancement](docs/AVANCEMENT.md) · [matrice QA](docs/QA_MATRIX.md) · [tests](docs/TEST_REPORT.md) · [IA](docs/IA.md) ·
+[iOS](docs/IOS_SETUP.md) · [Android](docs/ANDROID_SETUP.md) · [web](docs/WEB_SETUP.md) ·
+[parité](docs/ANDROID_IOS_PARITY.md) · [captures](docs/captures/README.md)
+
+Historique : [audit](docs/AUDIT_INITIAL.md) · [corrections](docs/BUGS_FIXED.md) · [bilan précédent](docs/FINAL_REPORT.md)
 
 Les bulletins PDF utilisent Roboto (Apache 2.0) et Noto Sans Arabic (OFL 1.1), dans `assets/fonts`.
