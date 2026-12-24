@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/devoir_model.dart';
+import '../../../models/fiche.dart';
 import '../../../models/matiere_model.dart';
 import '../../auth/providers/session_provider.dart';
 import '../cours/creer_cours_screen.dart' show AucuneMatiere;
 
 class CreerDevoirScreen extends ConsumerStatefulWidget {
-  const CreerDevoirScreen({super.key});
+  /// Classe destinataire, vide pour toute la promotion.
+  final String classeId;
+  const CreerDevoirScreen({super.key, this.classeId = ''});
 
   @override
   ConsumerState<CreerDevoirScreen> createState() => _CreerDevoirScreenState();
@@ -26,6 +29,8 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
   final _formKey = GlobalKey<FormState>();
   final _titreCtrl = TextEditingController();
   final _consigneCtrl = TextEditingController();
+  final _chapitreCtrl = TextEditingController();
+  final _criteresCtrl = TextEditingController();
   String? _matiere;
   String _typeNote = 'tp';
   late DateTime _deadline = _finDeJournee(DateTime.now(), jours: 7);
@@ -55,11 +60,31 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
     }
   }
 
-  Future<void> _publier(List<MatiereModel> matieres) async {
+  /// « Clarté ; 5 », un critère par ligne. `null` si une ligne est illisible.
+  List<Critere>? get _criteres {
+    final l = <Critere>[];
+    for (final ligne in _criteresCtrl.text.split('\n')) {
+      if (ligne.trim().isEmpty) continue;
+      final m = RegExp(r'^(.+?)\s*[;:]\s*(\d+(?:[.,]\d+)?)\s*$')
+          .firstMatch(ligne.trim());
+      final sur = double.tryParse((m?[2] ?? '').replaceAll(',', '.'));
+      if (m == null || sur == null || sur <= 0) return null;
+      l.add(Critere(m[1]!.trim(), sur));
+    }
+    return l;
+  }
+
+  String get _accueil => widget.classeId.isEmpty
+      ? AppRoutes.dashboardEnseignant
+      : '${AppRoutes.classesEnseignant}/${widget.classeId}';
+
+  Future<void> _publier(List<MatiereModel> matieres, Fiche? classe) async {
     if (!_formKey.currentState!.validate()) return;
     final uid = ref.read(currentUserProvider).valueOrNull?.uid;
     if (uid == null) return;
-    final matiere = matieres.firstWhere((m) => m.id == _matiere);
+    final (matiereId, promoId) = classe != null
+        ? (classe.texte('matiereId'), classe.texte('promoId'))
+        : (_matiere!, matieres.firstWhere((m) => m.id == _matiere).promoId);
     final repo = ref.read(repositoryProvider);
     String? url;
     final ok = await soumettre(
@@ -73,7 +98,10 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
       },
       () => repo.creerDevoir(DevoirModel(
         id: '',
-        matiereId: matiere.id,
+        matiereId: matiereId,
+        classeId: widget.classeId,
+        chapitre: _chapitreCtrl.text.trim(),
+        criteres: _criteres ?? const [],
         coursId: '',
         titre: _titreCtrl.text.trim(),
         consigne: _consigneCtrl.text.trim(),
@@ -81,7 +109,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
         deadline: _deadline,
         typeNote: _typeNote,
         enseignantId: uid,
-        promoId: matiere.promoId,
+        promoId: promoId,
         createdAt: DateTime.now(),
       )),
       succes: t('Devoir publié'),
@@ -89,36 +117,48 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
     if (!ok || !mounted) return;
     setState(() => _enregistre = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.retour(AppRoutes.dashboardEnseignant);
+      if (mounted) context.retour(_accueil);
     });
   }
 
   @override
-  Widget build(BuildContext context) => GardeSaisie(
-        modifie: _modifie,
-        child: Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: barreApp(t('Créer un devoir'),
-              accueil: AppRoutes.dashboardEnseignant, verre: true),
-          body: VueAsync(
-            valeur: ref.watch(matieresEnseignantProvider),
-            reessayer: () => ref.invalidate(matieresEnseignantProvider),
-            contenu: (liste) =>
-                liste.isEmpty ? const AucuneMatiere() : _formulaire(liste),
-          ),
+  Widget build(BuildContext context) {
+    final pourClasse = widget.classeId.isNotEmpty;
+    final matieres = ref.watch(matieresEnseignantProvider);
+    final classe = pourClasse
+        ? ref.watch(classeProvider(widget.classeId))
+        : const AsyncData<Fiche?>(null);
+    return GardeSaisie(
+      modifie: _modifie,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: barreApp(t('Créer un devoir'), accueil: _accueil, verre: true),
+        body: VueAsync(
+          valeur: combiner(
+              [matieres, classe], () => (matieres.requireValue, classe.value)),
+          reessayer: () => ref.invalidate(matieresEnseignantProvider),
+          contenu: (d) => (pourClasse ? d.$2 == null : d.$1.isEmpty)
+              ? const AucuneMatiere()
+              : _formulaire(d.$1, d.$2),
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _formulaire(List<MatiereModel> liste) => Form(
+  Widget _formulaire(List<MatiereModel> liste, Fiche? classe) => Form(
         key: _formKey,
         child: ListView(
           padding: margesPage(context, haut: 12, sousBarre: true),
           children: [
-            SelecteurMatiere(
-              matieres: liste,
-              valeur: _matiere,
-              onChange: envoi ? null : (v) => setState(() => _matiere = v),
-            ),
+            if (classe != null)
+              BandeauInfo('${classe.texte('nom')} · ${classe.texte('matiere')}',
+                  icone: Icons.groups_rounded)
+            else
+              SelecteurMatiere(
+                matieres: liste,
+                valeur: _matiere,
+                onChange: envoi ? null : (v) => setState(() => _matiere = v),
+              ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _titreCtrl,
@@ -191,6 +231,34 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
               validator: Valider.requis,
             ),
             const SizedBox(height: 16),
+            TextFormField(
+              controller: _chapitreCtrl,
+              enabled: !envoi,
+              maxLength: 120,
+              decoration: InputDecoration(
+                labelText: t('Chapitre (facultatif)'),
+                counterText: '',
+                prefixIcon: const Icon(Icons.bookmark_rounded),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _criteresCtrl,
+              enabled: !envoi,
+              minLines: 2,
+              maxLines: 8,
+              decoration: InputDecoration(
+                labelText: t('Grille de correction (facultatif)'),
+                helperText: t(
+                    'Un critère par ligne, avec ses points. Exemple : Clarté ; 5'),
+                helperMaxLines: 2,
+                alignLabelWithHint: true,
+              ),
+              validator: (_) => _criteres == null
+                  ? t('Écrivez chaque ligne ainsi : Clarté ; 5')
+                  : null,
+            ),
+            const SizedBox(height: 16),
             SelecteurFichier(
               fichier: _fichier,
               actif: !envoi,
@@ -202,7 +270,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
               icone: Icons.send_rounded,
               gradient: AppColors.accentGradient,
               chargement: envoi,
-              onPressed: () => _publier(liste),
+              onPressed: () => _publier(liste, classe),
             ),
           ],
         ),
@@ -212,6 +280,8 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
   void dispose() {
     _titreCtrl.dispose();
     _consigneCtrl.dispose();
+    _chapitreCtrl.dispose();
+    _criteresCtrl.dispose();
     super.dispose();
   }
 }

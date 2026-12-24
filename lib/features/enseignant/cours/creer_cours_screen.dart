@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/cours_model.dart';
+import '../../../models/fiche.dart';
 import '../../auth/providers/session_provider.dart';
 
 /// Affiché tant qu'aucune matière n'est attribuée à l'enseignant.
@@ -24,7 +25,9 @@ class AucuneMatiere extends StatelessWidget {
 }
 
 class CreerCoursScreen extends ConsumerStatefulWidget {
-  const CreerCoursScreen({super.key});
+  /// Classe destinataire, vide pour toute la promotion.
+  final String classeId;
+  const CreerCoursScreen({super.key, this.classeId = ''});
 
   @override
   ConsumerState<CreerCoursScreen> createState() => _CreerCoursScreenState();
@@ -35,6 +38,8 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
   final _formKey = GlobalKey<FormState>();
   final _titreCtrl = TextEditingController();
   final _contenuCtrl = TextEditingController();
+  final _chapitreCtrl = TextEditingController();
+  final _liensCtrl = TextEditingController();
   String? _matiere;
   FichierChoisi? _fichier;
   bool _enregistre = false;
@@ -45,7 +50,13 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
           _contenuCtrl.text.isNotEmpty ||
           _fichier != null);
 
-  Future<void> _sauvegarder(StatutCours statut) async {
+  /// Adresses web saisies, une par ligne.
+  List<String> get _liens => [
+        for (final l in _liensCtrl.text.split('\n'))
+          if (l.trim().isNotEmpty) l.trim(),
+      ];
+
+  Future<void> _sauvegarder(StatutCours statut, Fiche? classe) async {
     if (!_formKey.currentState!.validate()) return;
     final uid = ref.read(currentUserProvider).valueOrNull?.uid;
     if (uid == null) return;
@@ -62,8 +73,18 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
       },
       () => repo.creerCours(CoursModel(
         id: '',
-        matiereId: _matiere!,
+        matiereId: classe?.texte('matiereId') ?? _matiere!,
         enseignantId: uid,
+        classeId: widget.classeId,
+        cible: classe != null
+            ? 'classe_${widget.classeId}'
+            : ref
+                .read(matieresEnseignantProvider)
+                .requireValue
+                .firstWhere((m) => m.id == _matiere)
+                .promoId,
+        chapitre: _chapitreCtrl.text.trim(),
+        liens: _liens,
         titre: _titreCtrl.text.trim(),
         contenu: _contenuCtrl.text.trim(),
         fichiers: fichiers,
@@ -77,43 +98,59 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
     if (!ok || !mounted) return;
     setState(() => _enregistre = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.retour(AppRoutes.coursEnseignant);
+      if (mounted) context.retour(_accueil);
     });
   }
 
+  String get _accueil => widget.classeId.isEmpty
+      ? AppRoutes.coursEnseignant
+      : '${AppRoutes.classesEnseignant}/${widget.classeId}';
+
   @override
   Widget build(BuildContext context) {
+    final pourClasse = widget.classeId.isNotEmpty;
+    final classe = pourClasse
+        ? ref.watch(classeProvider(widget.classeId))
+        : const AsyncData<Fiche?>(null);
     final matieres = ref.watch(matieresEnseignantProvider);
-    final disponible = matieres.valueOrNull?.isNotEmpty ?? false;
+    final disponible = pourClasse
+        ? classe.valueOrNull != null
+        : matieres.valueOrNull?.isNotEmpty ?? false;
     return GardeSaisie(
       modifie: _modifie,
       child: Scaffold(
-        appBar: barreApp(t('Créer un cours'),
-            accueil: AppRoutes.dashboardEnseignant,
-            actions: [
-              if (disponible)
-                TextButton(
-                  onPressed:
-                      envoi ? null : () => _sauvegarder(StatutCours.brouillon),
-                  child: Text(t('Brouillon')),
-                ),
-            ]),
+        appBar: barreApp(t('Créer un cours'), accueil: _accueil, actions: [
+          if (disponible)
+            TextButton(
+              onPressed: envoi
+                  ? null
+                  : () =>
+                      _sauvegarder(StatutCours.brouillon, classe.valueOrNull),
+              child: Text(t('Brouillon')),
+            ),
+        ]),
         body: VueAsync(
-          valeur: matieres,
+          valeur: combiner(
+              [matieres, classe], () => (matieres.requireValue, classe.value)),
           reessayer: () => ref.invalidate(matieresEnseignantProvider),
-          contenu: (liste) => liste.isEmpty
+          contenu: (d) => (pourClasse ? d.$2 == null : d.$1.isEmpty)
               ? const AucuneMatiere()
               : Form(
                   key: _formKey,
                   child: ListView(
                     padding: margesPage(context, haut: 12),
                     children: [
-                      SelecteurMatiere(
-                        matieres: liste,
-                        valeur: _matiere,
-                        onChange:
-                            envoi ? null : (v) => setState(() => _matiere = v),
-                      ),
+                      if (d.$2 case final c?)
+                        BandeauInfo('${c.texte('nom')} · ${c.texte('matiere')}',
+                            icone: Icons.groups_rounded)
+                      else
+                        SelecteurMatiere(
+                          matieres: d.$1,
+                          valeur: _matiere,
+                          onChange: envoi
+                              ? null
+                              : (v) => setState(() => _matiere = v),
+                        ),
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _titreCtrl,
@@ -143,6 +180,36 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
                         validator: Valider.requis,
                       ),
                       const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _chapitreCtrl,
+                        enabled: !envoi,
+                        maxLength: 120,
+                        decoration: InputDecoration(
+                          labelText: t('Chapitre (facultatif)'),
+                          counterText: '',
+                          prefixIcon: const Icon(Icons.bookmark_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _liensCtrl,
+                        enabled: !envoi,
+                        minLines: 1,
+                        maxLines: 5,
+                        textDirection: TextDirection.ltr,
+                        keyboardType: TextInputType.multiline,
+                        decoration: InputDecoration(
+                          labelText: t('Liens (facultatif)'),
+                          helperText: t('Une adresse https par ligne.'),
+                          prefixIcon: const Icon(Icons.link_rounded),
+                        ),
+                        validator: (_) => _liens.any((l) =>
+                                Uri.tryParse(l)?.scheme != 'https' ||
+                                Uri.parse(l).host.isEmpty)
+                            ? t('Chaque lien commence par https://')
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
                       SelecteurFichier(
                         fichier: _fichier,
                         actif: !envoi,
@@ -154,7 +221,7 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
                         icone: Icons.publish_rounded,
                         gradient: AppColors.successGradient,
                         chargement: envoi,
-                        onPressed: () => _sauvegarder(StatutCours.publie),
+                        onPressed: () => _sauvegarder(StatutCours.publie, d.$2),
                       ),
                     ],
                   ),
@@ -168,6 +235,8 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
   void dispose() {
     _titreCtrl.dispose();
     _contenuCtrl.dispose();
+    _chapitreCtrl.dispose();
+    _liensCtrl.dispose();
     super.dispose();
   }
 }

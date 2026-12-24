@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/module_model.dart';
 import '../models/matiere_model.dart';
+import '../models/module_model.dart';
 
 class ModuleCard extends StatelessWidget {
   final ModuleModel module;

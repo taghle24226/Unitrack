@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/nombres.dart';
@@ -229,6 +229,10 @@ class DetailCours extends StatelessWidget {
             for (final f in cours.fichiers) ...[
               const SizedBox(height: 12),
               LienFichier(f),
+            ],
+            for (final l in cours.liens) ...[
+              const SizedBox(height: 12),
+              LienFichier(l, nom: l),
             ],
           ],
         ),

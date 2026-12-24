@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
@@ -15,14 +15,15 @@ import '../../../models/promo.dart';
 import '../../../models/user_model.dart';
 
 class CreditsScreen extends ConsumerStatefulWidget {
-  const CreditsScreen({super.key});
+  final List<Promo> promos;
+  const CreditsScreen({super.key, required this.promos});
 
   @override
   ConsumerState<CreditsScreen> createState() => _CreditsScreenState();
 }
 
 class _CreditsScreenState extends ConsumerState<CreditsScreen> {
-  Promo _promo = Promo.toutes.first;
+  late Promo _promo = widget.promos.first;
 
   void _formulaire(Widget contenu) =>
       ouvrirPanneau<void>(context, (_) => contenu);
@@ -46,7 +47,9 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
           Padding(
             padding: margesPage(context).copyWith(bottom: 8),
             child: SelecteurPromo(
-                promo: _promo, onChange: (p) => setState(() => _promo = p)),
+                promos: widget.promos,
+                promo: _promo,
+                onChange: (p) => setState(() => _promo = p)),
           ),
           Expanded(
             child: VueAsync(
@@ -307,7 +310,10 @@ class _FormulaireModuleState extends ConsumerState<FormulaireModule>
           // laisserait sur l'ancien.
           if (widget.module == null)
             ChoixPastilles<String>(
-              options: [for (final s in Semestre.tous) (s, Semestre.label(s))],
+              options: [
+                for (final s in ref.watch(codesSemestresProvider))
+                  (s, t(Semestre.label(s))),
+              ],
               valeur: _semestre,
               onChange: (s) => setState(() => _semestre = s),
             ),
@@ -391,7 +397,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
   Widget build(BuildContext context) {
     final enseignants = [
       for (final u in ref.watch(personnelProvider).valueOrNull ?? <UserModel>[])
-        if (u.role == UserRole.enseignant && u.compteValide) u,
+        if (u.estEnseignant && u.compteValide) u,
     ];
     return _Feuille(
       cle: _cle,

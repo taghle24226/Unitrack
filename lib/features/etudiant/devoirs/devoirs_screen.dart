@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/depot_widgets.dart';
@@ -50,9 +50,8 @@ class DevoirsScreen extends ConsumerWidget {
           final parDevoir = {for (final r in mesRendus) r.devoirId: r};
           final maintenant = DateTime.now();
           final aRendre =
-              liste.where((d) => !parDevoir.containsKey(d.id)).toList();
-          final faits =
-              liste.where((d) => parDevoir.containsKey(d.id)).toList();
+              liste.where((d) => !estFait(parDevoir[d.id])).toList();
+          final faits = liste.where((d) => estFait(parDevoir[d.id])).toList();
           Widget carte(DevoirModel d) => _DevoirCard(
                 devoir: d,
                 rendu: parDevoir[d.id],
@@ -101,6 +100,9 @@ class DevoirsScreen extends ConsumerWidget {
   }
 }
 
+/// Un travail retourné par l'enseignant est de nouveau à rendre.
+bool estFait(RenduModel? r) => r != null && r.statut != StatutRendu.aReprendre;
+
 class _DevoirCard extends StatelessWidget {
   final DevoirModel devoir;
   final RenduModel? rendu;
@@ -116,7 +118,8 @@ class _DevoirCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fait = rendu != null;
+    final fait = estFait(rendu);
+    final aReprendre = rendu?.statut == StatutRendu.aReprendre;
     final enRetard = !fait && devoir.deadline.isBefore(maintenant);
     final urgent = !fait && estUrgent(devoir, maintenant);
     final couleur = fait ? AppColors.success : couleurPour(devoir.matiereId);
@@ -170,6 +173,8 @@ class _DevoirCard extends StatelessWidget {
           const SizedBox(width: 8),
           if (rendu?.statut == StatutRendu.corrige)
             PastilleNote(rendu!.note)
+          else if (aReprendre)
+            Etiquette(t('À reprendre'), couleur: AppColors.indigo)
           else if (fait)
             EtiquetteDepot(rendu!, devoir.deadline)
           else if (urgent)

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/profil_widgets.dart';
 import '../../../models/promo.dart';
-import '../../../models/user_model.dart';
 
 class ProfilScolariteScreen extends ConsumerWidget {
   const ProfilScolariteScreen({super.key});
@@ -17,8 +16,7 @@ class ProfilScolariteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final etudiants = ref.watch(etudiantsProvider).valueOrNull;
     final personnel = ref.watch(personnelProvider).valueOrNull;
-    final enseignants =
-        personnel?.where((u) => u.role == UserRole.enseignant).length;
+    final enseignants = personnel?.where((u) => u.estEnseignant).length;
     final promos = etudiants?.map(Promo.de).nonNulls.toSet().length;
     return PageProfil(
       accueil: AppRoutes.dashboardScolarite,

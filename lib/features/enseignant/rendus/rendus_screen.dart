@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/depot_widgets.dart';
@@ -20,7 +20,7 @@ class RendusScreen extends ConsumerStatefulWidget {
 }
 
 class _RendusScreenState extends ConsumerState<RendusScreen> {
-  bool _corriges = false;
+  StatutRendu _vue = StatutRendu.rendu;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -31,37 +31,46 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
           valeur: ref.watch(rendusEnseignantProvider),
           reessayer: () => ref.invalidate(rendusEnseignantProvider),
           contenu: (tous) {
-            final corriges =
-                tous.where((r) => r.statut == StatutRendu.corrige).toList();
-            final aCorriger =
-                tous.where((r) => r.statut != StatutRendu.corrige).toList();
-            final liste = _corriges ? corriges : aCorriger;
+            final groupes = <StatutRendu, List<RenduModel>>{};
+            for (final r in tous) {
+              (groupes[r.statut] ??= []).add(r);
+            }
+            int combien(StatutRendu s) => groupes[s]?.length ?? 0;
+            final liste = groupes[_vue] ?? const <RenduModel>[];
             final echeances = ref.watch(echeancesProvider);
             return ListView(
               padding: margesPage(context, sousBarre: true),
               children: [
-                ChoixPastilles<bool>(
+                ChoixPastilles<StatutRendu>(
                   options: [
                     (
-                      false,
+                      StatutRendu.rendu,
                       t('À corriger ({aCorriger})',
-                          {'aCorriger': aCorriger.length})
+                          {'aCorriger': combien(StatutRendu.rendu)})
                     ),
                     (
-                      true,
-                      t('Corrigés ({corriges})', {'corriges': corriges.length})
+                      StatutRendu.corrige,
+                      t('Corrigés ({corriges})',
+                          {'corriges': combien(StatutRendu.corrige)})
+                    ),
+                    (
+                      StatutRendu.aReprendre,
+                      t('Retournés ({n})',
+                          {'n': combien(StatutRendu.aReprendre)})
                     ),
                   ],
-                  valeur: _corriges,
-                  onChange: (v) => setState(() => _corriges = v),
+                  valeur: _vue,
+                  onChange: (v) => setState(() => _vue = v),
                 ),
                 const SizedBox(height: 12),
                 if (liste.isEmpty)
                   EtatVide(
                     icone: Icons.task_alt_rounded,
-                    titre: _corriges
-                        ? t('Aucun rendu corrigé')
-                        : t('Aucun rendu à corriger'),
+                    titre: switch (_vue) {
+                      StatutRendu.corrige => t('Aucun rendu corrigé'),
+                      StatutRendu.aReprendre => t('Aucun rendu retourné'),
+                      _ => t('Aucun rendu à corriger'),
+                    },
                   ),
                 for (final r in liste)
                   Carte(

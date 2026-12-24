@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/fichiers.dart';
@@ -67,7 +67,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     setState(() => _envoiFichier = true);
     try {
       final url = await ref.read(repositoryProvider).envoyerFichier(
-          dossier: 'messages', uid: uid, octets: choix.octets, nom: choix.nom);
+          dossier: 'messages',
+          uid: uid,
+          octets: choix.octets,
+          nom: choix.nom,
+          salleId: widget.salleId);
       if (mounted) _envoyer(fichier: {'nom': choix.nom, 'url': url});
     } catch (e) {
       if (mounted) afficherMessage(context, messageErreur(e), erreur: true);

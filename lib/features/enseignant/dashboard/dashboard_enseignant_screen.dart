@@ -86,6 +86,8 @@ class DashboardEnseignantScreen extends ConsumerWidget {
         ),
       ],
       actions: [
+        ActionAccueil(Icons.menu_book_rounded, t('Mes cours'),
+            AppRoutes.coursEnseignant),
         ActionAccueil(Icons.post_add_rounded, t('Ajouter un cours'),
             AppRoutes.creerCours),
         ActionAccueil(

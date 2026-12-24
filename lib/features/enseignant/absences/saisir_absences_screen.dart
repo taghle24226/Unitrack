@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/formulaire.dart';
@@ -94,7 +94,8 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
             final seances = SeanceDatee.passees(
               SemaineType.pourMatieres(emplois, {matiere.id}),
               matiere.id,
-              DateTime.now(),
+              ref.watch(horlogeProvider)(),
+              calendrier: ref.watch(calendrierProvider),
             );
             return _page(liste, matiere, seances);
           },

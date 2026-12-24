@@ -43,6 +43,8 @@ class DashboardEtudiantScreen extends ConsumerWidget {
               Icons.event_busy_rounded, t('Mes absences'), AppRoutes.absences),
           ActionAccueil(
               Icons.menu_book_rounded, t('Mes matières'), AppRoutes.matieres),
+          ActionAccueil(Icons.folder_shared_rounded, t('Mes démarches'),
+              AppRoutes.demarches),
         ],
       );
 }

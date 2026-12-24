@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/agenda_widgets.dart';
 import '../../../core/widgets/edt_widgets.dart';
@@ -19,7 +19,9 @@ class EdtEnseignantScreen extends ConsumerStatefulWidget {
 }
 
 class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
-  int _jour = SemaineType.jourCourant(DateTime.now());
+  late int _jour = ref
+      .read(calendrierProvider)
+      .jourCourant(ref.read(maintenantLocalProvider)());
 
   @override
   Widget build(BuildContext context) {

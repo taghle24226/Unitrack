@@ -6,6 +6,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/note_widgets.dart';
@@ -13,6 +14,8 @@ import '../../../core/widgets/ui.dart';
 import '../../../models/devoir_model.dart';
 import '../../../models/rendu_model.dart';
 import '../../auth/providers/session_provider.dart';
+import '../../classes/historique_rendu.dart';
+import '../../classes/qcm.dart';
 
 class RenduScreen extends ConsumerStatefulWidget {
   /// Identifiant du devoir.
@@ -52,19 +55,21 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
           nom: _fichier!.nom,
         );
       },
-      () => repo.soumettreRendu(RenduModel(
-        id: '',
-        devoirId: devoir.id,
-        etudiantId: user.uid,
-        fichier: url,
-        texte: texte.isEmpty ? null : texte,
-        statut: StatutRendu.rendu,
-        deposeLocalAt: depose,
-        enseignantId: devoir.enseignantId,
-        matiereId: devoir.matiereId,
-        etudiantNom: user.nomComplet,
-        devoirTitre: devoir.titre,
-      )),
+      () => repo.soumettreRendu(
+          RenduModel(
+            id: '',
+            devoirId: devoir.id,
+            etudiantId: user.uid,
+            fichier: url,
+            texte: texte.isEmpty ? null : texte,
+            statut: StatutRendu.rendu,
+            deposeLocalAt: depose,
+            enseignantId: devoir.enseignantId,
+            matiereId: devoir.matiereId,
+            etudiantNom: user.nomComplet,
+            devoirTitre: devoir.titre,
+          ),
+          remplace: precedent),
       succes: t('Devoir rendu'),
     );
     if (ok && mounted) {
@@ -110,7 +115,9 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
             children: [
               _Consigne(devoir),
               const SizedBox(height: 24),
-              if (rendu != null && !_modification)
+              if (devoir.qcm)
+                FeuilleQcm(devoir: devoir, rendu: rendu)
+              else if (rendu != null && !_modification)
                 ..._renduEnvoye(devoir, rendu)
               else
                 ..._formulaire(devoir, rendu),
@@ -123,12 +130,29 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
 
   List<Widget> _renduEnvoye(DevoirModel devoir, RenduModel rendu) {
     final corrige = rendu.statut == StatutRendu.corrige;
+    final aReprendre = rendu.statut == StatutRendu.aReprendre;
     return [
       TitreSection(corrige ? t('Correction') : t('Votre rendu'),
           action: corrige
               ? PastilleNote(rendu.note)
-              : EtiquetteDepot(rendu, devoir.deadline)),
+              : aReprendre
+                  ? Etiquette(t('À reprendre'), couleur: AppColors.indigo)
+                  : EtiquetteDepot(rendu, devoir.deadline)),
       const SizedBox(height: 12),
+      if (aReprendre) ...[
+        BandeauInfo(
+            '${t('L\'enseignant attend une nouvelle version.')}\n${rendu.feedback ?? ''}',
+            icone: Icons.replay_rounded),
+        const SizedBox(height: 12),
+      ],
+      if (corrige && rendu.criteres.length == devoir.criteres.length)
+        for (final (i, c) in devoir.criteres.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+                '${c.nom} : ${nombre(rendu.criteres[i])} / ${nombre(c.sur)}',
+                style: TextStyle(color: context.textPrimaryColor)),
+          ),
       if (corrige) ...[
         Carte(
           bordure: AppColors.success.withAlpha(80),
@@ -165,8 +189,11 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
             _modification = true;
           }),
           icon: const Icon(Icons.edit_rounded, size: 18),
-          label: Text(t('Modifier mon rendu')),
+          label: Text(aReprendre
+              ? t('Déposer une nouvelle version')
+              : t('Modifier mon rendu')),
         ),
+      HistoriqueRendu(rendu.id),
     ];
   }
 

@@ -5,8 +5,10 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/l10n/langue.dart';
 import '../../core/providers/assistant_provider.dart';
+import '../../core/providers/donnees_providers.dart';
 import '../../core/providers/recherche_provider.dart';
 import '../../core/widgets/ui.dart';
+import '../../models/cours_model.dart';
 import '../../services/assistant/assistant.dart';
 import '../../services/recherche/passage.dart';
 import '../recherche/passage_widgets.dart';
@@ -16,7 +18,9 @@ enum _Mode { question, fiche, quiz }
 
 /// Révision à partir des cours accessibles : questions, fiches et quiz.
 class AssistantScreen extends ConsumerStatefulWidget {
-  const AssistantScreen({super.key});
+  /// Limite les sources aux supports d'une classe ; vide : tous les cours.
+  final String classeId;
+  const AssistantScreen({super.key, this.classeId = ''});
 
   @override
   ConsumerState<AssistantScreen> createState() => _AssistantScreenState();
@@ -39,6 +43,21 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   void dispose() {
     _champ.dispose();
     super.dispose();
+  }
+
+  /// Passages permis ici : ceux de la classe quand il y en a une.
+  List<Passage> _permis(List<Passage> passages) {
+    if (widget.classeId.isEmpty) return passages;
+    final ids = {
+      for (final c
+          in ref.read(coursClasseProvider(widget.classeId)).valueOrNull ??
+              const <CoursModel>[])
+        c.id,
+    };
+    return [
+      for (final p in passages)
+        if (ids.contains(p.source.id.split('/').first)) p,
+    ];
   }
 
   void _effacer() {
@@ -80,9 +99,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     await _lancer(() async {
       final resultats =
           await ref.read(resultatsRechercheProvider(question).future);
+      final permis = _permis([for (final r in resultats) r.passage]).toSet();
       return ref.read(assistantProvider).repondre(question, [
         for (final r in resultats)
-          if (r.passage.source.type != TypeSource.devoir) r,
+          if (r.passage.source.type != TypeSource.devoir &&
+              permis.contains(r.passage))
+            r,
       ]);
     }, (r) {
       _question = question;
@@ -116,7 +138,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 
   Widget _contenu(EtatIndex etat) {
-    final passages = ref.watch(passagesAssistantProvider);
+    if (widget.classeId.isNotEmpty) {
+      ref.watch(coursClasseProvider(widget.classeId));
+    }
+    final passages = _permis(ref.watch(passagesAssistantProvider));
     return ListView(
       padding: margesPage(context),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -147,6 +172,18 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           ),
         ),
         const SizedBox(height: 16),
+        if (widget.classeId.isNotEmpty) ...[
+          BandeauInfo(
+              t('Réponses limitées aux documents de « {classe} ».', {
+                'classe': ref
+                        .watch(classeProvider(widget.classeId))
+                        .valueOrNull
+                        ?.texte('nom') ??
+                    '',
+              }),
+              icone: Icons.groups_rounded),
+          const SizedBox(height: 12),
+        ],
         if (passages.isEmpty && etat.enAttente == 0)
           EtatVide(
             icone: Icons.auto_stories_rounded,

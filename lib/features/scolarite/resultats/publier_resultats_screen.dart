@@ -107,7 +107,9 @@ class PublierResultatsScreen extends ConsumerStatefulWidget {
   /// Sélection à l'ouverture, depuis l'accueil.
   final Promo? promo;
   final String? semestre;
-  const PublierResultatsScreen({super.key, this.promo, this.semestre});
+  final List<Promo> promos;
+  const PublierResultatsScreen(
+      {super.key, required this.promos, this.promo, this.semestre});
 
   @override
   ConsumerState<PublierResultatsScreen> createState() =>
@@ -117,12 +119,12 @@ class PublierResultatsScreen extends ConsumerStatefulWidget {
 class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
     with SoumissionMixin {
   late CleApercu _cle = (
-    promo: Promo.toutes.contains(widget.promo)
+    promo: widget.promos.contains(widget.promo)
         ? widget.promo!
-        : Promo.toutes.first,
-    semestre: Semestre.tous.contains(widget.semestre)
+        : widget.promos.first,
+    semestre: ref.read(codesSemestresProvider).contains(widget.semestre)
         ? widget.semestre!
-        : Semestre.enCours(ref.read(horlogeProvider)()),
+        : ref.read(semestreCalendrierProvider),
     annee: ref.read(anneeEnCoursProvider),
   );
   double _avancement = 0;
@@ -217,6 +219,7 @@ class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SelecteurPromo(
+                  promos: widget.promos,
                   promo: _cle.promo,
                   onChange: envoi
                       ? null
@@ -233,7 +236,7 @@ class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
                   children: [
                     ChoixPastilles<String>(
                       options: [
-                        for (final s in Semestre.tous)
+                        for (final s in ref.watch(codesSemestresProvider))
                           (s, t(Semestre.label(s))),
                       ],
                       valeur: _cle.semestre,

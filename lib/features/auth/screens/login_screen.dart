@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/langue.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/identite.dart';
 import '../../../core/widgets/marque.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../services/auth_service.dart';
 import '../providers/session_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  /// Page à ouvrir une fois connecté.
+  final String? suite;
+  const LoginScreen({super.key, this.suite});
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -44,7 +47,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _login() {
     if (!_formKey.currentState!.validate()) return;
-    _connecter((a) => a.login(_emailCtrl.text.trim(), _passwordCtrl.text));
+    _connecter((a) => a.login(_emailCtrl.text.trim(), _passwordCtrl.text,
+        demanderCode: (i) async => mounted ? demanderCode(context, i) : null));
   }
 
   @override
@@ -158,7 +162,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 20),
           Center(
             child: TextButton(
-              onPressed: () => context.ouvrir(AppRoutes.register),
+              // La page demandée avant la connexion suit la création du compte.
+              onPressed: () => context.ouvrir(widget.suite == null
+                  ? AppRoutes.register
+                  : Uri(
+                      path: AppRoutes.register,
+                      queryParameters: {'suite': widget.suite}).toString()),
               child: Text.rich(
                 TextSpan(
                   text: t('Pas encore de compte ? '),
@@ -173,6 +182,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                 ),
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: () => context.ouvrir(AppRoutes.offres),
+                  child: Text(t('Vous dirigez un établissement ?')),
+                ),
+                TextButton(
+                  onPressed: () => context.ouvrir(AppRoutes.verifier),
+                  child: Text(t('Vérifier un document')),
+                ),
+              ],
             ),
           ),
         ],

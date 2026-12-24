@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,7 @@ import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/verre.dart';
+import '../../../models/etablissement_model.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/promo.dart';
 import '../../../models/seance.dart';
@@ -20,7 +23,9 @@ class PublierEdtScreen extends ConsumerStatefulWidget {
   /// Sélection à l'ouverture, depuis un conflit signalé sur l'accueil.
   final Promo? promo;
   final int? jour;
-  const PublierEdtScreen({super.key, this.promo, this.jour});
+  final List<Promo> promos;
+  const PublierEdtScreen(
+      {super.key, required this.promos, this.promo, this.jour});
 
   @override
   ConsumerState<PublierEdtScreen> createState() => _PublierEdtScreenState();
@@ -28,11 +33,14 @@ class PublierEdtScreen extends ConsumerStatefulWidget {
 
 class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     with SoumissionMixin {
-  late Promo _promo =
-      Promo.toutes.contains(widget.promo) ? widget.promo! : Promo.toutes.first;
+  late Promo _promo = widget.promos.contains(widget.promo)
+      ? widget.promo!
+      : widget.promos.first;
   late int _jour = switch (widget.jour) {
-    final j? when j >= 0 && j < 5 => j,
-    _ => SemaineType.jourCourant(DateTime.now()),
+    final j? when j >= 0 && j < 7 => j,
+    _ => ref
+        .read(calendrierProvider)
+        .jourCourant(ref.read(maintenantLocalProvider)()),
   };
 
   /// Modifications non publiées. `null` : l'écran montre la version en ligne.
@@ -62,29 +70,44 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     });
   }
 
-  void _modifier(Semaine actuelle, void Function(List<Seance>) f) =>
-      setState(() {
+  void _modifier(Semaine actuelle, void Function(Semaine) f) => setState(() {
         final copie = {
           for (final e in actuelle.entries) e.key: [...e.value]
         };
-        f(copie[_jour]!);
-        copie[_jour]!.sort((a, b) => a.heure.compareTo(b.heure));
+        f(copie);
+        for (final l in copie.values) {
+          l.sort((a, b) => a.heure.compareTo(b.heure));
+        }
         _brouillon = copie;
       });
 
-  Future<void> _ajouter(Semaine actuelle) async {
-    final seance = await ouvrirPanneau<Seance>(
+  /// Ajoute une séance, ou modifie [avant] en gardant son identifiant : les
+  /// agendas déjà exportés la déplacent au lieu d'en créer une seconde.
+  Future<void> _editer(Semaine actuelle, [Seance? avant]) async {
+    final jour = _jour;
+    final r = await ouvrirPanneau<(int, Seance)>(
       context,
       (_) => FormulaireSeance(
-        jour: nomJour(_jour),
-        existantes: actuelle[_jour]!,
+        jour: jour,
+        semaine: actuelle,
+        initiale: avant,
+        jours: {...ref.read(calendrierProvider).joursOuvres, jour}.toList()
+          ..sort(),
+        salles: [
+          for (final s in ref.read(structuresProvider).valueOrNull ??
+              const <Structure>[])
+            if (s.type == 'salle' && s.active) s.nom,
+        ],
         matieres:
             ref.read(matieresPromoProvider(_promo)).valueOrNull ?? const [],
       ),
     );
-    if (seance != null && mounted) {
-      _modifier(_brouillon ?? actuelle, (s) => s.add(seance));
-    }
+    if (r == null || !mounted) return;
+    _modifier(_brouillon ?? actuelle, (s) {
+      if (avant != null) s[jour]!.removeWhere((x) => x.id == avant.id);
+      s[r.$1]!.add(r.$2);
+    });
+    setState(() => _jour = r.$1);
   }
 
   /// Conflits de [semaine] avec les autres promotions, tels qu'ils seraient
@@ -140,6 +163,7 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
   @override
   Widget build(BuildContext context) {
     ref.watch(matieresPromoProvider(_promo));
+    ref.watch(structuresProvider);
     return GardeSaisie(
       modifie: _brouillon != null,
       child: Scaffold(
@@ -151,6 +175,7 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
               padding: margesPage(context).copyWith(bottom: 8),
               child: SelecteurPromo(
                 key: ValueKey((_promo, _annulations)),
+                promos: widget.promos,
                 promo: _promo,
                 onChange: envoi ? null : _changerPromo,
               ),
@@ -194,7 +219,7 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
           jour: _jour,
           nombre: seances.length,
           action: TextButton.icon(
-            onPressed: envoi ? null : () => _ajouter(semaine),
+            onPressed: envoi ? null : () => _editer(semaine),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: Text(t('Ajouter')),
           ),
@@ -208,13 +233,15 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
           CarteSeance(
             seance: s,
             alerte: alerte(s),
+            onTap: envoi ? null : () => _editer(semaine, s),
             action: IconButton(
               tooltip: t('Retirer {matiere} de {heure}',
                   {'matiere': s.matiere, 'heure': s.heure}),
               icon: const Icon(Icons.delete_outline_rounded,
                   color: AppColors.danger),
-              onPressed:
-                  envoi ? null : () => _modifier(semaine, (l) => l.remove(s)),
+              onPressed: envoi
+                  ? null
+                  : () => _modifier(semaine, (w) => w[_jour]!.remove(s)),
             ),
           ),
         const SizedBox(height: 16),
@@ -248,15 +275,27 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
 }
 
 class FormulaireSeance extends StatefulWidget {
-  final String jour;
-  final List<Seance> existantes;
+  final int jour;
+
+  /// Jours proposés.
+  final List<int> jours;
+  final Semaine semaine;
+
+  /// Séance à modifier, `null` pour une nouvelle.
+  final Seance? initiale;
   final List<MatiereModel> matieres;
+
+  /// Salles déclarées par l'établissement, proposées pendant la saisie.
+  final List<String> salles;
 
   const FormulaireSeance({
     super.key,
     required this.jour,
-    required this.existantes,
+    required this.jours,
+    required this.semaine,
     required this.matieres,
+    this.initiale,
+    this.salles = const [],
   });
 
   @override
@@ -267,15 +306,30 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
   static const _types = ['Cours', 'TD', 'TP', 'Examen'];
 
   final _cle = GlobalKey<FormState>();
-  final _libelle = TextEditingController();
-  final _salle = TextEditingController();
+  late final _avant = widget.initiale;
+  late final _libelle = TextEditingController(text: _avant?.matiere);
+  late final _salle = TextEditingController(text: _avant?.salle);
 
   /// Vide : séance hors matière (conférence, réunion…).
-  late String _matiereId = widget.matieres.firstOrNull?.id ?? '';
-  String _type = 'Cours';
-  int _couleur = 0;
-  TimeOfDay _debut = const TimeOfDay(hour: 8, minute: 0);
-  TimeOfDay _fin = const TimeOfDay(hour: 9, minute: 30);
+  late String _matiereId = _avant == null
+      ? widget.matieres.firstOrNull?.id ?? ''
+      : widget.matieres.any((m) => m.id == _avant!.matiereId)
+          ? _avant!.matiereId
+          : '';
+  late String _type =
+      _types.contains(_avant?.type) ? _avant!.type : _types.first;
+  late int _couleur = _avant?.colorIdx ?? 0;
+  late int _jour = widget.jour;
+  late TimeOfDay _debut = _lire(_avant?.heure, 8, 0);
+  late TimeOfDay _fin = _lire(_avant?.fin, 9, 30);
+
+  static TimeOfDay _lire(String? heure, int h, int m) {
+    final p = (heure ?? '').split(':').map(int.tryParse).toList();
+    return p.length < 2 || p[0] == null || p[1] == null
+        ? TimeOfDay(hour: h, minute: m)
+        : TimeOfDay(hour: p[0]!, minute: p[1]!);
+  }
+
   String? _erreur;
 
   static String _fmt(TimeOfDay t) =>
@@ -309,13 +363,18 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
       salle: _salle.text.trim(),
       type: _type,
       colorIdx: _couleur,
+      id: _avant?.id ??
+          '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
+              '${Random().nextInt(1 << 20).toRadixString(36)}',
     );
     if (seance.fin.compareTo(seance.heure) <= 0) {
       setState(
           () => _erreur = t('L\'heure de fin doit suivre l\'heure de début.'));
       return;
     }
-    final conflit = widget.existantes.where(seance.chevauche).firstOrNull;
+    final conflit = widget.semaine[_jour]!
+        .where((s) => s.id != _avant?.id && seance.chevauche(s))
+        .firstOrNull;
     if (conflit != null) {
       setState(() => _erreur = t(
               'Cette séance chevauche {matiere} ({heure} – {fin}).', {
@@ -325,7 +384,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
           }));
       return;
     }
-    Navigator.pop(context, seance);
+    Navigator.pop(context, (_jour, seance));
   }
 
   @override
@@ -342,12 +401,28 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(t('Ajouter une séance · {jour}', {'jour': widget.jour}),
+              Text(
+                  _avant == null
+                      ? t('Ajouter une séance')
+                      : t('Modifier la séance'),
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: context.textPrimaryColor)),
               const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                initialValue: _jour,
+                decoration: InputDecoration(labelText: t('Jour')),
+                items: [
+                  for (final j in widget.jours)
+                    DropdownMenuItem(value: j, child: Text(nomJour(j))),
+                ],
+                onChanged: (v) => setState(() {
+                  _jour = v!;
+                  _erreur = null;
+                }),
+              ),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: _matiereId,
                 isExpanded: true,
@@ -378,6 +453,15 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
                     labelText: t('Salle'), hintText: t('Ex : Amphi A')),
                 validator: Valider.requis,
               ),
+              if (widget.salles.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 4, children: [
+                  for (final s in widget.salles.take(12))
+                    ActionChip(
+                        label: Text(s),
+                        onPressed: () => setState(() => _salle.text = s)),
+                ]),
+              ],
               const SizedBox(height: 14),
               ChoixPastilles<String>(
                 options: [for (final v in _types) (v, typeSeance(v))],
@@ -415,8 +499,11 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
               ],
               const SizedBox(height: 18),
               GradientButton(
-                  label: t('Ajouter la séance'),
-                  icone: Icons.add_rounded,
+                  label: _avant == null
+                      ? t('Ajouter la séance')
+                      : t('Modifier la séance'),
+                  icone:
+                      _avant == null ? Icons.add_rounded : Icons.check_rounded,
                   onPressed: _valider),
             ],
           ),
