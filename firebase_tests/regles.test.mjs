@@ -10,7 +10,7 @@ import {
   Timestamp, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query,
   runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
-import { ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 let env;
@@ -415,6 +415,20 @@ describe('Fichiers', () => {
     await accepte(deposer('lea', `rendus/lea/${Date.now()}_a.txt`));
     await refuse(deposer('lea', 'rendus/karim/a.txt'));
     await refuse(deposer('lea', 'divers/lea/a.txt'));
+  });
+  test('un fichier déposé ne se remplace ni ne se supprime', async () => {
+    const chemin = `rendus/lea/${Date.now()}_b.txt`;
+    await accepte(deposer('lea', chemin));
+    await refuse(deposer('lea', chemin));
+    await refuse(deleteObject(ref(env.authenticatedContext('lea').storage(), chemin)));
+  });
+  test('sans connexion, ni dépôt ni lecture', async () => {
+    const chemin = `cours/prof/${Date.now()}_c.txt`;
+    await accepte(deposer('prof', chemin));
+    await accepte(getBytes(ref(env.authenticatedContext('lea').storage(), chemin)));
+    const anonyme = env.unauthenticatedContext().storage();
+    await refuse(getBytes(ref(anonyme, chemin)));
+    await refuse(uploadBytes(ref(anonyme, 'cours/prof/x.txt'), new Uint8Array(1)));
   });
   test('20 Mo maximum', () => refuse(deposer('lea', 'rendus/lea/gros.bin', 20 * 1024 * 1024 + 1)));
 });

@@ -6,7 +6,9 @@ service firebase.storage {
   match /b/{bucket}/o {
     match /{dossier}/{uid}/{fichier} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null
+      // « resource == null » : un envoi au même endroit ne remplace rien.
+      allow create: if resource == null
+        && request.auth != null
         && request.auth.uid == uid
         && dossier in ['cours', 'devoirs', 'rendus', 'messages']
         && request.resource.size <= 20 * 1024 * 1024;
