@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
@@ -251,6 +253,13 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
           Text(t('Remettez ce code aux étudiants et aux enseignants : ils demandent l\'accès, vous validez.'),
               style:
                   TextStyle(fontSize: 12.5, color: context.textSecondaryColor)),
+          // Sans adresse publique connue, un lien ne mènerait nulle part.
+          if (AppConfig.adressePublique.isNotEmpty)
+            Wrap(spacing: 4, children: [
+              _LienPublic(t('Lien d\'adhésion'), AppRoutes.rejoindre, code),
+              _LienPublic(
+                  t('Lien de candidature'), AppRoutes.candidature, code),
+            ]),
           const SizedBox(height: 16),
         ],
         if (enAttente.isNotEmpty) ...[
@@ -297,6 +306,22 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
       ),
     );
   }
+}
+
+class _LienPublic extends StatelessWidget {
+  final String label, route, code;
+  const _LienPublic(this.label, this.route, this.code);
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        onPressed: () async {
+          await Clipboard.setData(ClipboardData(
+              text: '${AppConfig.adressePublique}$route?code=$code'));
+          if (context.mounted) afficherMessage(context, t('Lien copié'));
+        },
+        icon: const Icon(Icons.link_rounded, size: 18),
+        label: Text(label),
+      );
 }
 
 class _AValider extends StatelessWidget {

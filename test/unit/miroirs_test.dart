@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uni_track/features/plateforme/clients_screen.dart'
+    show libelleOperation;
 import 'package:uni_track/core/utils/montants.dart';
 import 'package:uni_track/features/scolarite/dossiers/frais_screen.dart';
 import 'package:uni_track/models/droits.dart';
@@ -93,5 +95,40 @@ void main() {
       }
       expect(lireCsv(''), (const <String>[], const <List<String>>[]));
     });
+  });
+
+  test('chaque opération du journal a un libellé', () {
+    final cles = <String>{};
+    for (final f in Directory('functions/src').listSync().whereType<File>()) {
+      if (!f.path.endsWith('.ts')) continue;
+      final source = f.readAsStringSync();
+      for (final m in RegExp(
+              r"journal(?:iser|Local)\([a-z]+, ctx, (?:[a-z]+ \? )?((?:'[^']+'(?: : )?)+|`[^`]+`)")
+          .allMatches(source)) {
+        final texte = m[1]!;
+        if (texte.startsWith('`')) {
+          final famille = texte.substring(1, texte.indexOf('.'));
+          cles.addAll(switch (famille) {
+            'classe' => ['ajouter', 'accepter', 'refuser', 'exclure', 'groupe'],
+            'structure' => ['campus', 'faculte', 'departement', 'salle'],
+            'membre' => ['actif', 'suspendu', 'refuse'],
+            'contrat' => ['grace', 'expire', 'actif'],
+            'etablissement' => ['actif', 'suspendu', 'archive'],
+            'etudiant' => ['reinscription', 'redoublement', 'transfert'],
+            'candidature' => ['admise', 'refusee', 'complement'],
+            'frais' => ['bourse', 'remise'],
+            _ => ['?'],
+          }
+              .map((v) => '$famille.$v'));
+        } else {
+          cles.addAll(RegExp(r"'([^']+)'").allMatches(texte).map((x) => x[1]!));
+        }
+      }
+    }
+    expect(cles.length, greaterThan(60));
+    expect([
+      for (final c in [...cles, 'proprietaire.initialisation'])
+        if (libelleOperation(c) == c) c,
+    ], isEmpty);
   });
 }
