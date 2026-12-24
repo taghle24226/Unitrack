@@ -175,6 +175,7 @@ class _Entete extends ConsumerWidget {
         ],
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(titre,
@@ -182,6 +183,7 @@ class _Entete extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 19,
+                      height: 1.25,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
                       color: context.textPrimaryColor)),
@@ -190,6 +192,7 @@ class _Entete extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 13,
+                      height: 1.3,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0,
                       color: context.textSecondaryColor)),
