@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/providers/affichage_provider.dart';
 import 'core/providers/rappels_provider.dart';
+import 'core/providers/recherche_provider.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/router.dart';
 import 'core/widgets/configuration_manquante.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   await container.read(prefsNotifProvider.notifier).init();
   await container.read(prefsAffichageProvider.notifier).init();
   await container.read(rappelsActifsProvider.notifier).init();
+  await container.read(experimentalProvider.notifier).init();
   await container
       .read(planificateurProvider)
       .initialiser((route) => container.read(routerProvider).push(route));

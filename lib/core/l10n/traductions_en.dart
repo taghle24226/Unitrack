@@ -46,6 +46,7 @@ const traductionsEn = <String, String>{
   'Appuyez pour retirer': 'Tap to remove',
   'Assez Bien': 'Fairly good',
   'Assistant de révision': 'Study assistant',
+  'Assistant désactivé': 'Assistant turned off',
   'Attention : {n} dossier est incomplet. Chaque note absente compte pour 0.':
       'Warning: {n} record is incomplete. Each missing grade counts as 0.',
   'Attention : {n} dossiers sont incomplets. Chaque note absente compte pour 0.':
@@ -61,9 +62,12 @@ const traductionsEn = <String, String>{
   'Aucun cours pour cette matière.': 'No course for this subject.',
   'Aucun cours prévu cette semaine': 'No class planned this week',
   'Aucun cours publié': 'No course published',
+  'Aucun cours à réviser': 'No course to revise',
   'Aucun devoir': 'No assignment',
   'Aucun message': 'No message',
   'Aucun module': 'No module',
+  'Aucun passage ne répond clairement à cette question.':
+      'No passage clearly answers this question.',
   'Aucun rendu corrigé': 'No graded submission',
   'Aucun rendu à corriger': 'No submission to grade',
   'Aucun résultat': 'No result',
@@ -96,6 +100,7 @@ const traductionsEn = <String, String>{
   'Barème et poids': 'Grading rules',
   'Bien': 'Good',
   'Bonjour, {prenom}': 'Hello, {prenom}',
+  'Bonne réponse': 'Correct answer',
   'Bonsoir, {prenom}': 'Good evening, {prenom}',
   'Brouillon': 'Draft',
   'Brouillon enregistré': 'Draft saved',
@@ -108,6 +113,8 @@ const traductionsEn = <String, String>{
       'The registrar must approve this account before it gives access to the app.',
   'Ce compte n\'a pas de profil UniTrack. Contactez la scolarité.':
       'This account has no UniTrack profile. Contact the registrar.',
+  'Ce contenu est trop court. Choisissez un autre cours.':
+      'This content is too short. Choose another course.',
   'Ce fichier n\'existe plus.': 'This file no longer exists.',
   'Ce mode de connexion n\'est pas activé.':
       'This sign-in method is not enabled.',
@@ -119,6 +126,7 @@ const traductionsEn = <String, String>{
   'Champ obligatoire': 'Required field',
   'Chargement': 'Loading',
   'Chargement impossible': 'Could not load',
+  'Cherchez dans vos contenus': 'Search your content',
   'Choisissez une matière': 'Choose a subject',
   'Coef.': 'Coef.',
   'Coeff. {n}': 'Coef. {n}',
@@ -155,7 +163,10 @@ const traductionsEn = <String, String>{
   'Couleur {i}': 'Color {i}',
   'Cours': 'Courses',
   'Cours magistral': 'Lecture',
+  'Cours ou document': 'Course or document',
   'Cours publié': 'Course published',
+  'Cours, devoirs et documents auxquels vous avez accès. Rien ne quitte l\'application.':
+      'Courses, assignments and documents you have access to. Nothing leaves the app.',
   'Créd.': 'Cred.',
   'Crédits': 'Credits',
   'Crédits ECTS': 'ECTS credits',
@@ -164,6 +175,8 @@ const traductionsEn = <String, String>{
   'Crédits du semestre': 'Semester credits',
   'Crédits minimum par semestre': 'Minimum credits per semester',
   'Créer': 'Create',
+  'Créer la fiche': 'Create the revision sheet',
+  'Créer le quiz': 'Create the quiz',
   'Créer mon compte': 'Create my account',
   'Créer un compte': 'Create an account',
   'Créer un cours': 'Create a course',
@@ -176,6 +189,7 @@ const traductionsEn = <String, String>{
       'Create a module, then add this class\'s subjects to it.',
   'Date limite de rendu': 'Submission deadline',
   'Demain': 'Tomorrow',
+  'Demander': 'Ask',
   'Des résultats sont déjà publiés. Indiquez un motif pour les rectifier.':
       'Results are already published. Give a reason to correct them.',
   'Devoir': 'Assignment',
@@ -191,6 +205,7 @@ const traductionsEn = <String, String>{
   'Discussion ouverte aux étudiants de {promo}.\n\nLes 200 derniers messages sont affichés.':
       'Discussion open to the students of {promo}.\n\nThe last 200 messages are shown.',
   'Discussions': 'Discussions',
+  'Documents non indexés': 'Documents not indexed',
   'Début': 'Start',
   'Décision': 'Decision',
   'Décision affichée : Admis à partir de {semestre}, Rattrapage à partir de {matiere}, Ajourné en dessous.':
@@ -246,6 +261,8 @@ const traductionsEn = <String, String>{
   'Envoyer le lien': 'Send the link',
   'Espace enseignant': 'Teacher space',
   'Espace scolarité': 'Registrar space',
+  'Essayez un autre mot ou une question plus courte.':
+      'Try another word or a shorter question.',
   'Ex : 15,5': 'E.g. 15.5',
   'Ex : Amphi A': 'E.g. Hall A',
   'Ex : Chapitre 3 — Les arbres binaires': 'E.g. Chapter 3: Binary trees',
@@ -261,9 +278,16 @@ const traductionsEn = <String, String>{
   'Examen déjà noté. Il manque : {notes}.':
       'Exam already graded. Still missing: {notes}.',
   'Exporter vers mon calendrier': 'Export to my calendar',
+  'Expérimental. Retrouve un passage même avec d\'autres mots ou dans une autre langue.':
+      'Experimental. Finds a passage even with different words or in another language.',
+  'Expérimental. Utilise le service local de développement.':
+      'Experimental. Uses the local development service.',
+  'Extraits recopiés de vos cours.': 'Excerpts copied from your courses.',
   'Faire l\'appel': 'Take attendance',
+  'Faux': 'Wrong',
   'Fermer': 'Close',
   'Fermer la recherche': 'Close search',
+  'Fiche': 'Sheet',
   'Fichier trop volumineux (20 Mo maximum).': 'File too large (20 MB maximum).',
   'Filière': 'Field',
   'Fin': 'End',
@@ -300,7 +324,10 @@ const traductionsEn = <String, String>{
   'Joindre un fichier': 'Attach a file',
   'Jour précédent': 'Previous day',
   'Jour suivant': 'Next day',
+  'Juste': 'Right',
   'Justifiée': 'Excused',
+  'L\'assistant s\'appuie sur les cours publiés par vos enseignants.':
+      'The assistant relies on the courses published by your teachers.',
   'L\'emploi du temps de {label} n\'est pas publié.':
       'The schedule of {label} is not published.',
   'L\'enseignant n\'a pas laissé de commentaire.':
@@ -313,6 +340,8 @@ const traductionsEn = <String, String>{
       'The deadline has passed. Your submission will be shown as late to the teacher, with no automatic penalty.',
   'La couleur indique le niveau de la note. Seul le bulletin publié par la scolarité donne la décision officielle.':
       'The color shows the grade level. Only the report card published by the registrar gives the official decision.',
+  'La demande n\'a pas abouti. Réessayez.':
+      'The request did not go through. Try again.',
   'La scolarité doit confirmer votre rôle avant de vous donner accès à l\'application. Cette page s\'actualisera toute seule.':
       'The registrar must confirm your role before giving you access to the app. This page refreshes by itself.',
   'La scolarité doit d\'abord vous attribuer une matière.':
@@ -346,6 +375,8 @@ const traductionsEn = <String, String>{
   'Les matières de votre promotion ne sont pas encore créées.':
       'Your class\'s subjects have not been created yet.',
   'Les mots de passe ne correspondent pas': 'The passwords do not match',
+  'Les réponses viennent uniquement de vos cours, avec la page et l\'extrait. Vos notes et vos discussions ne sont jamais lues.':
+      'Answers come only from your courses, with the page and the excerpt. Your grades and chats are never read.',
   'Les résultats déjà publiés ne sont pas recalculés.':
       'Results already published are not recalculated.',
   'Les étudiants apparaîtront ici dès leur inscription.':
@@ -415,6 +446,7 @@ const traductionsEn = <String, String>{
   'Notifications': 'Notifications',
   'Notifications ({nonLues})': 'Notifications ({nonLues})',
   'Notifications dans l\'application': 'In-app notifications',
+  'Notion, question ou titre': 'Topic, question or title',
   'Nouveau devoir': 'New assignment',
   'Nouveau groupe de révision': 'New study group',
   'Nouveau message': 'New message',
@@ -424,6 +456,8 @@ const traductionsEn = <String, String>{
   'Nouvelle matière · {nom}': 'New subject · {nom}',
   'Objectifs et simulation': 'Goals and simulation',
   'Oui': 'Yes',
+  'Ouvrir la matière': 'Open the subject',
+  'Ouvrir le devoir': 'Open the assignment',
   'Ouvrir le simulateur': 'Open the simulator',
   'PDF, image, ZIP… 20 Mo maximum': 'PDF, image, ZIP… 20 MB maximum',
   'Page introuvable': 'Page not found',
@@ -431,16 +465,19 @@ const traductionsEn = <String, String>{
   'Par {nom}': 'By {nom}',
   'Paramètres': 'Settings',
   'Paramètres de l\'application': 'App settings',
+  'Pas assez de texte': 'Not enough text',
   'Pas de cours ce jour': 'No class this day',
   'Pas de séance ce jour': 'No session this day',
   'Pas encore de compte ? ': 'No account yet? ',
   'Pas encore de note': 'No grade yet',
   'Pas encore de note à analyser': 'No grade to analyze yet',
   'Passable': 'Fair',
+  'Passages voisins': 'Related passages',
   'Planning': 'Schedule',
   'Plannings': 'Schedules',
   'Prochain cours': 'Next class',
   'Prochaine séance': 'Next session',
+  'Proche par le sens': 'Similar meaning',
   'Profil': 'Profile',
   'Profil complété': 'Profile completed',
   'Promo': 'Class',
@@ -468,8 +505,11 @@ const traductionsEn = <String, String>{
   'Publié le {publieAt}': 'Published on {publieAt}',
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'Published before the history existed: author and reason unknown.',
+  'Question': 'Question',
+  'Question {n}': 'Question {n}',
   'Quitter': 'Leave',
   'Quitter sans enregistrer ?': 'Leave without saving?',
+  'Quiz': 'Quiz',
   'Raccourcis': 'Shortcuts',
   'Rappeler les échéances': 'Remind me of deadlines',
   'Rappels avant la date limite d\'un devoir':
@@ -477,6 +517,10 @@ const traductionsEn = <String, String>{
   'Rappels du téléphone': 'Phone reminders',
   'Rattrapage': 'Resit',
   'Recherche': 'Search',
+  'Recherche et révision': 'Search and revision',
+  'Recherche par le sens': 'Search by meaning',
+  'Recherche par le sens : {n} extraits prêts sur {total}.':
+      'Search by meaning: {n} of {total} excerpts ready.',
   'Rechercher': 'Search',
   'Rechercher une conversation': 'Search a conversation',
   'Rectifier': 'Correct',
@@ -493,6 +537,7 @@ const traductionsEn = <String, String>{
   'Rendus à corriger': 'Submissions to grade',
   'Renvoyer le lien': 'Send the link again',
   'Reprendre la publication': 'Resume publishing',
+  'Ressources': 'Resources',
   'Retirer {matiere} de {heure}': 'Remove {matiere} at {heure}',
   'Retour': 'Back',
   'Retour à l\'accueil': 'Back to home',
@@ -504,13 +549,20 @@ const traductionsEn = <String, String>{
   'Rien d\'autre à rendre.': 'Nothing else is due.',
   'Rien n\'est encore publié pour ce semestre.':
       'Nothing is published for this semester yet.',
+  'Rédaction par un modèle': 'Model-written answers',
   'Rédigez votre réponse ici…': 'Write your answer here…',
+  'Rédigé par un modèle local. Vérifiez avec les extraits.':
+      'Written by a local model. Check against the excerpts.',
   'Réduire la transparence': 'Reduce transparency',
   'Réduire les animations': 'Reduce motion',
   'Réessayer': 'Try again',
   'Réglages sans effet sur la décision':
       'Settings with no effect on the decision',
   'Réinitialiser': 'Reset',
+  'Réponse absente de vos cours': 'Not found in your courses',
+  'Réponse attendue : {r}': 'Expected answer: {r}',
+  'Réponses, fiches et quiz tirés de vos cours.':
+      'Answers, sheets and quizzes drawn from your courses.',
   'Résultats': 'Results',
   'Résultats publiés': 'Results published',
   'Résultats rectifiés': 'Results corrected',
@@ -552,11 +604,13 @@ const traductionsEn = <String, String>{
   'Soumettre le devoir': 'Submit the assignment',
   'Soumis le {date} selon l\'heure de l\'appareil (indicative).':
       'Submitted on {date} by the device clock (for information).',
+  'Sources': 'Sources',
   'Sous le seuil de la matière ({seuilMatiere})':
       'Below the subject threshold ({seuilMatiere})',
   'Sous le seuil du semestre ({seuil})':
       'Below the semester threshold ({seuil})',
   'Statistiques': 'Statistics',
+  'Supprimer le modèle': 'Delete the model',
   'Séance': 'Session',
   'Séances': 'Sessions',
   'TD': 'Tutorial',
@@ -579,7 +633,11 @@ const traductionsEn = <String, String>{
       'Too many attempts. Try again in a few minutes.',
   'Très Bien': 'Very good',
   'Type de note': 'Grade type',
+  'Téléchargement': 'Download',
+  'Téléchargement interrompu.': 'Download interrupted.',
+  'Télécharger': 'Download',
   'Télécharger le bulletin PDF': 'Download the PDF report card',
+  'Télécharger le modèle ?': 'Download the model?',
   'Télécharger mon bulletin': 'Download my report card',
   'Un autre agent a repris cette publication. Rien n\'a été publié ici.':
       'Another agent took over this publication. Nothing was published here.',
@@ -616,6 +674,7 @@ const traductionsEn = <String, String>{
       'Version {n}, corrected. It replaces the previous ones.',
   'Version {version}, publiée le {publieAt}':
       'Version {version}, published on {publieAt}',
+  'Voir dans le cours': 'See in the course',
   'Voir la semaine': 'See the week',
   'Voir mes notes': 'See my grades',
   'Voir tous les comptes': 'See all accounts',
@@ -627,11 +686,14 @@ const traductionsEn = <String, String>{
   'Votre bulletin {semestre} {anneeUniv} est disponible.':
       'Your {semestre} {anneeUniv} report card is available.',
   'Votre promotion': 'Your class',
+  'Votre question sur un cours': 'Your question about a course',
   'Votre rendu': 'Your submission',
   'Votre réponse': 'Your answer',
   'Voulez-vous vraiment vous déconnecter ?': 'Do you really want to sign out?',
   'Vous n\'avez pas l\'autorisation d\'effectuer cette action.':
       'You are not allowed to do this.',
+  'Vous pouvez le réactiver dans les paramètres.':
+      'You can turn it back on in the settings.',
   'Vous êtes à jour !': 'You are up to date!',
   'Vérifiez vos emails': 'Check your email',
   'aujourd\'hui à {heure}': 'today at {heure}',
@@ -639,10 +701,14 @@ const traductionsEn = <String, String>{
   'coeff. {n}': 'coef. {n}',
   'dans {n} min': 'in {n} min',
   'demain à {heure}': 'tomorrow at {heure}',
+  'document scanné non indexé': 'scanned document, not indexed',
   'en retard, prévu {date}': 'late, was due {date}',
   'et {n} autres': 'and {n} more',
+  'format non pris en charge': 'unsupported format',
+  'lecture impossible': 'could not be read',
   'notes manquantes': 'missing grades',
   'ou': 'or',
+  'page {n}': 'page {n}',
   'sur 20 · {n} matière(s) notée(s) sur {total}':
       'out of 20 · {n} of {total} subject(s) graded',
   '{credits} ECTS · Coeff. {coefficient}':
@@ -656,6 +722,8 @@ const traductionsEn = <String, String>{
   '{nom} attendu à deux endroits': '{nom} expected in two places',
   '{note} au dernier semestre publié ({periode})':
       '{note} in the last published semester ({periode})',
+  '{n} Mo depuis huggingface.co, de préférence en Wi-Fi. Vos cours et vos recherches restent sur l\'appareil.':
+      '{n} MB from huggingface.co, preferably over Wi-Fi. Your courses and searches stay on the device.',
   '{n} ancienne note sans année n\'est pas comptée.':
       '{n} old grade without a year is not counted.',
   '{n} ancienne note sans année n\'est pas comptée. L\'enseignant doit la ressaisir pour confirmer l\'année.':
@@ -664,6 +732,8 @@ const traductionsEn = <String, String>{
       '{n} old grades without a year are not counted.',
   '{n} anciennes notes sans année ne sont pas comptées. L\'enseignant doit les ressaisir pour confirmer l\'année.':
       '{n} old grades without a year are not counted. The teacher must enter them again to confirm the year.',
+  '{n} bonnes réponses sur {total}. Ce score n\'est ni enregistré ni transmis.':
+      '{n} correct answers out of {total}. This score is neither saved nor shared.',
   '{n} brouillon': '{n} draft',
   '{n} brouillons': '{n} drafts',
   '{n} compte': '{n} account',
@@ -675,6 +745,8 @@ const traductionsEn = <String, String>{
   '{n} cours': '{n} course(s)',
   '{n} cr.': '{n} cr.',
   '{n} crédits': '{n} credits',
+  '{n} document en cours de lecture': '{n} document being read',
+  '{n} documents en cours de lecture': '{n} documents being read',
   '{n} dossier avec des notes manquantes. Une note absente compte pour 0.':
       '{n} record with missing grades. A missing grade counts as 0.',
   '{n} dossiers avec des notes manquantes. Une note absente compte pour 0.':

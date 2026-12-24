@@ -9,6 +9,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
 import '../l10n/langue.dart';
 import '../providers/notification_provider.dart';
+import '../providers/recherche_provider.dart';
 import '../router.dart';
 import 'dashboard_widgets.dart';
 import 'marque.dart';
@@ -44,7 +45,10 @@ class Destination {
       {this.principale = false, this.court});
 }
 
-List<Destination> destinationsDe(UserRole role) => switch (role) {
+/// Destinations d'un espace. L'[assistant] disparaît s'il est désactivé dans les
+/// paramètres.
+List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
+    switch (role) {
       UserRole.etudiant => [
           Destination(
               Icons.home_rounded, t('Accueil'), AppRoutes.dashboardEtudiant,
@@ -71,8 +75,9 @@ List<Destination> destinationsDe(UserRole role) => switch (role) {
               AppRoutes.prediction),
           Destination(
               Icons.search_rounded, t('Recherche'), AppRoutes.recherche),
-          Destination(Icons.auto_stories_rounded, t('Assistant de révision'),
-              AppRoutes.assistant),
+          if (assistant)
+            Destination(Icons.auto_stories_rounded, t('Assistant de révision'),
+                AppRoutes.assistant),
           Destination(Icons.person_rounded, t('Profil'), AppRoutes.profil,
               principale: true),
         ],
@@ -243,7 +248,9 @@ class CadreNavigation extends ConsumerWidget {
       builder: (context, _) {
         final config = routeur.routerDelegate.currentConfiguration;
         final chemin = config.isEmpty ? '' : config.last.matchedLocation;
-        final liste = destinationsDe(user.role);
+        final liste = destinationsDe(user.role,
+            assistant:
+                ref.watch(experimentalProvider.select((e) => e.assistant)));
         final active = destinationActive([...liste, ..._communes()], chemin);
         void aller(String route) => _aller(ref, liste, route, chemin);
         return switch (FormatEcran.de(context)) {

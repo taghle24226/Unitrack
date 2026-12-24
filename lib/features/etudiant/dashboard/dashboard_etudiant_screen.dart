@@ -6,6 +6,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
 import '../../../core/providers/accueil_providers.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/providers/recherche_provider.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/dashboard_widgets.dart';
@@ -31,8 +32,9 @@ class DashboardEtudiantScreen extends ConsumerWidget {
               Icons.forum_rounded, t('Discussions'), AppRoutes.chatList),
           ActionAccueil(
               Icons.search_rounded, t('Recherche'), AppRoutes.recherche),
-          ActionAccueil(Icons.auto_stories_rounded, t('Assistant de révision'),
-              AppRoutes.assistant),
+          if (ref.watch(experimentalProvider.select((e) => e.assistant)))
+            ActionAccueil(Icons.auto_stories_rounded,
+                t('Assistant de révision'), AppRoutes.assistant),
           ActionAccueil(Icons.flag_rounded, t('Objectifs et simulation'),
               AppRoutes.prediction),
           ActionAccueil(Icons.workspace_premium_rounded, t('Bulletin'),

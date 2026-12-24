@@ -46,6 +46,7 @@ const traductionsAr = <String, String>{
   'Appuyez pour retirer': 'اضغط للإزالة',
   'Assez Bien': 'قريب من الجيد',
   'Assistant de révision': 'مساعد المراجعة',
+  'Assistant désactivé': 'المساعد معطّل',
   'Attention : {n} dossier est incomplet. Chaque note absente compte pour 0.':
       'تنبيه: عدد الملفات غير المكتملة: {n}. كل نقطة غائبة تُحسب 0.',
   'Attention : {n} dossiers sont incomplets. Chaque note absente compte pour 0.':
@@ -60,9 +61,12 @@ const traductionsAr = <String, String>{
   'Aucun cours pour cette matière.': 'لا توجد دروس لهذه المادة.',
   'Aucun cours prévu cette semaine': 'لا توجد دروس مبرمجة هذا الأسبوع',
   'Aucun cours publié': 'لا يوجد درس منشور',
+  'Aucun cours à réviser': 'لا توجد دروس للمراجعة',
   'Aucun devoir': 'لا يوجد واجب',
   'Aucun message': 'لا توجد رسائل',
   'Aucun module': 'لا توجد وحدة',
+  'Aucun passage ne répond clairement à cette question.':
+      'لا يوجد مقطع يجيب بوضوح عن هذا السؤال.',
   'Aucun rendu corrigé': 'لا يوجد عمل مصحح',
   'Aucun rendu à corriger': 'لا يوجد عمل للتصحيح',
   'Aucun résultat': 'لا توجد نتائج',
@@ -95,6 +99,7 @@ const traductionsAr = <String, String>{
   'Barème et poids': 'سلم التنقيط',
   'Bien': 'جيد',
   'Bonjour, {prenom}': 'صباح الخير، {prenom}',
+  'Bonne réponse': 'إجابة صحيحة',
   'Bonsoir, {prenom}': 'مساء الخير، {prenom}',
   'Brouillon': 'مسودة',
   'Brouillon enregistré': 'تم حفظ المسودة',
@@ -107,6 +112,8 @@ const traductionsAr = <String, String>{
       'يجب أن تؤكد مصلحة التمدرس هذا الحساب قبل أن يتيح الدخول إلى التطبيق.',
   'Ce compte n\'a pas de profil UniTrack. Contactez la scolarité.':
       'هذا الحساب ليس له ملف في UniTrack. اتصل بمصلحة التمدرس.',
+  'Ce contenu est trop court. Choisissez un autre cours.':
+      'هذا المحتوى قصير جدًا. اختر درسًا آخر.',
   'Ce fichier n\'existe plus.': 'هذا الملف لم يعد موجوداً.',
   'Ce mode de connexion n\'est pas activé.': 'طريقة الدخول هذه غير مفعّلة.',
   'Ces valeurs sont conservées mais n\'interviennent dans aucun calcul. Une compensation par module, un minimum de crédits ou une exclusion pour absences demandent un règlement validé par l\'établissement.':
@@ -117,6 +124,7 @@ const traductionsAr = <String, String>{
   'Champ obligatoire': 'حقل إلزامي',
   'Chargement': 'جارٍ التحميل',
   'Chargement impossible': 'تعذر التحميل',
+  'Cherchez dans vos contenus': 'ابحث في محتوياتك',
   'Choisissez une matière': 'اختر مادة',
   'Coef.': 'معامل',
   'Coeff. {n}': 'المعامل {n}',
@@ -153,7 +161,10 @@ const traductionsAr = <String, String>{
   'Couleur {i}': 'اللون {i}',
   'Cours': 'الدروس',
   'Cours magistral': 'محاضرة',
+  'Cours ou document': 'درس أو مستند',
   'Cours publié': 'تم نشر الدرس',
+  'Cours, devoirs et documents auxquels vous avez accès. Rien ne quitte l\'application.':
+      'الدروس والواجبات والمستندات المتاحة لك. لا شيء يغادر التطبيق.',
   'Créd.': 'رصيد',
   'Crédits': 'الأرصدة',
   'Crédits ECTS': 'أرصدة ECTS',
@@ -162,6 +173,8 @@ const traductionsAr = <String, String>{
   'Crédits du semestre': 'أرصدة السداسي',
   'Crédits minimum par semestre': 'الحد الأدنى للأرصدة في السداسي',
   'Créer': 'إنشاء',
+  'Créer la fiche': 'إنشاء بطاقة المراجعة',
+  'Créer le quiz': 'إنشاء الاختبار',
   'Créer mon compte': 'إنشاء حسابي',
   'Créer un compte': 'إنشاء حساب',
   'Créer un cours': 'إنشاء درس',
@@ -173,6 +186,7 @@ const traductionsAr = <String, String>{
       'أنشئ وحدة ثم أضف إليها مواد هذه الدفعة.',
   'Date limite de rendu': 'آخر أجل للتسليم',
   'Demain': 'غداً',
+  'Demander': 'اسأل',
   'Des résultats sont déjà publiés. Indiquez un motif pour les rectifier.':
       'توجد نتائج منشورة. اذكر سبباً لتصحيحها.',
   'Devoir': 'الواجب',
@@ -188,6 +202,7 @@ const traductionsAr = <String, String>{
   'Discussion ouverte aux étudiants de {promo}.\n\nLes 200 derniers messages sont affichés.':
       'محادثة مفتوحة لطلبة {promo}.\n\nتُعرض آخر 200 رسالة.',
   'Discussions': 'المحادثات',
+  'Documents non indexés': 'مستندات غير مفهرسة',
   'Début': 'البداية',
   'Décision': 'القرار',
   'Décision affichée : Admis à partir de {semestre}, Rattrapage à partir de {matiere}, Ajourné en dessous.':
@@ -243,6 +258,8 @@ const traductionsAr = <String, String>{
   'Envoyer le lien': 'إرسال الرابط',
   'Espace enseignant': 'فضاء الأستاذ',
   'Espace scolarité': 'فضاء مصلحة التمدرس',
+  'Essayez un autre mot ou une question plus courte.':
+      'جرّب كلمة أخرى أو سؤالًا أقصر.',
   'Ex : 15,5': 'مثال: 15.5',
   'Ex : Amphi A': 'مثال: المدرج A',
   'Ex : Chapitre 3 — Les arbres binaires': 'مثال: الفصل 3 — الأشجار الثنائية',
@@ -257,9 +274,16 @@ const traductionsAr = <String, String>{
       'الامتحان مصحح: لم يتم بلوغ {objectif}.',
   'Examen déjà noté. Il manque : {notes}.': 'الامتحان مصحح. ينقص: {notes}.',
   'Exporter vers mon calendrier': 'تصدير إلى رزنامتي',
+  'Expérimental. Retrouve un passage même avec d\'autres mots ou dans une autre langue.':
+      'تجريبي. يجد المقطع حتى بكلمات أخرى أو بلغة أخرى.',
+  'Expérimental. Utilise le service local de développement.':
+      'تجريبي. يستعمل خدمة التطوير المحلية.',
+  'Extraits recopiés de vos cours.': 'مقتطفات منقولة من دروسك.',
   'Faire l\'appel': 'المناداة',
+  'Faux': 'خطأ',
   'Fermer': 'إغلاق',
   'Fermer la recherche': 'إغلاق البحث',
+  'Fiche': 'بطاقة',
   'Fichier trop volumineux (20 Mo maximum).':
       'الملف كبير جداً (20 ميغابايت كحد أقصى).',
   'Filière': 'التخصص',
@@ -295,7 +319,10 @@ const traductionsAr = <String, String>{
   'Joindre un fichier': 'إرفاق ملف',
   'Jour précédent': 'اليوم السابق',
   'Jour suivant': 'اليوم التالي',
+  'Juste': 'صحيح',
   'Justifiée': 'مبرر',
+  'L\'assistant s\'appuie sur les cours publiés par vos enseignants.':
+      'يعتمد المساعد على الدروس التي نشرها أساتذتك.',
   'L\'emploi du temps de {label} n\'est pas publié.':
       'جدول توقيت {label} غير منشور.',
   'L\'enseignant n\'a pas laissé de commentaire.': 'لم يترك الأستاذ أي تعليق.',
@@ -307,6 +334,7 @@ const traductionsAr = <String, String>{
       'انقضى الأجل. سيظهر عملك متأخراً لدى الأستاذ دون عقوبة تلقائية.',
   'La couleur indique le niveau de la note. Seul le bulletin publié par la scolarité donne la décision officielle.':
       'يدل اللون على مستوى النقطة. وحده الكشف الذي تنشره مصلحة التمدرس يعطي القرار الرسمي.',
+  'La demande n\'a pas abouti. Réessayez.': 'لم يكتمل الطلب. حاول مجددًا.',
   'La scolarité doit confirmer votre rôle avant de vous donner accès à l\'application. Cette page s\'actualisera toute seule.':
       'يجب أن تؤكد مصلحة التمدرس صفتك قبل منحك الدخول إلى التطبيق. تتحدث هذه الصفحة تلقائياً.',
   'La scolarité doit d\'abord vous attribuer une matière.':
@@ -339,6 +367,8 @@ const traductionsAr = <String, String>{
   'Les matières de votre promotion ne sont pas encore créées.':
       'لم تُنشأ مواد دفعتك بعد.',
   'Les mots de passe ne correspondent pas': 'كلمتا المرور غير متطابقتين',
+  'Les réponses viennent uniquement de vos cours, avec la page et l\'extrait. Vos notes et vos discussions ne sont jamais lues.':
+      'الإجابات مأخوذة من دروسك فقط، مع الصفحة والمقتطف. لا تُقرأ علاماتك ولا محادثاتك أبدًا.',
   'Les résultats déjà publiés ne sont pas recalculés.':
       'لا يُعاد حساب النتائج المنشورة.',
   'Les étudiants apparaîtront ici dès leur inscription.':
@@ -408,6 +438,7 @@ const traductionsAr = <String, String>{
   'Notifications': 'الإشعارات',
   'Notifications ({nonLues})': 'الإشعارات ({nonLues})',
   'Notifications dans l\'application': 'إشعارات داخل التطبيق',
+  'Notion, question ou titre': 'مفهوم أو سؤال أو عنوان',
   'Nouveau devoir': 'واجب جديد',
   'Nouveau groupe de révision': 'مجموعة مراجعة جديدة',
   'Nouveau message': 'رسالة جديدة',
@@ -417,6 +448,8 @@ const traductionsAr = <String, String>{
   'Nouvelle matière · {nom}': 'مادة جديدة · {nom}',
   'Objectifs et simulation': 'الأهداف والمحاكاة',
   'Oui': 'نعم',
+  'Ouvrir la matière': 'فتح المادة',
+  'Ouvrir le devoir': 'فتح الواجب',
   'Ouvrir le simulateur': 'فتح المحاكي',
   'PDF, image, ZIP… 20 Mo maximum': 'PDF أو صورة أو ZIP… 20 ميغابايت كحد أقصى',
   'Page introuvable': 'الصفحة غير موجودة',
@@ -424,16 +457,19 @@ const traductionsAr = <String, String>{
   'Par {nom}': 'بواسطة {nom}',
   'Paramètres': 'الإعدادات',
   'Paramètres de l\'application': 'إعدادات التطبيق',
+  'Pas assez de texte': 'النص غير كافٍ',
   'Pas de cours ce jour': 'لا توجد دروس في هذا اليوم',
   'Pas de séance ce jour': 'لا توجد حصص في هذا اليوم',
   'Pas encore de compte ? ': 'ليس لديك حساب؟ ',
   'Pas encore de note': 'لا توجد نقاط بعد',
   'Pas encore de note à analyser': 'لا توجد نقاط للتحليل بعد',
   'Passable': 'مقبول',
+  'Passages voisins': 'مقاطع قريبة',
   'Planning': 'الجدول',
   'Plannings': 'الجداول',
   'Prochain cours': 'الدرس القادم',
   'Prochaine séance': 'الحصة القادمة',
+  'Proche par le sens': 'قريب في المعنى',
   'Profil': 'الملف',
   'Profil complété': 'تم إكمال الملف',
   'Promo': 'الدفعة',
@@ -461,14 +497,21 @@ const traductionsAr = <String, String>{
   'Publié le {publieAt}': 'نُشر في {publieAt}',
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'نُشرت قبل وجود السجل: الناشر والسبب غير معروفين.',
+  'Question': 'سؤال',
+  'Question {n}': 'السؤال {n}',
   'Quitter': 'مغادرة',
   'Quitter sans enregistrer ?': 'هل تريد المغادرة دون حفظ؟',
+  'Quiz': 'اختبار',
   'Raccourcis': 'اختصارات',
   'Rappeler les échéances': 'التذكير بالآجال',
   'Rappels avant la date limite d\'un devoir': 'تذكيرات قبل آخر أجل للواجب',
   'Rappels du téléphone': 'تذكيرات الهاتف',
   'Rattrapage': 'استدراك',
   'Recherche': 'البحث',
+  'Recherche et révision': 'البحث والمراجعة',
+  'Recherche par le sens': 'البحث بالمعنى',
+  'Recherche par le sens : {n} extraits prêts sur {total}.':
+      'البحث بالمعنى: {n} من {total} مقتطف جاهز.',
   'Rechercher': 'بحث',
   'Rechercher une conversation': 'البحث عن محادثة',
   'Rectifier': 'تصحيح',
@@ -484,6 +527,7 @@ const traductionsAr = <String, String>{
   'Rendus à corriger': 'أعمال للتصحيح',
   'Renvoyer le lien': 'إعادة إرسال الرابط',
   'Reprendre la publication': 'استئناف النشر',
+  'Ressources': 'الموارد',
   'Retirer {matiere} de {heure}': 'إزالة {matiere} في {heure}',
   'Retour': 'رجوع',
   'Retour à l\'accueil': 'العودة إلى الرئيسية',
@@ -495,12 +539,19 @@ const traductionsAr = <String, String>{
   'Rien d\'autre à rendre.': 'لا شيء آخر للتسليم.',
   'Rien n\'est encore publié pour ce semestre.':
       'لم يُنشر شيء لهذا السداسي بعد.',
+  'Rédaction par un modèle': 'الصياغة بواسطة نموذج',
   'Rédigez votre réponse ici…': 'اكتب إجابتك هنا…',
+  'Rédigé par un modèle local. Vérifiez avec les extraits.':
+      'كتبه نموذج محلي. تحقق من المقتطفات.',
   'Réduire la transparence': 'تقليل الشفافية',
   'Réduire les animations': 'تقليل الحركة',
   'Réessayer': 'إعادة المحاولة',
   'Réglages sans effet sur la décision': 'إعدادات لا تؤثر على القرار',
   'Réinitialiser': 'إعادة الضبط',
+  'Réponse absente de vos cours': 'الإجابة غير موجودة في دروسك',
+  'Réponse attendue : {r}': 'الإجابة المنتظرة: {r}',
+  'Réponses, fiches et quiz tirés de vos cours.':
+      'إجابات وبطاقات واختبارات من دروسك.',
   'Résultats': 'النتائج',
   'Résultats publiés': 'تم نشر النتائج',
   'Résultats rectifiés': 'تم تصحيح النتائج',
@@ -541,10 +592,12 @@ const traductionsAr = <String, String>{
   'Soumettre le devoir': 'تسليم الواجب',
   'Soumis le {date} selon l\'heure de l\'appareil (indicative).':
       'سُلّم في {date} حسب ساعة الجهاز (للإشارة فقط).',
+  'Sources': 'المصادر',
   'Sous le seuil de la matière ({seuilMatiere})':
       'دون عتبة المادة ({seuilMatiere})',
   'Sous le seuil du semestre ({seuil})': 'دون عتبة السداسي ({seuil})',
   'Statistiques': 'الإحصائيات',
+  'Supprimer le modèle': 'حذف النموذج',
   'Séance': 'الحصة',
   'Séances': 'الحصص',
   'TD': 'أعمال موجهة',
@@ -567,7 +620,11 @@ const traductionsAr = <String, String>{
       'محاولات كثيرة. حاول مجدداً بعد بضع دقائق.',
   'Très Bien': 'جيد جداً',
   'Type de note': 'نوع النقطة',
+  'Téléchargement': 'التنزيل',
+  'Téléchargement interrompu.': 'انقطع التنزيل.',
+  'Télécharger': 'تنزيل',
   'Télécharger le bulletin PDF': 'تحميل كشف النقاط PDF',
+  'Télécharger le modèle ?': 'تنزيل النموذج؟',
   'Télécharger mon bulletin': 'تحميل كشف نقاطي',
   'Un autre agent a repris cette publication. Rien n\'a été publié ici.':
       'تولى موظف آخر هذا النشر. لم يُنشر شيء من هنا.',
@@ -603,6 +660,7 @@ const traductionsAr = <String, String>{
       'النسخة {n}، مصححة. تحل محل السابقة.',
   'Version {version}, publiée le {publieAt}':
       'النسخة {version}، نُشرت في {publieAt}',
+  'Voir dans le cours': 'عرض في الدرس',
   'Voir la semaine': 'عرض الأسبوع',
   'Voir mes notes': 'عرض نقاطي',
   'Voir tous les comptes': 'عرض كل الحسابات',
@@ -613,11 +671,14 @@ const traductionsAr = <String, String>{
   'Votre bulletin {semestre} {anneeUniv} est disponible.':
       'كشف نقاطك {semestre} {anneeUniv} متاح.',
   'Votre promotion': 'دفعتك',
+  'Votre question sur un cours': 'سؤالك عن درس',
   'Votre rendu': 'عملك',
   'Votre réponse': 'إجابتك',
   'Voulez-vous vraiment vous déconnecter ?': 'هل تريد حقاً تسجيل الخروج؟',
   'Vous n\'avez pas l\'autorisation d\'effectuer cette action.':
       'ليست لديك صلاحية القيام بهذا الإجراء.',
+  'Vous pouvez le réactiver dans les paramètres.':
+      'يمكنك إعادة تفعيله من الإعدادات.',
   'Vous êtes à jour !': 'لا جديد لديك!',
   'Vérifiez vos emails': 'تحقق من بريدك الإلكتروني',
   'aujourd\'hui à {heure}': 'اليوم على {heure}',
@@ -625,10 +686,14 @@ const traductionsAr = <String, String>{
   'coeff. {n}': 'المعامل {n}',
   'dans {n} min': 'بعد {n} د',
   'demain à {heure}': 'غداً على {heure}',
+  'document scanné non indexé': 'مستند ممسوح ضوئيًا غير مفهرس',
   'en retard, prévu {date}': 'متأخر، كان مقرراً {date}',
   'et {n} autres': 'و{n} أخرى',
+  'format non pris en charge': 'صيغة غير مدعومة',
+  'lecture impossible': 'تعذرت القراءة',
   'notes manquantes': 'نقاط ناقصة',
   'ou': 'أو',
+  'page {n}': 'الصفحة {n}',
   'sur 20 · {n} matière(s) notée(s) sur {total}':
       'على 20 · مواد منقطة: {n} من {total}',
   '{credits} ECTS · Coeff. {coefficient}':
@@ -642,6 +707,8 @@ const traductionsAr = <String, String>{
   '{nom} attendu à deux endroits': '{nom} مطلوب في مكانين',
   '{note} au dernier semestre publié ({periode})':
       '{note} في آخر سداسي منشور ({periode})',
+  '{n} Mo depuis huggingface.co, de préférence en Wi-Fi. Vos cours et vos recherches restent sur l\'appareil.':
+      '{n} ميغابايت من huggingface.co، ويفضّل عبر الواي فاي. تبقى دروسك وعمليات بحثك على الجهاز.',
   '{n} ancienne note sans année n\'est pas comptée.':
       'نقاط قديمة دون سنة غير محتسبة: {n}.',
   '{n} ancienne note sans année n\'est pas comptée. L\'enseignant doit la ressaisir pour confirmer l\'année.':
@@ -650,6 +717,8 @@ const traductionsAr = <String, String>{
       'نقاط قديمة دون سنة غير محتسبة: {n}.',
   '{n} anciennes notes sans année ne sont pas comptées. L\'enseignant doit les ressaisir pour confirmer l\'année.':
       'نقاط قديمة دون سنة غير محتسبة: {n}. يجب أن يعيد الأستاذ إدخالها لتأكيد السنة.',
+  '{n} bonnes réponses sur {total}. Ce score n\'est ni enregistré ni transmis.':
+      '{n} إجابات صحيحة من {total}. لا تُحفظ هذه النتيجة ولا تُرسل.',
   '{n} brouillon': 'مسودات: {n}',
   '{n} brouillons': 'مسودات: {n}',
   '{n} compte': 'الحسابات: {n}',
@@ -661,6 +730,8 @@ const traductionsAr = <String, String>{
   '{n} cours': 'الدروس: {n}',
   '{n} cr.': '{n} رصيد',
   '{n} crédits': 'الأرصدة: {n}',
+  '{n} document en cours de lecture': 'تجري قراءة {n} مستند',
+  '{n} documents en cours de lecture': 'تجري قراءة {n} مستندات',
   '{n} dossier avec des notes manquantes. Une note absente compte pour 0.':
       'ملفات بنقاط ناقصة: {n}. النقطة الغائبة تُحسب 0.',
   '{n} dossiers avec des notes manquantes. Une note absente compte pour 0.':

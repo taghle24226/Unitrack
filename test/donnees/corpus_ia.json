@@ -1,0 +1,48 @@
+{
+  "avertissement": "Cours fictifs rédigés pour la démonstration et l'évaluation.",
+  "documents": [
+    {
+      "id": "algo-tris", "matiere": "algo", "titre": "Complexité et tris", "langue": "fr",
+      "pages": [
+        "Chapitre 1 Mesurer un algorithme\nLa complexité temporelle compte le nombre d'opérations élémentaires en fonction de la taille n des données. On distingue le meilleur cas, le cas moyen et le pire cas.\nLa notation O donne un majorant asymptotique : une fonction est en O(n²) si elle reste sous une constante fois n² à partir d'un certain rang.\n1.1 Recherche dans un tableau\nLa recherche linéaire parcourt les éléments un par un et coûte O(n) dans le pire cas.\nLa recherche dichotomique exige un tableau trié. Elle compare la valeur cherchée à l'élément du milieu puis élimine la moitié restante, ce qui donne O(log n) comparaisons.",
+        "Chapitre 2 Les tris quadratiques\nLe tri par insertion place chaque élément à sa position parmi les éléments déjà triés, comme on range des cartes en main. Il est en O(n²) dans le pire cas mais en O(n) sur un tableau déjà trié.\nLe tri par sélection cherche le minimum de la partie non triée et l'échange avec le premier élément de cette partie. Il effectue toujours n(n-1)/2 comparaisons, même si le tableau est trié.\nUn tri est stable s'il conserve l'ordre relatif des éléments de même clé. Le tri par insertion est stable, le tri par sélection ne l'est pas dans sa version en place.",
+        "Chapitre 3 Les tris efficaces\n3.1 Tri fusion\nLe tri fusion coupe le tableau en deux moitiés, trie chaque moitié récursivement puis fusionne les deux suites triées. Il coûte O(n log n) dans tous les cas mais demande un tableau auxiliaire de taille n.\n3.2 Tri rapide\nLe tri rapide choisit un pivot, place les éléments plus petits à gauche et les plus grands à droite, puis recommence sur chaque partie. Son coût moyen est O(n log n).\nLe pire cas du tri rapide est O(n²) : il survient quand le pivot est toujours le plus petit ou le plus grand élément, par exemple sur un tableau déjà trié avec le premier élément comme pivot. Choisir le pivot au hasard rend ce cas très improbable.",
+        "Chapitre 4 Structures arborescentes\nUn arbre binaire de recherche range dans le sous-arbre gauche les clés plus petites que la racine et dans le sous-arbre droit les clés plus grandes. La recherche coûte O(h), où h est la hauteur de l'arbre.\nUn arbre AVL reste équilibré : la différence de hauteur entre les deux sous-arbres d'un nœud ne dépasse jamais 1. Des rotations simples ou doubles rétablissent l'équilibre après une insertion.\nUn tas binaire est un arbre presque complet où chaque parent est plus grand que ses enfants. Il permet d'extraire le maximum en O(log n) et sert à écrire le tri par tas."
+      ]
+    },
+    {
+      "id": "reseaux-ip", "matiere": "reseaux", "titre": "Adressage et transport IP", "langue": "fr",
+      "pages": [
+        "Chapitre 1 Le modèle en couches\nLe modèle OSI décrit sept couches. La couche liaison transporte des trames entre deux machines voisines, la couche réseau achemine des paquets d'un réseau à l'autre, la couche transport relie deux applications.\nUn commutateur travaille au niveau de la couche liaison et utilise les adresses MAC. Un routeur travaille au niveau de la couche réseau et utilise les adresses IP.",
+        "Chapitre 2 Adresses IPv4\nUne adresse IPv4 comporte 32 bits. Le masque sépare la partie réseau de la partie hôte : avec un masque /24, il reste 8 bits pour les hôtes, soit 254 adresses utilisables.\nLa première adresse d'un sous-réseau désigne le réseau lui-même et la dernière sert à la diffusion. Ces deux adresses ne peuvent pas être attribuées à une machine.\nPour découper un réseau /24 en quatre sous-réseaux égaux, on emprunte deux bits à la partie hôte et le masque devient /26. Chaque sous-réseau offre alors 62 adresses utilisables.",
+        "Chapitre 3 TCP et UDP\nTCP établit une connexion en trois échanges : SYN, SYN-ACK puis ACK. Il numérote les octets, acquitte les segments reçus et retransmet ceux qui sont perdus.\nUDP envoie des datagrammes sans connexion ni garantie de livraison. Il convient à la voix et à la vidéo en direct, où une donnée en retard est inutile.\nLa fenêtre glissante de TCP limite la quantité de données envoyées sans acquittement, afin de ne pas saturer le récepteur.",
+        "Chapitre 4 Services de base\nLe DNS traduit un nom de domaine en adresse IP. Un serveur récursif interroge les serveurs racine, puis ceux du domaine de premier niveau, puis le serveur faisant autorité.\nLe DHCP attribue automatiquement une adresse IP à une machine pour une durée appelée bail. L'échange comporte quatre messages : Discover, Offer, Request et Acknowledge.\nLa traduction d'adresses NAT permet à plusieurs machines d'un réseau privé de partager une seule adresse publique."
+      ]
+    },
+    {
+      "id": "bd-ar", "matiere": "bd", "titre": "مدخل إلى قواعد البيانات", "langue": "ar",
+      "pages": [
+        "الفصل الأول النموذج العلائقي\nتخزن قاعدة البيانات العلائقية المعلومات في جداول. يمثل كل سطر تسجيلة ويمثل كل عمود خاصية.\nالمفتاح الأساسي هو عمود أو مجموعة أعمدة تحدد كل سطر بشكل وحيد، ولا يمكن أن تكون قيمته فارغة.\nالمفتاح الأجنبي هو عمود يشير إلى المفتاح الأساسي في جدول آخر، ويضمن سلامة العلاقات بين الجداول.",
+        "الفصل الثاني التطبيع\nالهدف من التطبيع هو تقليل تكرار البيانات وتجنب التناقض عند التحديث.\nيكون الجدول في الشكل العادي الأول إذا كانت كل خانة تحتوي على قيمة واحدة غير قابلة للتجزئة.\nيكون الجدول في الشكل العادي الثاني إذا كان في الشكل الأول وكانت كل خاصية غير مفتاحية تعتمد على المفتاح كاملاً وليس على جزء منه.",
+        "الفصل الثالث المعاملات\nالمعاملة هي مجموعة من العمليات تنفذ كلها أو لا ينفذ منها شيء.\nتلتزم المعاملات بأربع خصائص تسمى ACID وهي الذرية والتناسق والعزل والديمومة.\nيحدث الانسداد عندما تنتظر معاملتان كل منهما قفلاً تملكه الأخرى، فيقوم النظام بإلغاء إحداهما."
+      ]
+    },
+    {
+      "id": "os-en", "matiere": "os", "titre": "Operating Systems Notes", "langue": "en",
+      "pages": [
+        "Chapter 1 Processes and threads\nA process is a program in execution with its own address space. Threads of the same process share memory, which makes communication fast but requires synchronisation.\nA context switch saves the registers of the running process and restores those of the next one. It is pure overhead because no useful work is done during the switch.",
+        "Chapter 2 CPU scheduling\nRound robin gives each ready process a fixed time slice called a quantum. A very small quantum wastes time on context switches, a very large one behaves like first come, first served.\nShortest job first minimises the average waiting time, but long jobs may starve if short jobs keep arriving. Ageing raises the priority of waiting processes to prevent starvation.",
+        "Chapter 3 Memory management\nVirtual memory gives each process the illusion of a large private memory. The page table maps virtual pages to physical frames.\nA page fault occurs when a process accesses a page that is not in physical memory. The operating system loads the page from disk and restarts the instruction.\nThrashing happens when the system spends more time swapping pages than executing instructions, usually because too many processes are competing for memory.",
+        "Chapter 4 Synchronisation\nA mutex lets only one thread enter a critical section at a time. A semaphore is a counter that lets a limited number of threads proceed.\nDeadlock requires four conditions at once: mutual exclusion, hold and wait, no preemption and circular wait. Breaking any one of them prevents deadlock."
+      ]
+    },
+    {
+      "id": "maths-mat", "matiere": "maths", "titre": "Matrices et systèmes linéaires", "langue": "fr",
+      "pages": [
+        "Chapitre 1 Opérations sur les matrices\nLe produit AB n'existe que si le nombre de colonnes de A est égal au nombre de lignes de B. En général, AB est différent de BA.\nLa transposée d'une matrice s'obtient en échangeant ses lignes et ses colonnes. La transposée d'un produit AB est le produit des transposées dans l'ordre inverse.",
+        "Chapitre 2 Déterminant et inverse\nUne matrice carrée est inversible si et seulement si son déterminant est différent de zéro.\nLe déterminant d'une matrice triangulaire est le produit de ses éléments diagonaux. Échanger deux lignes change le signe du déterminant.",
+        "Chapitre 3 Méthode de Gauss\nLa méthode de Gauss transforme un système en un système triangulaire équivalent par des combinaisons de lignes, puis le résout en remontant.\nSi une ligne devient 0 = c avec c non nul, le système n'a aucune solution. Si elle devient 0 = 0, il peut y avoir une infinité de solutions."
+      ]
+    }
+  ]
+}

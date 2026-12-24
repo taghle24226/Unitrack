@@ -8,6 +8,7 @@ import '../constants/app_routes.dart';
 import '../l10n/langue.dart';
 import '../providers/donnees_providers.dart';
 import '../providers/notification_provider.dart';
+import '../providers/recherche_provider.dart';
 import '../router.dart';
 import 'marque.dart';
 import 'responsive_scaffold.dart';
@@ -89,7 +90,9 @@ class TableauDeBord extends ConsumerWidget {
               final telephone =
                   FormatEcran.de(context) == FormatEcran.telephone;
               final visibles = {
-                for (final d in destinationsDe(user.role))
+                for (final d in destinationsDe(user.role,
+                    assistant: ref.watch(
+                        experimentalProvider.select((e) => e.assistant))))
                   if (!telephone || d.principale) d.route,
               };
               final utiles = [

@@ -6,10 +6,12 @@ import '../../core/constants/app_routes.dart';
 import '../../core/l10n/langue.dart';
 import '../../core/providers/affichage_provider.dart';
 import '../../core/providers/rappels_provider.dart';
+import '../../core/providers/recherche_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/widgets/ui.dart';
 import '../../models/user_model.dart';
 import '../auth/providers/session_provider.dart';
+import 'experimental_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,8 +21,8 @@ class SettingsScreen extends ConsumerWidget {
     final sombre = ref.watch(themeProvider) == ThemeMode.dark;
     final langue = ref.watch(localeProvider).languageCode;
     final affichage = ref.watch(prefsAffichageProvider);
-    final etudiant =
-        ref.watch(currentUserProvider).valueOrNull?.role == UserRole.etudiant;
+    final role = ref.watch(currentUserProvider).valueOrNull?.role;
+    final etudiant = role == UserRole.etudiant;
     final prefs = ref.watch(prefsNotifProvider);
 
     Widget categorie(CategorieNotif c, IconData icone, String titre) =>
@@ -111,6 +113,13 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ]),
           ],
+          if (role == UserRole.etudiant || role == UserRole.enseignant)
+            if (etudiant || ref.watch(modeleE5Provider).disponible)
+              _Groupe(t('Recherche et révision'), [
+                if (ref.watch(modeleE5Provider).disponible)
+                  const ReglageRechercheSens(),
+                if (etudiant) const ReglageAssistant(),
+              ]),
           _Groupe(t('À propos'), [
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
