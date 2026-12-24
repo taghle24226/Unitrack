@@ -46,6 +46,12 @@ correction, bulletin et inscription. Les écritures sont relues sur le serveur.
 | APK, toutes architectures | ✅ 184 Mo, clé de test ; jamais lancé, pour ne pas joindre la production |
 | iPhone signé | ⛔ aucun certificat Apple |
 
+### Contrôles GitHub
+
+[Exécution du commit `52ee037`](https://github.com/taghle24226/Unitrack/actions/runs/51539082728) : cinq contrôles réussis sur six (format et
+tests, règles et isolation, web, Android, parcours Chrome). Le sixième, la construction iPhone, **n'a pas démarré** : GitHub n'avait
+pas de machine macOS libre. Il doit réussir avant l'intégration dans `main`.
+
 ### Non mesuré
 
 - Recherche par le sens (e5) sur le nouveau jeu de rejet : le modèle de 123 Mo n'est plus sur ce Mac.
