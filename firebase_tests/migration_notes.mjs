@@ -20,7 +20,7 @@ export function anneeUniversitaire(date) {
  * Décide du sort de chaque ancienne note, avec les mêmes critères que
  * lib/services/periode_notes.dart. Une note ambiguë n'est jamais datée.
  */
-export function planifier({ notes, resultats, matieres }) {
+export function planifier({ notes, resultats, matieres, anneeDe = anneeUniversitaire }) {
   const plan = { copier: [], dejaFaites: [], ambigues: [], ignorees: [] };
   const datees = new Set(notes.filter((n) => n.anneeUniv).map((n) => `${n.matiereId}_${n.etudiantId}_${n.anneeUniv}`));
   const idsParNom = new Map();
@@ -41,7 +41,7 @@ export function planifier({ notes, resultats, matieres }) {
     } else if (!(n.updatedAt instanceof Date)) {
       plan.ambigues.push({ id: n.id, motif: 'date de modification absente' });
     } else {
-      const annee = anneeUniversitaire(n.updatedAt);
+      const annee = anneeDe(n.updatedAt);
       const autres = [...(publiees.get(`${n.matiereId}_${n.etudiantId}`) ?? [])].filter((a) => a !== annee);
       const cible = `${n.matiereId}_${n.etudiantId}_${annee}`;
       if (datees.has(cible)) plan.dejaFaites.push({ id: n.id, cible });
