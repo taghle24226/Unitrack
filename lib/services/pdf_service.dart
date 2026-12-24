@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show Uint8List, rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -19,19 +20,82 @@ const _gris = PdfColor.fromInt(0xFF5B6478);
 const _fond = PdfColor.fromInt(0xFFF4F7FC);
 
 class PdfService {
-  static final _arabe = RegExp(r'[\u0600-\u06FF\u0750-\u077F]');
+  static final _arabe = RegExp(r'[\u0620-\u06D3\u0750-\u077F]');
+  static final _lettre = RegExp(r'\p{L}', unicode: true);
+  static final _ponctuationFinale = RegExp(r'^(.*[^.,;:،؛])([.,;:،؛]+)$');
+
+  // Polices arabes du document en cours, normale et grasse.
+  late pw.Font _policeArabe, _policeArabeGrasse;
 
   /// Texte dont le sens de lecture suit le contenu : un nom arabe reste lisible
   /// dans un bulletin français, et inversement.
-  static pw.Widget _texte(String texte, [pw.TextStyle? style]) {
+  ///
+  /// La bibliothèque traite l'arabe lettre par lettre quand la police change au
+  /// milieu d'un texte : les lettres se détachent et l'ordre se perd. Chaque
+  /// suite de mots est donc posée séparément, dans sa police et dans son sens.
+  pw.Widget _texte(String texte, [pw.TextStyle? style]) {
     // Les séparateurs invisibles de l'interface n'ont pas de glyphe.
     final propre = texte.replaceAll(RegExp('[\u2066-\u2069]'), '');
-    return pw.Text(
-      propre,
-      style: style,
-      textDirection:
-          _arabe.hasMatch(propre) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-    );
+    if (!_arabe.hasMatch(propre)) {
+      return pw.Text(propre, style: style, textDirection: pw.TextDirection.ltr);
+    }
+    return pw.Builder(builder: (context) {
+      final base = pw.Theme.of(context).defaultTextStyle.merge(style);
+      final gras = base.fontWeight == pw.FontWeight.bold;
+      final arabe = base.copyWith(
+        font: gras ? _policeArabeGrasse : _policeArabe,
+        fontNormal: _policeArabe,
+        fontBold: _policeArabeGrasse,
+        fontFallback: [if (base.font case final f?) f],
+      );
+      return pw.Directionality(
+        textDirection:
+            Langue.arabe ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        child: pw.Wrap(
+          spacing: base.fontSize! * 0.26,
+          crossAxisAlignment: pw.WrapCrossAlignment.center,
+          children: [
+            for (final (suite, droite) in suites(propre, Langue.arabe))
+              pw.Text(suite,
+                  style: droite ? arabe : base,
+                  textDirection:
+                      droite ? pw.TextDirection.rtl : pw.TextDirection.ltr),
+          ],
+        ),
+      );
+    });
+  }
+
+  /// Suites de mots de même sens, dans l'ordre de lecture. Les mots du sens
+  /// principal restent séparés, pour pouvoir passer à la ligne.
+  @visibleForTesting
+  static List<(String, bool droite)> suites(String texte, bool versGauche) {
+    final suites = <(String, bool)>[];
+    var ouverte = false; // suite de l'autre sens, à prolonger
+    for (final mot in texte.split(RegExp(r'\s+')).where((m) => m.isNotEmpty)) {
+      final arabe = _arabe.hasMatch(mot);
+      final autreSens = versGauche ? !arabe : arabe;
+      if (autreSens && ouverte) {
+        suites.last = ('${suites.last.$1} $mot', arabe);
+        continue;
+      }
+      // Un nombre seul ne commence pas une suite latine : « 1 · 2026 » suit le
+      // sens de l'arabe qui l'entoure.
+      ouverte = autreSens && (arabe || _lettre.hasMatch(mot));
+      suites.add((mot, arabe));
+    }
+    return [
+      for (final (suite, arabe) in suites)
+        // Le point final d'une phrase arabe se place à gauche du nombre.
+        if (versGauche && !arabe && _ponctuationFinale.hasMatch(suite))
+          (
+            suite.replaceFirstMapped(
+                _ponctuationFinale, (m) => '${m[2]}${m[1]}'),
+            false
+          )
+        else
+          (suite, arabe),
+    ];
   }
 
   /// Contenu du bulletin officiel, tel qu'il a été figé à la publication. Les
@@ -49,6 +113,8 @@ class PdfService {
       police('NotoSansArabic-Regular'),
       police('NotoSansArabic-Bold'),
     ]);
+    _policeArabe = arabe;
+    _policeArabeGrasse = arabeGras;
     final titreGras = pw.TextStyle(
         font: gras, fontFallback: [arabeGras], fontWeight: pw.FontWeight.bold);
     final pdf = pw.Document(
@@ -84,7 +150,8 @@ class PdfService {
         pw.SizedBox(height: 20),
         _tableau(resultat, titreGras),
         pw.SizedBox(height: 20),
-        _bilan(resultat, titreGras),
+        // D'un seul tenant : pas de ligne isolée en haut d'une page.
+        pw.Inseparable(child: _bilan(resultat, titreGras)),
       ],
     ));
 
