@@ -1,0 +1,20 @@
+{
+  "name": "unitrack-functions",
+  "private": true,
+  "description": "Opérations privilégiées d'UniTrack : établissements, droits, facturation.",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

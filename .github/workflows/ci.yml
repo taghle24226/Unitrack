@@ -34,9 +34,9 @@ jobs:
       - run: flutter test
 
   regles:
-    name: Règles Firestore et Storage
+    name: Règles, fonctions et isolation des établissements
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: firebase_tests
@@ -46,12 +46,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: firebase_tests/package-lock.json
+          cache-dependency-path: |
+            firebase_tests/package-lock.json
+            functions/package-lock.json
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - run: npm --prefix ../functions ci
       - run: npm test
 
   android:
@@ -125,7 +128,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: firebase_tests/package-lock.json
+          cache-dependency-path: |
+            firebase_tests/package-lock.json
+            functions/package-lock.json
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -136,7 +141,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: npm ci
+      - run: npm ci && npm --prefix ../functions ci
         working-directory: firebase_tests
       # Émulateurs locaux et comptes fictifs : la production n'est pas jointe.
       - name: Émulateurs Firebase et données fictives

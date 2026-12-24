@@ -4,11 +4,434 @@ rules_version = '2';
 // l'application ne protègent pas d'un appel direct à Firestore.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ════════════════════════════════════════════════════════════════════════
+    // Plusieurs établissements
+    //
+    // Tout ce qui appartient à un établissement est sous institutions/{inst}.
+    // L'appartenance et l'état de l'espace sont relus à chaque accès : retirer
+    // un membre prend effet immédiatement, sans attendre un nouveau jeton.
+    // Les rôles, inscriptions, classes, contrats et paiements ne s'écrivent
+    // que par les fonctions serveur (functions/).
+    // ════════════════════════════════════════════════════════════════════════
+    function jeSuis(id) { return request.auth != null && request.auth.uid == id; }
+    function court(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function sur20(v) { return v is number && v >= 0 && v <= 20; }
+    function touches() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /users/{id} {
+      allow get: if jeSuis(id);
+      allow create, update: if jeSuis(id)
+        && request.resource.data.keys().hasOnly(['prenom', 'nom', 'email', 'langue', 'createdAt', 'preferences'])
+        && court(request.resource.data.prenom, 100)
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
+    }
+
+    // Mes appartenances, dans tous mes établissements. Jamais celles d'autrui.
+    match /{chemin=**}/members/{id} {
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // ── Console du propriétaire ─────────────────────────────────────────────
+    // Second facteur exigé pour toute lecture ; aucune écriture directe.
+    function equipe(permission) {
+      return request.auth != null
+        && request.auth.token.firebase.get('sign_in_second_factor', '') != ''
+        && dansEquipe(get(/databases/$(database)/documents/plateforme/v1/equipe/$(request.auth.uid)).data, permission);
+    }
+    function dansEquipe(m, permission) {
+      return m.actif == true && m.permissions.hasAny(['proprietaire', permission]);
+    }
+    match /plateforme/v1 {
+      // Permet d'afficher l'entrée de la console et de demander le second facteur.
+      match /equipe/{id} { allow get: if jeSuis(id); allow list: if equipe('proprietaire'); }
+      match /offres/{id} {
+        allow read: if equipe('offres') || equipe('facturation');
+        match /versions/{v} { allow read: if equipe('offres'); }
+      }
+      match /demandes/{id} { allow read: if equipe('facturation'); }
+      match /devis/{id} { allow read: if equipe('facturation'); }
+      match /contrats/{id} { allow read: if equipe('facturation') || equipe('etablissements'); }
+      match /factures/{id} { allow read: if equipe('facturation'); }
+      match /paiements/{id} { allow read: if equipe('facturation'); }
+      match /avoirs/{id} { allow read: if equipe('facturation'); }
+      match /remboursements/{id} { allow read: if equipe('facturation'); }
+      match /evenements/{id} { allow read: if equipe('facturation'); }
+      match /annonces/{id} { allow read: if equipe('assistance'); }
+      match /courriels/{id} { allow read: if equipe('etablissements'); }
+      match /journal/{id} { allow read: if equipe('audit'); }
+      match /parametres/societe { allow read: if equipe('facturation'); }
+    }
+    match /{chemin=**}/tickets/{id} { allow read: if equipe('assistance'); }
+
+    match /institutions/{inst} {
+      function ici() { return /databases/$(database)/documents/institutions/$(inst); }
+      function espace() { return get(ici()).data; }
+      function membre() { return get(/databases/$(database)/documents/institutions/$(inst)/members/$(request.auth.uid)).data; }
+      function enCours(m) {
+        return m.statut == 'actif'
+          && (m.get('accesDu', null) == null || m.accesDu <= request.time)
+          && (m.get('accesAu', null) == null || m.accesAu > request.time);
+      }
+      function admis() { return request.auth != null && enCours(membre()); }
+      function lit() { return admis() && espace().acces in ['complet', 'lectureSeule']; }
+      function ecrit() { return admis() && espace().acces == 'complet'; }
+      function est(role) { return role in membre().roles; }
+      // Le rôle donne le droit, ou une délégation nominative.
+      function a(roles, droit) {
+        return membre().roles.hasAny(roles) || droit in membre().get('droits', []);
+      }
+      function personnelIci() {
+        return membre().roles.hasAny(['enseignant', 'scolarite', 'administrateur', 'direction', 'pedagogie', 'finances']);
+      }
+      // Délégation limitée à des campus : une requête doit s'y restreindre.
+      function monCampus(d) {
+        return membre().get('campus', []).size() == 0 || d.get('campusId', '') in membre().campus;
+      }
+      function gereEtudes() { return a(['scolarite', 'pedagogie', 'administrateur'], 'structure.gerer'); }
+      function gereClasses() { return a(['scolarite', 'pedagogie', 'administrateur'], 'classes.gerer'); }
+      function monNomIci() { return (membre().prenom + ' ' + membre().nom).trim(); }
+      function maPromoIci() { return membre().get('promoId', ''); }
+      function pourMoi(cible) { return cible in membre().get('cibles', []); }
+      function matiereIci(id) { return get(/databases/$(database)/documents/institutions/$(inst)/matieres/$(id)).data; }
+      function classeIci(id) { return get(/databases/$(database)/documents/institutions/$(inst)/classes/$(id)).data; }
+      function enseigneIci(matiereId) { return est('enseignant') && matiereIci(matiereId).enseignantId == request.auth.uid; }
+      // Destinataires d'un contenu : toute la promotion de la matière, ou une
+      // classe ouverte dont l'auteur est enseignant.
+      function publiePour(d) {
+        return est('enseignant') && d.enseignantId == request.auth.uid
+          && (d.get('classeId', '') == ''
+              ? (enseigneIci(d.matiereId) && d.cible == matiereIci(d.matiereId).promoId)
+              : (d.cible == 'classe_' + d.classeId && classeOuverte(classeIci(d.classeId), d.matiereId)));
+      }
+      function classeOuverte(c, matiereId) {
+        return request.auth.uid in c.enseignants && c.matiereId == matiereId && c.archivee == false;
+      }
+
+      // Le nom et l'état : aussi quand l'espace est fermé, pour l'expliquer.
+      allow get: if admis() || equipe('etablissements') || equipe('facturation') || equipe('assistance');
+      allow list: if equipe('etablissements') || equipe('facturation') || equipe('assistance');
+
+      match /members/{id} {
+        allow get: if jeSuis(id) || (lit() && personnelIci() && monCampus(resource.data));
+        allow list: if lit() && personnelIci() && monCampus(resource.data);
+        match /prive/{doc} { allow read, write: if jeSuis(id) && admis(); }
+      }
+
+      match /filieres/{id} { allow read: if lit(); }
+      match /structures/{id} { allow read: if lit(); }
+
+      match /modules/{id} {
+        allow read: if lit();
+        allow create, update: if ecrit() && gereEtudes()
+          && court(request.resource.data.nom, 200) && request.resource.data.creditsTotal is int;
+      }
+      match /matieres/{id} {
+        allow read: if lit();
+        allow create, update: if ecrit() && gereEtudes()
+          && court(request.resource.data.nom, 200)
+          && request.resource.data.enseignantId is string && request.resource.data.promoId is string
+          && request.resource.data.credits is int && request.resource.data.credits > 0
+          && request.resource.data.coefficient is int && request.resource.data.coefficient > 0;
+      }
+      match /edt/{promoId} {
+        allow get: if lit() && (personnelIci() || promoId == maPromoIci());
+        allow list: if lit() && personnelIci();
+        allow create, update: if ecrit() && gereEtudes() && request.resource.data.creneaux is list;
+      }
+      match /config_calcul/{id} {
+        function p(v) { return v is number && v >= 0 && v <= 1; }
+        allow read: if lit();
+        allow create, update: if ecrit() && est('scolarite')
+          && p(request.resource.data.poidsTD) && p(request.resource.data.poidsTP) && p(request.resource.data.poidsExam)
+          && sur20(request.resource.data.seuilMatiere) && sur20(request.resource.data.seuilModule)
+          && sur20(request.resource.data.seuilSemestre);
+      }
+
+      // ── Classes ───────────────────────────────────────────────────────────
+      match /classes/{id} {
+        function prof() { return est('enseignant') && request.auth.uid in classeIci(id).enseignants; }
+        function dedans() { return pourMoi('classe_' + id); }
+        function vivante() { return classeIci(id).archivee == false; }
+        allow get: if lit() && (dedans() || gereClasses());
+        allow list: if lit() && (gereClasses() || (est('enseignant') && request.auth.uid in resource.data.enseignants));
+
+        match /participants/{p} {
+          allow get: if lit() && (jeSuis(p) || gereClasses() || prof());
+          allow list: if lit() && (gereClasses() || prof());
+        }
+        match /prive/invitation { allow get: if lit() && (gereClasses() || prof()); }
+
+        match /annonces/{an} {
+          function annonce() { return request.resource.data; }
+          allow read: if lit() && (prof() || gereClasses() || (dedans() && resource.data.publieLe <= request.time));
+          allow create: if ecrit() && prof() && vivante()
+            && annonce().keys().hasOnly(['texte', 'auteurId', 'auteurNom', 'publieLe', 'commentaires', 'epingle', 'creeLe', 'liens'])
+            && annonce().auteurId == request.auth.uid && annonce().auteurNom == monNomIci()
+            && court(annonce().texte, 5000) && annonce().publieLe is timestamp
+            && annonce().commentaires is bool && annonce().epingle is bool;
+          allow update: if ecrit() && prof() && vivante()
+            && touches().hasOnly(['texte', 'publieLe', 'commentaires', 'epingle', 'liens'])
+            && court(annonce().texte, 5000) && annonce().publieLe is timestamp;
+          allow delete: if ecrit() && prof() && vivante();
+
+          match /commentaires/{co} {
+            function parent() { return get(/databases/$(database)/documents/institutions/$(inst)/classes/$(id)/annonces/$(an)).data; }
+            allow read: if lit() && (prof() || (dedans() && resource.data.masque == false));
+            allow create: if ecrit() && dedans() && vivante()
+              && (prof() || (parent().commentaires == true && parent().publieLe <= request.time))
+              && request.resource.data.keys().hasOnly(['texte', 'auteurId', 'auteurNom', 'le', 'masque'])
+              && request.resource.data.auteurId == request.auth.uid && request.resource.data.auteurNom == monNomIci()
+              && request.resource.data.le == request.time && request.resource.data.masque == false
+              && court(request.resource.data.texte, 1000);
+            // Modération : l'enseignant masque, il ne réécrit pas.
+            allow update: if ecrit() && prof() && touches().hasOnly(['masque']);
+            allow delete: if ecrit() && resource.data.auteurId == request.auth.uid;
+          }
+        }
+      }
+
+      // ── Cours, devoirs, rendus ────────────────────────────────────────────
+      match /cours/{id} {
+        allow read: if lit() && ((resource.data.statut == 'publie' && pourMoi(resource.data.cible))
+          || resource.data.enseignantId == request.auth.uid);
+        allow create: if ecrit() && publiePour(request.resource.data)
+          && court(request.resource.data.titre, 300) && court(request.resource.data.contenu, 100000)
+          && request.resource.data.statut in ['brouillon', 'publie'];
+        allow update: if ecrit() && resource.data.enseignantId == request.auth.uid
+          && !touches().hasAny(['enseignantId', 'matiereId', 'cible', 'classeId'])
+          && court(request.resource.data.titre, 300) && request.resource.data.statut in ['brouillon', 'publie'];
+      }
+      match /devoirs/{id} {
+        allow read: if lit() && (pourMoi(resource.data.cible) || resource.data.enseignantId == request.auth.uid);
+        allow create: if ecrit() && publiePour(request.resource.data)
+          && court(request.resource.data.titre, 300) && court(request.resource.data.consigne, 50000)
+          && request.resource.data.deadline is timestamp;
+      }
+      match /rendus/{id} {
+        function dev() { return get(/databases/$(database)/documents/institutions/$(inst)/devoirs/$(request.resource.data.devoirId)).data; }
+        function depose() {
+          let r = request.resource.data;
+          return est('etudiant') && r.etudiantId == request.auth.uid
+            && id == r.devoirId + '_' + request.auth.uid
+            && pourMoi(dev().cible) && r.enseignantId == dev().enseignantId && r.matiereId == dev().matiereId
+            && r.etudiantNom == monNomIci() && r.statut == 'rendu'
+            && r.rendusAt == request.time && r.horodatage == 'serveur'
+            && (!('deposeLocalAt' in r) || r.deposeLocalAt is timestamp)
+            && r.get('texte', '').size() <= 20000
+            && !r.keys().hasAny(['note', 'feedback', 'corrigeAt', 'criteres']);
+        }
+        function monRendu(r) { return r.etudiantId == request.auth.uid || r.enseignantId == request.auth.uid; }
+        allow read: if lit() && monRendu(resource.data);
+        allow create: if ecrit() && depose();
+        allow update: if ecrit() && (
+          (resource.data.etudiantId == request.auth.uid && resource.data.statut != 'corrige' && depose())
+          // Correction publiée, ou travail retourné pour une nouvelle version.
+          || (est('enseignant') && resource.data.enseignantId == request.auth.uid
+            && touches().hasOnly(['note', 'feedback', 'statut', 'corrigeAt', 'criteres'])
+            && (request.resource.data.statut == 'corrige' ? sur20(request.resource.data.note)
+                : (request.resource.data.statut == 'aReprendre' && !('note' in request.resource.data)))));
+        match /prive/brouillon {
+          function rendu() { return get(/databases/$(database)/documents/institutions/$(inst)/rendus/$(id)).data; }
+          allow read: if lit() && rendu().enseignantId == request.auth.uid;
+          allow write: if ecrit() && rendu().enseignantId == request.auth.uid;
+        }
+        match /versions/{v} {
+          function rendu() { return get(/databases/$(database)/documents/institutions/$(inst)/rendus/$(id)).data; }
+          allow read: if lit() && monRendu(rendu());
+          // Copie de l'état précédent, jamais modifiée ensuite.
+          allow create: if ecrit() && monRendu(rendu())
+            && request.resource.data.get('texte', '') == rendu().get('texte', '')
+            && request.resource.data.get('note', -1) == rendu().get('note', -1)
+            && request.resource.data.rendusAt == rendu().rendusAt;
+        }
+      }
+
+      // ── Notes, absences, résultats ────────────────────────────────────────
+      match /notes/{id} {
+        allow read: if lit() && (resource.data.etudiantId == request.auth.uid || a(['scolarite', 'pedagogie'], 'notes.lire')
+          || enseigneIci(resource.data.matiereId));
+        allow create, update: if ecrit() && enseigneIci(request.resource.data.matiereId)
+          && request.resource.data.anneeUniv.matches('[0-9]{4}-[0-9]{4}')
+          && id == request.resource.data.matiereId + '_' + request.resource.data.etudiantId + '_' + request.resource.data.anneeUniv
+          && request.resource.data.keys().hasOnly(['etudiantId', 'matiereId', 'anneeUniv', 'td', 'tp', 'examen', 'moyenne', 'updatedAt', 'source_td', 'source_tp', 'source_examen'])
+          && sur20(request.resource.data.get('td', 0)) && sur20(request.resource.data.get('tp', 0)) && sur20(request.resource.data.get('examen', 0));
+      }
+      match /absences/{id} {
+        allow read: if lit() && (resource.data.etudiantId == request.auth.uid || a(['scolarite', 'pedagogie'], 'notes.lire')
+          || enseigneIci(resource.data.matiereId));
+        allow create, update: if ecrit() && enseigneIci(request.resource.data.matiereId)
+          && id.matches(request.resource.data.matiereId + '_[0-9]{12}_' + request.resource.data.etudiantId)
+          && request.resource.data.date is timestamp && request.resource.data.justifiee is bool;
+        allow delete: if ecrit() && enseigneIci(resource.data.matiereId);
+      }
+      match /reports/{id} { allow read: if lit() && resource.data.enseignantId == request.auth.uid; }
+
+      match /resultats/{id} {
+        function r() { return request.resource.data; }
+        function dossier() {
+          return /databases/$(database)/documents/institutions/$(inst)/publications/$(r().publicationId);
+        }
+        function valable() {
+          return ecrit() && est('scolarite')
+            && id == r().anneeUniv + '_' + r().semestre + '_' + r().etudiantId
+            && sur20(r().moyenneGenerale);
+        }
+        // Écrit dans la transaction qui rend la version finale, et nulle part
+        // ailleurs.
+        function versionValidee() {
+          let avant = get(dossier()).data;
+          let apres = getAfter(dossier()).data;
+          return avant.etat == 'preparation' && apres.etat == 'finale'
+            && apres.auteurId == request.auth.uid
+            && apres.anneeUniv == r().anneeUniv && apres.semestre == r().semestre
+            && r().version == apres.version
+            && r().publie == true
+            && r().publieAt == request.time;
+        }
+        allow read: if lit() && est('scolarite')
+          || (lit() && resource.data.etudiantId == request.auth.uid && resource.data.publie == true);
+        allow create: if valable() && 'publicationId' in r() && versionValidee();
+        allow update: if valable()
+          && 'publicationId' in r() && versionValidee()
+          && r().version > resource.data.get('version', 1);
+      }
+
+      match /publications/{id} {
+        function p() { return request.resource.data; }
+        function preparation() {
+          return id == p().anneeUniv + '_' + p().semestre + '_' + p().promoId
+            && p().etat == 'preparation'
+            && p().auteurId == request.auth.uid && p().auteurNom == monNomIci()
+            && p().debutAt == request.time
+            && court(p().jeton, 100)
+            && p().total is int && p().total > 0
+            && p().version == p().versionFinale + 1
+            // Remplacer une version visible demande un motif.
+            && (p().versionFinale == 0 || court(p().motif, 1000));
+        }
+        allow read: if lit() && est('scolarite');
+        allow create: if (ecrit() && est('scolarite')) && preparation() && p().versionFinale in [0, 1];
+        allow update: if (ecrit() && est('scolarite')) && (
+          // Rectification, ou reprise d'une publication interrompue.
+          (preparation() && !touches().hasAny(['versionFinale']) && p().jeton != resource.data.jeton)
+          // Validation par l'agent qui a déposé tous les résultats.
+          || (resource.data.etat == 'preparation' && p().etat == 'finale'
+            && resource.data.auteurId == request.auth.uid
+            && touches().hasOnly(['etat', 'versionFinale', 'valideeAt'])
+            && p().versionFinale == resource.data.version
+            && p().valideeAt == request.time));
+
+        match /versions/{version} {
+          function dossier() {
+            return get(/databases/$(database)/documents/institutions/$(inst)/publications/$(id)).data;
+          }
+          // Seule la version en préparation est modifiable, par son auteur.
+          function enCours() {
+            return (ecrit() && est('scolarite')) && dossier().etat == 'preparation'
+              && dossier().auteurId == request.auth.uid
+              && version == string(dossier().version);
+          }
+          // Copie de ce qui avait été publié avant l'historique.
+          function reprise() {
+            return (ecrit() && est('scolarite')) && dossier().etat == 'preparation'
+              && dossier().auteurId == request.auth.uid
+              && version == '1' && dossier().version == 2;
+          }
+          allow read: if lit() && est('scolarite');
+          allow create: if (enCours() && request.resource.data.jeton == dossier().jeton)
+            || (reprise() && request.resource.data.origine == 'anterieure');
+          allow update: if enCours() && request.resource.data.jeton == dossier().jeton;
+
+          match /resultats/{etudiantId} {
+            allow read: if lit() && est('scolarite');
+            allow create, update: if (enCours() && request.resource.data.jeton == dossier().jeton)
+              // La copie se ferme dès que l'en-tête de la version 1 existe.
+              || (reprise() && !exists(/databases/$(database)/documents/institutions/$(inst)/publications/$(id)/versions/1));
+            allow delete: if enCours();
+          }
+        }
+      }
+
+      match /salles/{salleId} {
+        function maSalleIci(s) {
+          return est('etudiant') && s.filiere == membre().filiere && s.niveau == membre().niveau;
+        }
+        allow get: if lit() && est('etudiant') && (resource == null || maSalleIci(resource.data));
+        allow list: if lit() && maSalleIci(resource.data);
+        allow create: if ecrit() && maSalleIci(request.resource.data)
+          && court(request.resource.data.nom, 200)
+          && !request.resource.data.keys().hasAny(['dernierMessage', 'dernierAuteurId'])
+          && (request.resource.data.type == 'groupeRevision'
+              ? !salleId.matches('(promo|matiere)_.*')
+              : (salleId == 'promo_' + maPromoIci()
+                 || (salleId.matches('matiere_.*') && matiereIci(salleId.split('matiere_')[1]).promoId == maPromoIci())));
+        allow update: if ecrit() && maSalleIci(resource.data)
+          && touches().hasOnly(['dernierMessage', 'dernierMessageAt', 'dernierAuteurId'])
+          && request.resource.data.dernierAuteurId == request.auth.uid
+          && court(request.resource.data.dernierMessage, 2100);
+        match /messages/{messageId} {
+          function salleIci() { return get(/databases/$(database)/documents/institutions/$(inst)/salles/$(salleId)).data; }
+          allow read: if lit() && maSalleIci(salleIci());
+          allow create: if ecrit() && maSalleIci(salleIci())
+            && request.resource.data.auteurId == request.auth.uid && request.resource.data.auteurNom == monNomIci()
+            && request.resource.data.epingle == false && request.resource.data.get('texte', '').size() <= 2000;
+        }
+      }
+
+      // ── Administration : lecture selon le droit, écriture par le serveur ──
+      match /inscriptions/{id} {
+        allow read: if lit() && (a(['administrateur', 'direction', 'scolarite', 'pedagogie', 'finances'], 'etudiants.lire') && monCampus(resource.data)
+          || resource.data.uid == request.auth.uid);
+      }
+      match /candidatures/{id} { allow read: if lit() && a(['administrateur', 'scolarite'], 'admissions.gerer'); }
+      match /documents/{id} {
+        allow read: if lit() && (a(['administrateur', 'scolarite'], 'documents.emettre') || resource.data.etudiantId == request.auth.uid);
+      }
+      match /reclamations/{id} {
+        allow read: if lit() && (resource.data.etudiantId == request.auth.uid
+          || (a(['direction', 'scolarite', 'pedagogie'], 'reclamations.traiter') && monCampus(resource.data)));
+      }
+      function litFrais() { return espace().get('fraisActifs', false) == true && a(['direction', 'finances'], 'finances.lire'); }
+      function mesFrais(d) { return espace().get('fraisActifs', false) == true && d.etudiantId == request.auth.uid; }
+      match /frais/{id} { allow read: if lit() && (mesFrais(resource.data) || (litFrais() && monCampus(resource.data))); }
+      match /encaissements/{id} { allow read: if lit() && (mesFrais(resource.data) || (litFrais() && monCampus(resource.data))); }
+      match /clotures/{id} { allow read: if lit() && litFrais() && membre().get('campus', []).size() == 0; }
+      match /compteurs/effectifs { allow get: if lit() && a(['administrateur', 'direction', 'scolarite'], 'rapports.lire'); }
+      match /journal/{id} { allow read: if lit() && membre().roles.hasAny(['administrateur', 'direction']); }
+      match /acces_support/{id} {
+        allow read: if (lit() && est('administrateur')) || equipe('assistance');
+      }
+      match /annonces_plateforme/{id} { allow read: if admis() && est('administrateur'); }
+      match /tickets/{id} {
+        allow read: if (admis() && a(['administrateur'], 'assistance.gerer')) || equipe('assistance');
+        match /echanges/{e} { allow read: if (admis() && a(['administrateur'], 'assistance.gerer')) || equipe('assistance'); }
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // Ancienne application, un seul établissement. Conservé le temps de la
+    // transition (docs/MIGRATION.md).
+    // ════════════════════════════════════════════════════════════════════════
     // ── Compte connecté ─────────────────────────────────────────────────────
     function uid() { return request.auth.uid; }
     function moi() { return get(/databases/$(database)/documents/utilisateurs/$(uid())).data; }
+    // Fermeture des accès de l'ancienne application, une fois la migration
+    // vérifiée : plateforme/v1/parametres/transition { anciensAcces: 'fermes' }.
+    function ancienOuvert() {
+      let t = /databases/$(database)/documents/plateforme/v1/parametres/transition;
+      return !exists(t) || get(t).data.get('anciensAcces', 'ouverts') != 'fermes';
+    }
     // Les comptes antérieurs à la validation n'ont pas le champ « compteValide ».
-    function valide() { return request.auth != null && moi().get('compteValide', true) != false; }
+    // Ils gardent leur accès, sauf la scolarité : un droit de direction n'est
+    // jamais supposé, il doit avoir été validé explicitement.
+    function valide() {
+      return request.auth != null && ancienOuvert()
+        && (moi().role == 'scolarite'
+            ? moi().get('compteValide', false) == true
+            : moi().get('compteValide', true) != false);
+    }
     function aRole(r) { return valide() && moi().role == r; }
     function etudiant() { return aRole('etudiant'); }
     function enseignant() { return aRole('enseignant'); }
@@ -38,7 +461,7 @@ service cloud.firestore {
       allow list: if personnel();
 
       // Un compte enseignant ou scolarité naît en attente de validation.
-      allow create: if request.auth != null && id == uid()
+      allow create: if request.auth != null && id == uid() && ancienOuvert()
         && request.resource.data.uid == id
         && request.resource.data.email.lower() == request.auth.token.email.lower()
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
