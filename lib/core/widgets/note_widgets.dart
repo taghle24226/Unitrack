@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../models/matiere_model.dart';
 import '../constants/app_colors.dart';
 
+/// Chiffres de même largeur : les notes d'une colonne restent alignées.
+const chiffresAlignes = [FontFeature.tabularFigures()];
+
 /// Initiales de la matière dans un carré coloré.
 class IconeMatiere extends StatelessWidget {
   final MatiereModel matiere;
@@ -30,6 +33,8 @@ class IconeMatiere extends StatelessWidget {
   }
 }
 
+/// Note colorée selon la performance ([AppColors.noteColor]). La couleur ne dit
+/// rien de la décision officielle, qui dépend du barème.
 class PastilleNote extends StatelessWidget {
   final double? note;
   const PastilleNote(this.note, {super.key});
@@ -48,6 +53,7 @@ class PastilleNote extends StatelessWidget {
           style: TextStyle(
               color: note == null ? couleur : context.encre(couleur),
               fontWeight: FontWeight.w800,
+              fontFeatures: chiffresAlignes,
               fontSize: 14)),
     );
   }

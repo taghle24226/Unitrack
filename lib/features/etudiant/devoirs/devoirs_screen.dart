@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/devoir_model.dart';
@@ -168,7 +169,7 @@ class _DevoirCard extends StatelessWidget {
           if (rendu?.statut == StatutRendu.corrige)
             PastilleNote(rendu!.note)
           else if (fait)
-            const Etiquette('Rendu', couleur: AppColors.success)
+            EtiquetteDepot(rendu!, devoir.deadline)
           else if (urgent)
             Etiquette(enRetard ? 'En retard' : 'Urgent',
                 couleur: AppColors.danger)

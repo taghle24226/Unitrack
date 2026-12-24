@@ -245,14 +245,15 @@ void main() {
       await tester.enterText(champs.at(1), '25');
       await app.stabiliser();
       await app.toucher(find.text('Enregistrer 1 note'));
-      expect(await app.lire('notes/algo_karim'), isNull);
+      final annee = app.container.read(anneeEnCoursProvider);
+      expect(await app.lire('notes/algo_karim_$annee'), isNull);
       await tester.enterText(champs.at(1), '12,5');
       await tester.enterText(champs.at(0), '');
       await app.stabiliser();
       await app.toucher(find.text('Enregistrer 2 notes'));
-      expect((await app.lire('notes/algo_karim'))!['td'], 12.5);
-      final sara = (await app.lire('notes/algo_etu'))!;
-      expect(sara.containsKey('td'), isFalse);
+      expect((await app.lire('notes/algo_karim_$annee'))!['td'], 12.5);
+      final sara = (await app.lire('notes/algo_etu_$annee'))!;
+      expect(sara['td'], isNull);
       expect(sara['tp'], 16, reason: 'les autres notes sont conservées');
     });
 
@@ -366,7 +367,8 @@ void main() {
       final app = await AppTest.lancer(tester, uid: 'admin');
       await app.ouvrir(AppRoutes.publierResultats);
       await _choisirListe(app, 'Promotion', 'RSS - L2');
-      expect(find.textContaining('notes manquantes'), findsOneWidget);
+      expect(find.textContaining('dossiers avec des notes manquantes'),
+          findsOneWidget);
       await app.toucher(
           find.widgetWithText(GradientButton, 'Publier les résultats'));
       expect(find.textContaining('incomplets'), findsOneWidget);

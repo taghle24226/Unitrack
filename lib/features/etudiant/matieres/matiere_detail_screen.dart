@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
@@ -243,11 +244,12 @@ class _OngletNotes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => VueAsync(
-        valeur: ref.watch(releveProvider),
+        valeur: ref.watch(releveProvider(matiere.semestre)),
         reessayer: () => ref.invalidate(mesNotesProvider),
         contenu: (releve) {
-          final ligne =
-              releve.where((l) => l.matiere.id == matiere.id).firstOrNull;
+          final ligne = releve.lignes
+              .where((l) => l.matiere.id == matiere.id)
+              .firstOrNull;
           final moyenne = ligne?.moyenne;
           if (moyenne == null) {
             return const EtatVide(
@@ -256,7 +258,7 @@ class _OngletNotes extends ConsumerWidget {
               message: 'Vos notes apparaîtront ici dès leur saisie.',
             );
           }
-          final config = ref.watch(configCalculProvider).requireValue;
+          final config = releve.config;
           return ListView(
             padding: margesPage(context, haut: 16),
             children: [
@@ -265,7 +267,7 @@ class _OngletNotes extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Moyenne actuelle',
+                    const Text('Moyenne provisoire',
                         style: TextStyle(color: Colors.white, fontSize: 13)),
                     Text('${moyenne.toStringAsFixed(2)}/20',
                         style: const TextStyle(
@@ -273,7 +275,12 @@ class _OngletNotes extends ConsumerWidget {
                             fontWeight: FontWeight.w800,
                             fontSize: 30,
                             letterSpacing: -1)),
-                    Text(ref.watch(calculProvider).getMention(moyenne, config),
+                    Text(
+                        ref
+                                .watch(calculProvider)
+                                .estMatiereValidee(moyenne, config)
+                            ? 'Seuil de la matière atteint (${nombre(config.seuilMatiere)})'
+                            : 'Sous le seuil de la matière (${nombre(config.seuilMatiere)})',
                         style:
                             const TextStyle(color: Colors.white, fontSize: 13)),
                   ],

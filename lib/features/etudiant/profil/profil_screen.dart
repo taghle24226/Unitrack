@@ -25,7 +25,7 @@ class ProfilScreen extends ConsumerWidget {
             couleur: AppColors.primary),
         Compteur(
             label: 'Crédits ECTS',
-            valeur: '${s?.credits ?? '--'}',
+            valeur: '${s?.creditsCumules ?? '--'}',
             couleur: AppColors.success),
         Compteur(
             label: 'Absences',

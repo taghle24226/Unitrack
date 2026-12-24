@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
@@ -92,6 +94,8 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
               _Entete(user, r),
               const SizedBox(height: 16),
               _Tableau(r),
+              const SizedBox(height: 10),
+              _Bareme(r),
               const SizedBox(height: 20),
               Builder(
                 builder: (bouton) => GradientButton(
@@ -133,6 +137,11 @@ class _Entete extends StatelessWidget {
             if (resultat.publieAt != null)
               Text('Publié le ${dateCourte(resultat.publieAt!)}',
                   style: const TextStyle(color: Colors.white, fontSize: 12)),
+            if (resultat.rectifie)
+              Text(
+                  t('Version {n}, rectifiée. Elle remplace les précédentes.',
+                      {'n': resultat.version}),
+                  style: const TextStyle(color: Colors.white, fontSize: 12)),
             const SizedBox(height: 14),
             Wrap(
               spacing: 20,
@@ -141,11 +150,11 @@ class _Entete extends StatelessWidget {
                 for (final (label, valeur) in [
                   (
                     'Moyenne',
-                    '${resultat.moyenneGenerale.toStringAsFixed(2)}/20'
+                    '${moyenneTexte(resultat.moyenneGenerale, seuil: resultat.seuilSemestre)}/20'
                   ),
-                  ('Mention', resultat.mention),
-                  ('Crédits', '${resultat.credits} ECTS'),
-                  ('Décision', resultat.statut),
+                  ('Mention', t(resultat.mention)),
+                  ('Crédits du semestre', '${resultat.credits} ECTS'),
+                  ('Décision', t(resultat.statut)),
                 ])
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +180,10 @@ class _Tableau extends StatelessWidget {
   final ResultatModel resultat;
   const _Tableau(this.resultat);
 
-  static String _fmt(Object? v) => lireDouble(v)?.toStringAsFixed(1) ?? '—';
+  static String _fmt(Object? v) {
+    final n = lireDouble(v);
+    return n == null ? '—' : nombre(n);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,11 +225,25 @@ class _Tableau extends StatelessWidget {
             TableRow(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-                child: Text('${l['matiere'] ?? '—'}',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: context.textPrimaryColor)),
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: '${l['matiere'] ?? '—'}'),
+                    if (resultat.matiereValidee(l) case final validee?)
+                      TextSpan(
+                        text: '\n${validee ? t('Acquise') : t('Non acquise')}',
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: context.encre(validee
+                                ? AppColors.success
+                                : AppColors.danger)),
+                      ),
+                  ]),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: context.textPrimaryColor),
+                ),
               ),
               cellule(_fmt(l['td'])),
               cellule(_fmt(l['tp'])),
@@ -231,5 +257,28 @@ class _Tableau extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Barème figé à la publication : il explique la décision même si la scolarité
+/// change ses seuils ensuite.
+class _Bareme extends StatelessWidget {
+  final ResultatModel resultat;
+  const _Bareme(this.resultat);
+
+  @override
+  Widget build(BuildContext context) {
+    final semestre = resultat.seuilSemestre, matiere = resultat.seuilMatiere;
+    final lignes = [
+      if (semestre != null && matiere != null)
+        t(
+            'Barème appliqué : semestre validé à partir de {semestre}, '
+            'matière à partir de {matiere}.',
+            {'semestre': nombre(semestre), 'matiere': nombre(matiere)}),
+      if (resultat.lignes.any((l) => l['incomplete'] == true))
+        t('Une note absente (—) a été comptée 0 lors de la publication.'),
+    ];
+    return Text(lignes.join('\n'),
+        style: TextStyle(fontSize: 12, color: context.textSecondaryColor));
   }
 }

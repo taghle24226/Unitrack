@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
@@ -37,6 +39,8 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
     final user = ref.read(currentUserProvider).valueOrNull;
     if (user == null) return;
     final repo = ref.read(repositoryProvider);
+    // Relevée avant l'envoi du fichier, qui peut être long.
+    final depose = ref.read(horlogeProvider)();
     var url = precedent?.fichier;
     final ok = await soumettre(
       avant: () async {
@@ -55,7 +59,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         fichier: url,
         texte: texte.isEmpty ? null : texte,
         statut: StatutRendu.rendu,
-        rendusAt: DateTime.now(),
+        deposeLocalAt: depose,
         enseignantId: devoir.enseignantId,
         matiereId: devoir.matiereId,
         etudiantNom: user.nomComplet,
@@ -124,7 +128,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
           gradient: AppColors.successGradient,
           action: corrige
               ? PastilleNote(rendu.note)
-              : const Etiquette('Rendu', couleur: AppColors.success)),
+              : EtiquetteDepot(rendu, devoir.deadline)),
       const SizedBox(height: 12),
       if (corrige) ...[
         Carte(
@@ -141,12 +145,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         const TitreSection('Votre rendu'),
         const SizedBox(height: 12),
       ],
-      if (rendu.rendusAt != null)
-        Text(
-          'Envoyé le ${dateHeure(rendu.rendusAt!)}'
-          '${rendu.rendusAt!.isAfter(devoir.deadline) ? ' (en retard)' : ''}',
-          style: TextStyle(fontSize: 12, color: context.textSecondaryColor),
-        ),
+      SuiviDepot(rendu, devoir.deadline),
       if (rendu.texte != null) ...[
         const SizedBox(height: 10),
         Carte(
@@ -173,9 +172,10 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
   }
 
   List<Widget> _formulaire(DevoirModel devoir, RenduModel? precedent) => [
-        if (devoir.deadline.isBefore(DateTime.now())) ...[
-          const BandeauInfo(
-            'L\'échéance est passée. Votre rendu sera signalé en retard.',
+        if (devoir.deadline.isBefore(ref.read(horlogeProvider)())) ...[
+          BandeauInfo(
+            t('L\'échéance est passée. Votre rendu sera signalé en retard à '
+                'l\'enseignant, sans pénalité automatique.'),
             icone: Icons.schedule_rounded,
             couleur: AppColors.danger,
           ),

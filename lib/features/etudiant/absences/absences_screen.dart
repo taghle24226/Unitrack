@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/note_widgets.dart';
@@ -30,7 +31,10 @@ class AbsencesScreen extends ConsumerWidget {
           ref.invalidate(mesAbsencesProvider);
         },
         contenu: (donnees) {
-          final (liste, toutes) = donnees;
+          final (liste, historique) = donnees;
+          final annee = ref.watch(anneeEnCoursProvider);
+          // Une matière redoublée ne reprend pas les absences de l'an passé.
+          final toutes = historique.where((a) => a.anneeUniv == annee).toList();
           final justifiees = toutes.where((a) => a.justifiee).length;
           return ListView(
             padding: margesPage(context),
@@ -43,9 +47,9 @@ class AbsencesScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total absences',
-                              style:
-                                  TextStyle(color: Colors.white, fontSize: 13)),
+                          Text(t('Absences {annee}', {'annee': annee}),
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 13)),
                           Text(_seances(toutes.length),
                               style: const TextStyle(
                                   color: Colors.white,

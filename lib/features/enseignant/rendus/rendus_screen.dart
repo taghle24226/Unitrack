@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
@@ -33,6 +34,7 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
             final aCorriger =
                 tous.where((r) => r.statut != StatutRendu.corrige).toList();
             final liste = _corriges ? corriges : aCorriger;
+            final echeances = ref.watch(echeancesProvider);
             return ListView(
               padding: margesPage(context),
               children: [
@@ -85,8 +87,8 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
                         if (r.statut == StatutRendu.corrige)
                           PastilleNote(r.note)
                         else
-                          const Etiquette('À corriger',
-                              couleur: AppColors.amber),
+                          EtiquetteDepot(r, echeances[r.devoirId],
+                              sinon: 'À corriger'),
                       ],
                     ),
                   ),

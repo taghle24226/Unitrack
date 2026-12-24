@@ -111,10 +111,14 @@ mixin SoumissionMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool envoi = false;
 
   /// Renvoie `true` si l'opération est enregistrée (ou en attente du réseau).
+  ///
+  /// [enLigne] : l'opération n'a de sens que confirmée par le serveur
+  /// (publication des résultats). Elle n'est jamais annoncée « en attente ».
   Future<bool> soumettre(
     Future<void> Function() operation, {
     required String succes,
     Future<void> Function()? avant,
+    bool enLigne = false,
   }) async {
     if (envoi) return false;
     FocusScope.of(context).unfocus();
@@ -122,7 +126,13 @@ mixin SoumissionMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     try {
       // Un envoi de fichier peut durer : il a son propre délai.
       await avant?.call();
-      final resultat = await ecrire(operation());
+      final Ecriture resultat;
+      if (enLigne) {
+        await operation();
+        resultat = Ecriture.confirmee;
+      } else {
+        resultat = await ecrire(operation());
+      }
       if (mounted) {
         afficherMessage(
           context,

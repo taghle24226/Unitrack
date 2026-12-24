@@ -68,6 +68,7 @@ abstract final class Semestre {
   static String label(String code) => switch (code) {
         'S1' => 'Semestre 1',
         'S2' => 'Semestre 2',
+        '' => 'Semestre non précisé',
         _ => code,
       };
 
@@ -76,4 +77,15 @@ abstract final class Semestre {
     final debut = date.month >= 9 ? date.year : date.year - 1;
     return '$debut-${debut + 1}';
   }
+
+  /// Année précédente : « 2025-2026 » → « 2024-2025 ».
+  static String anneePrecedente(String annee) {
+    final debut = int.parse(annee.split('-').first) - 1;
+    return '$debut-${debut + 1}';
+  }
+
+  /// Semestre en cours d'après le calendrier : S1 de septembre à janvier, S2
+  /// de février à août. Sert uniquement à choisir l'onglet affiché en premier.
+  static String enCours(DateTime date) =>
+      date.month >= 9 || date.month == 1 ? 'S1' : 'S2';
 }

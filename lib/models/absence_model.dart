@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'parse.dart';
+import 'promo.dart';
 
 class AbsenceModel {
   final String id;
@@ -16,6 +17,11 @@ class AbsenceModel {
     required this.date,
     required this.justifiee,
   });
+
+  /// La date de la séance suffit à situer l'absence dans une année : aucun
+  /// champ supplémentaire n'est nécessaire. Vide si la date est inconnue.
+  String get anneeUniv =>
+      date == dateInconnue ? '' : Semestre.anneeUniversitaire(date);
 
   factory AbsenceModel.fromMap(Map<String, dynamic> map, String docId) {
     return AbsenceModel(

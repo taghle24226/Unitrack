@@ -69,7 +69,7 @@ class _Chiffres extends ConsumerWidget {
         Expanded(
           child: CarteChiffre(
             label: l10n.credits,
-            valeur: '${s?.credits ?? '--'}',
+            valeur: '${s?.creditsCumules ?? '--'}',
             icone: Icons.workspace_premium_rounded,
             gradient: AppColors.successGradient,
           ),

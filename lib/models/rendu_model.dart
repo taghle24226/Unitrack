@@ -4,6 +4,22 @@ import 'parse.dart';
 
 enum StatutRendu { enCours, rendu, corrige }
 
+/// Où en est un dépôt vis-à-vis de l'échéance.
+///
+/// Convention : seule l'heure de réception par le serveur fait foi, et un rendu
+/// reçu à l'instant exact de l'échéance est à l'heure. Le retard est une
+/// information pour l'enseignant ; aucune pénalité n'est appliquée.
+enum PonctualiteRendu {
+  /// Gardé sur l'appareil : le serveur ne l'a pas encore reçu.
+  enAttente,
+  aLHeure,
+  enRetard,
+
+  /// Déposé par une ancienne version : l'heure vient de l'appareil et n'a pas
+  /// été contrôlée par le serveur.
+  nonVerifiee,
+}
+
 class RenduModel {
   final String id;
   final String devoirId;
@@ -15,6 +31,17 @@ class RenduModel {
   final String? feedback;
   final DateTime? rendusAt;
   final DateTime? corrigeAt;
+
+  /// Heure de l'appareil quand l'étudiant a appuyé sur « Soumettre ». Elle est
+  /// indicative : l'horloge peut être décalée.
+  final DateTime? deposeLocalAt;
+
+  /// `true` si [rendusAt] a été fixé par le serveur, ce que garantissent les
+  /// règles Firestore.
+  final bool horodatageServeur;
+
+  /// `true` tant que l'écriture n'a pas été confirmée par le serveur.
+  final bool enAttente;
 
   /// Copies dénormalisées : elles évitent une lecture par rendu dans la liste
   /// de correction et servent aux règles de sécurité.
@@ -34,13 +61,17 @@ class RenduModel {
     this.feedback,
     this.rendusAt,
     this.corrigeAt,
+    this.deposeLocalAt,
+    this.horodatageServeur = false,
+    this.enAttente = false,
     this.enseignantId = '',
     this.matiereId = '',
     this.etudiantNom = '',
     this.devoirTitre = '',
   });
 
-  factory RenduModel.fromMap(Map<String, dynamic> map, String docId) {
+  factory RenduModel.fromMap(Map<String, dynamic> map, String docId,
+      {bool enAttente = false}) {
     return RenduModel(
       id: docId,
       devoirId: map['devoirId'] ?? '',
@@ -55,11 +86,26 @@ class RenduModel {
       feedback: map['feedback'],
       rendusAt: lireDate(map['rendusAt']),
       corrigeAt: lireDate(map['corrigeAt']),
+      deposeLocalAt: lireDate(map['deposeLocalAt']),
+      horodatageServeur: map['horodatage'] == 'serveur',
+      enAttente: enAttente,
       enseignantId: map['enseignantId'] ?? '',
       matiereId: map['matiereId'] ?? '',
       etudiantNom: map['etudiantNom'] ?? '',
       devoirTitre: map['devoirTitre'] ?? '',
     );
+  }
+
+  PonctualiteRendu ponctualite(DateTime echeance) {
+    // Un rendu déjà noté a forcément été reçu : une correction ou une
+    // modification en cours d'envoi ne remet pas la réception en cause.
+    if (rendusAt == null || (enAttente && statut != StatutRendu.corrige)) {
+      return PonctualiteRendu.enAttente;
+    }
+    if (!horodatageServeur) return PonctualiteRendu.nonVerifiee;
+    return rendusAt!.isAfter(echeance)
+        ? PonctualiteRendu.enRetard
+        : PonctualiteRendu.aLHeure;
   }
 
   Map<String, dynamic> toMap() => {
@@ -72,6 +118,9 @@ class RenduModel {
         if (feedback != null) 'feedback': feedback,
         if (rendusAt != null) 'rendusAt': Timestamp.fromDate(rendusAt!),
         if (corrigeAt != null) 'corrigeAt': Timestamp.fromDate(corrigeAt!),
+        if (deposeLocalAt != null)
+          'deposeLocalAt': Timestamp.fromDate(deposeLocalAt!),
+        if (horodatageServeur) 'horodatage': 'serveur',
         'enseignantId': enseignantId,
         'matiereId': matiereId,
         'etudiantNom': etudiantNom,

@@ -150,32 +150,50 @@ class UniTrackRepository {
           DevoirModel.fromMap)
       .map((l) => l..sort((a, b) => a.deadline.compareTo(b.deadline)));
 
+  Stream<List<DevoirModel>> devoirsEnseignant(String uid) => _liste(
+          _col('devoirs').where('enseignantId', isEqualTo: uid),
+          DevoirModel.fromMap)
+      .map((l) => l..sort((a, b) => a.deadline.compareTo(b.deadline)));
+
   Future<void> creerDevoir(DevoirModel devoir) =>
       _col('devoirs').add(devoir.toMap());
 
-  Stream<List<RenduModel>> rendusEtudiant(String uid) => _liste(
-      _col('rendus').where('etudiantId', isEqualTo: uid), RenduModel.fromMap);
+  /// Suit aussi les métadonnées : un rendu passe de « en attente » à « reçu »
+  /// quand le serveur le confirme.
+  static Stream<List<RenduModel>> _rendus(Query<Map<String, dynamic>> q) =>
+      q.snapshots(includeMetadataChanges: true).map((s) => [
+            for (final d in s.docs)
+              RenduModel.fromMap(d.data(), d.id,
+                  enAttente: d.metadata.hasPendingWrites),
+          ]);
 
-  Stream<List<RenduModel>> rendusEnseignant(String uid) => _liste(
-          _col('rendus').where('enseignantId', isEqualTo: uid),
-          RenduModel.fromMap)
-      .map((l) => l
+  Stream<List<RenduModel>> rendusEtudiant(String uid) =>
+      _rendus(_col('rendus').where('etudiantId', isEqualTo: uid));
+
+  Stream<List<RenduModel>> rendusEnseignant(String uid) =>
+      _rendus(_col('rendus').where('enseignantId', isEqualTo: uid)).map((l) => l
         ..sort((a, b) => (b.rendusAt ?? dateInconnue)
             .compareTo(a.rendusAt ?? dateInconnue)));
 
   /// L'identifiant est déterministe : un double envoi ne crée pas de doublon.
   static String idRendu(String devoirId, String uid) => '${devoirId}_$uid';
 
-  Future<void> soumettreRendu(RenduModel rendu) => _col('rendus')
-      .doc(idRendu(rendu.devoirId, rendu.etudiantId))
-      .set(rendu.toMap());
+  /// L'heure de réception est fixée par le serveur, y compris quand le rendu
+  /// part plus tard, au retour du réseau. [RenduModel.deposeLocalAt] garde
+  /// l'heure de l'appareil à titre indicatif.
+  Future<void> soumettreRendu(RenduModel rendu) =>
+      _col('rendus').doc(idRendu(rendu.devoirId, rendu.etudiantId)).set({
+        ...rendu.toMap(),
+        'rendusAt': FieldValue.serverTimestamp(),
+        'horodatage': 'serveur',
+      });
 
   Future<void> corrigerRendu(String id, double note, String feedback) =>
       _col('rendus').doc(id).update({
         'note': note,
         'feedback': feedback,
         'statut': StatutRendu.corrige.name,
-        'corrigeAt': Timestamp.now(),
+        'corrigeAt': FieldValue.serverTimestamp(),
       });
 
   // ── Notes ──────────────────────────────────────────────────────────────────
@@ -187,23 +205,34 @@ class UniTrackRepository {
       _col('notes').where('matiereId', isEqualTo: matiereId),
       NoteModel.fromMap);
 
-  /// Enregistre une colonne de notes ([champ] : `td`, `tp` ou `examen`).
-  /// Une valeur `null` efface la note.
+  /// Enregistre une colonne de notes ([champ] : `td`, `tp` ou `examen`) pour
+  /// l'année [annee]. Une valeur `null` efface la note.
+  ///
+  /// [reprises] contient les anciennes notes sans année retenues pour [annee] :
+  /// leurs autres composantes sont recopiées, pour que la nouvelle note soit
+  /// complète. L'ancien document n'est pas modifié.
   Future<void> enregistrerNotes(
     String matiereId,
     String champ,
-    Map<String, double?> parEtudiant,
-  ) {
+    Map<String, double?> parEtudiant, {
+    required String annee,
+    Map<String, NoteModel> reprises = const {},
+  }) {
     assert(const {'td', 'tp', 'examen'}.contains(champ));
     final lot = _db.batch();
     parEtudiant.forEach((uid, note) {
+      final ancienne = reprises[uid];
       lot.set(
-        _col('notes').doc('${matiereId}_$uid'),
+        _col('notes').doc(NoteModel.idDoc(matiereId, uid, annee)),
         {
           'etudiantId': uid,
           'matiereId': matiereId,
+          'anneeUniv': annee,
+          if (ancienne?.td != null) 'td': ancienne!.td,
+          if (ancienne?.tp != null) 'tp': ancienne!.tp,
+          if (ancienne?.examen != null) 'examen': ancienne!.examen,
           champ: note ?? FieldValue.delete(),
-          'updatedAt': Timestamp.now(),
+          'updatedAt': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
       );
@@ -298,21 +327,15 @@ class UniTrackRepository {
         ..sort((a, b) => '${b.anneeUniv}${b.semestre}'
             .compareTo('${a.anneeUniv}${a.semestre}')));
 
-  static String idResultat(ResultatModel r) =>
-      '${r.anneeUniv}_${r.semestre}_${r.etudiantId}';
-
-  Future<void> publierResultats(List<ResultatModel> resultats) {
-    // Un lot Firestore est limité à 500 écritures. Les lots partent ensemble,
-    // pour être tous conservés sur l'appareil en cas de coupure.
-    final envois = <Future<void>>[];
-    for (var i = 0; i < resultats.length; i += 400) {
-      final lot = _db.batch();
-      for (final r in resultats.skip(i).take(400)) {
-        lot.set(_col('resultats').doc(idResultat(r)), r.toMap());
-      }
-      envois.add(lot.commit());
-    }
-    return Future.wait(envois);
+  /// Résultats publiés d'un semestre pour une année, toutes promotions.
+  Future<List<ResultatModel>> resultatsPublies(
+      String annee, String semestre) async {
+    final s = await _col('resultats')
+        .where('anneeUniv', isEqualTo: annee)
+        .where('semestre', isEqualTo: semestre)
+        .where('publie', isEqualTo: true)
+        .get();
+    return [for (final d in s.docs) ResultatModel.fromMap(d.data(), d.id)];
   }
 
   /// Notes et absences de plusieurs matières, pour le calcul des résultats.

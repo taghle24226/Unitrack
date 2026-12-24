@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
@@ -11,6 +12,7 @@ import '../../../models/matiere_model.dart';
 import '../../../models/note_model.dart';
 import '../../../models/promo.dart';
 import '../../../models/user_model.dart';
+import '../../../services/periode_notes.dart';
 import '../cours/creer_cours_screen.dart' show AucuneMatiere;
 
 class SaisirNotesScreen extends ConsumerStatefulWidget {
@@ -25,6 +27,10 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
     with SoumissionMixin {
   late String? _matiereId = widget.matiereId;
   String _type = 'td';
+  late String _annee = ref.read(anneeEnCoursProvider);
+
+  /// Anciennes notes sans année retenues pour [_annee], par étudiant.
+  Map<String, NoteModel> _reprises = const {};
 
   /// Saisies non enregistrées, par étudiant. Les autres lignes suivent la base.
   final _saisies = <String, String>{};
@@ -63,9 +69,9 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
       notes[uid] = note;
     }
     final ok = await soumettre(
-      () => ref
-          .read(repositoryProvider)
-          .enregistrerNotes(_matiereId!, _type, notes),
+      () => ref.read(repositoryProvider).enregistrerNotes(
+          _matiereId!, _type, notes,
+          annee: _annee, reprises: _reprises),
       succes: 'Notes enregistrées',
     );
     if (ok && mounted) setState(_saisies.clear);
@@ -130,6 +136,20 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
                 valeur: _type,
                 onChange: envoi ? null : (v) => _changer(() => _type = v),
               ),
+              const SizedBox(height: 4),
+              // L'année précédente reste ouverte : un rattrapage de septembre
+              // appartient à l'année qui vient de finir.
+              ChoixPastilles<String>(
+                options: [
+                  for (final a in [
+                    ref.watch(anneeEnCoursProvider),
+                    Semestre.anneePrecedente(ref.watch(anneeEnCoursProvider)),
+                  ])
+                    (a, a),
+                ],
+                valeur: _annee,
+                onChange: envoi ? null : (v) => _changer(() => _annee = v),
+              ),
             ],
           ),
         ),
@@ -151,7 +171,15 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
                       'Les étudiants apparaîtront ici dès leur inscription.',
                 );
               }
-              final parEtudiant = {for (final n in existantes) n.etudiantId: n};
+              final (:retenues, :ambigues) = notesDePeriode(existantes, _annee);
+              final parEtudiant = {
+                for (final n in retenues.values) n.etudiantId: n,
+              };
+              _reprises = {
+                for (final n in retenues.values)
+                  if (n.anneeUniv.isEmpty) n.etudiantId: n,
+              };
+              final aConfirmer = {for (final n in ambigues) n.etudiantId: n};
               return Column(
                 children: [
                   Expanded(
@@ -164,9 +192,10 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
                         final e = inscrits[i];
                         final valeur = _valeur(parEtudiant[e.uid], _type);
                         return _LigneSaisie(
-                          key: ValueKey((matiere.id, _type, e.uid)),
+                          key: ValueKey((matiere.id, _type, _annee, e.uid)),
                           etudiant: e,
                           enregistree: valeur,
+                          ancienne: _valeur(aConfirmer[e.uid], _type),
                           saisie: _saisies[e.uid],
                           dernier: i == inscrits.length - 1,
                           actif: !envoi,
@@ -202,6 +231,9 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
 class _LigneSaisie extends StatefulWidget {
   final UserModel etudiant;
   final double? enregistree;
+
+  /// Note sans année, à confirmer par une nouvelle saisie.
+  final double? ancienne;
   final String? saisie;
   final bool dernier, actif;
   final ValueChanged<String> onChange;
@@ -210,6 +242,7 @@ class _LigneSaisie extends StatefulWidget {
     super.key,
     required this.etudiant,
     required this.enregistree,
+    required this.ancienne,
     required this.saisie,
     required this.dernier,
     required this.actif,
@@ -255,11 +288,24 @@ class _LigneSaisieState extends State<_LigneSaisie> {
           Avatar(widget.etudiant.nomComplet),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(widget.etudiant.nomComplet,
-                style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                    color: context.textPrimaryColor)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.etudiant.nomComplet,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        color: context.textPrimaryColor)),
+                if (widget.ancienne != null)
+                  Text(
+                      t(
+                          'Ancienne note sans année : {note}. Ressaisissez-la '
+                          'si elle est de cette année.',
+                          {'note': _fmt(widget.ancienne)}),
+                      style: TextStyle(
+                          fontSize: 12, color: context.encre(AppColors.amber))),
+              ],
+            ),
           ),
           SizedBox(
             width: 96,

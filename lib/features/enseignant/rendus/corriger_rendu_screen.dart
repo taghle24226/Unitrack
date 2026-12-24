@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
-import '../../../core/utils/dates.dart';
+import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
@@ -99,10 +99,6 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
                             style: TextStyle(
                                 fontSize: 12,
                                 color: context.textSecondaryColor)),
-                        if (rendu.rendusAt != null)
-                          Text('Rendu le ${dateHeure(rendu.rendusAt!)}',
-                              style: TextStyle(
-                                  fontSize: 11, color: context.textHintColor)),
                       ],
                     ),
                   ),
@@ -114,6 +110,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
             ),
             const SizedBox(height: 20),
             const TitreSection('Travail rendu'),
+            const SizedBox(height: 10),
+            SuiviDepot(rendu, ref.watch(echeancesProvider)[rendu.devoirId]),
             const SizedBox(height: 10),
             if (rendu.texte != null)
               Carte(

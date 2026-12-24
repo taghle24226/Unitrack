@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/periode_widgets.dart';
 import '../../../core/widgets/ui.dart';
 
 class SimulateurScreen extends ConsumerStatefulWidget {
@@ -16,74 +19,104 @@ class SimulateurScreen extends ConsumerStatefulWidget {
 
 class _SimulateurScreenState extends ConsumerState<SimulateurScreen> {
   /// Notes déplacées par l'étudiant. Les autres gardent leur moyenne réelle,
-  /// ou 10 si la matière n'a pas encore de note.
+  /// ou [_hypothese] si la matière n'a pas encore de note.
   final _simulees = <String, double>{};
+
+  static const _hypothese = 10.0;
 
   @override
   Widget build(BuildContext context) {
+    final periode = ref.watch(periodeProvider);
     return Scaffold(
       backgroundColor: context.bgColor,
-      appBar: barreApp('Simulateur', accueil: AppRoutes.prediction, actions: [
+      appBar:
+          barreApp(t('Simulateur'), accueil: AppRoutes.prediction, actions: [
         TextButton(
           onPressed: _simulees.isEmpty ? null : () => setState(_simulees.clear),
-          child: const Text('Réinitialiser'),
+          child: Text(t('Réinitialiser')),
         ),
       ]),
       body: VueAsync(
-        valeur: ref.watch(releveProvider),
+        valeur: ref.watch(releveProvider(periode)),
         reessayer: () => ref.invalidate(mesNotesProvider),
-        contenu: (lignes) {
+        contenu: (releve) {
+          final lignes = releve.lignes;
           if (lignes.isEmpty) {
-            return const EtatVide(
+            return EtatVide(
               icone: Icons.auto_graph_rounded,
-              titre: 'Aucune matière à simuler',
-              message:
-                  'Les matières de votre promotion ne sont pas encore créées.',
+              titre: t('Aucune matière à simuler'),
+              message: t(
+                  'Les matières de votre promotion ne sont pas encore créées.'),
             );
           }
           double note(LigneNote l) =>
-              _simulees[l.matiere.id] ?? l.moyenne ?? 10;
+              _simulees[l.matiere.id] ?? l.moyenne ?? _hypothese;
           final calcul = ref.watch(calculProvider);
-          final config = ref.watch(configCalculProvider).requireValue;
+          final config = releve.config;
           final moyenne = calcul.moyenneGenerale(
               lignes.map((l) => (note(l), l.matiere.coefficient)))!;
+          final supposees = lignes
+              .where((l) =>
+                  l.moyenne == null && !_simulees.containsKey(l.matiere.id))
+              .length;
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: BandeauPage(
-                  gradient: degrade(
-                      HSLColor.fromColor(AppColors.noteColor(moyenne))
-                          .withLightness(0.36)
-                          .toColor()),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Simulation en temps réel',
-                                style: TextStyle(
-                                    color: Colors.white, fontSize: 12)),
-                            Text(moyenne.toStringAsFixed(2),
+                padding: margesPage(context).copyWith(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SelecteurPeriode(),
+                    BandeauPage(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    t('Moyenne simulée · {periode}',
+                                        {'periode': nomPeriode(periode)}),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 12)),
+                                Text(
+                                    moyenneTexte(moyenne,
+                                        seuil: config.seuilSemestre),
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 36,
+                                        fontFeatures: chiffresAlignes,
+                                        letterSpacing: -1)),
+                                Text(
+                                    '/20 · ${t(calcul.getMention(moyenne, config))}',
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 14)),
+                              ],
+                            ),
+                          ),
+                          // La décision se prend par semestre, pas sur l'année.
+                          if (periode != periodeAnnee)
+                            Text(t(calcul.getStatut(moyenne, config)),
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 36,
-                                    letterSpacing: -1)),
-                            Text('/20 · ${calcul.getMention(moyenne, config)}',
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 14)),
-                          ],
-                        ),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15)),
+                        ],
                       ),
-                      Text(calcul.getStatut(moyenne, config),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15)),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      supposees == 0
+                          ? t('Simulation : elle ne modifie pas vos notes.')
+                          : tn(
+                              supposees,
+                              'Simulation : {n} matière sans note est supposée à 10/20.',
+                              'Simulation : {n} matières sans note sont supposées à 10/20.'),
+                      style: TextStyle(
+                          fontSize: 12, color: context.textSecondaryColor),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -134,7 +167,7 @@ class _Curseur extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                             color: context.textPrimaryColor)),
-                    Text('Coeff. ${ligne.matiere.coefficient}',
+                    Text(t('Coeff. {n}', {'n': ligne.matiere.coefficient}),
                         style: TextStyle(
                             fontSize: 11, color: context.textSecondaryColor)),
                   ],
@@ -150,8 +183,10 @@ class _Curseur extends StatelessWidget {
             activeColor: couleur,
             inactiveColor: couleur.withAlpha(45),
             label: note.toStringAsFixed(1),
-            semanticFormatterCallback: (v) =>
-                '${ligne.matiere.nom}, ${v.toStringAsFixed(1)} sur 20',
+            semanticFormatterCallback: (v) => t('{matiere}, {note} sur 20', {
+              'matiere': ligne.matiere.nom,
+              'note': v.toStringAsFixed(1),
+            }),
             onChanged: onChange,
           ),
         ],

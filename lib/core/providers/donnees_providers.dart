@@ -11,11 +11,14 @@ import '../../models/message_model.dart';
 import '../../models/module_model.dart';
 import '../../models/note_model.dart';
 import '../../models/promo.dart';
+import '../../models/publication_model.dart';
 import '../../models/rendu_model.dart';
 import '../../models/resultat_model.dart';
 import '../../models/salle_chat_model.dart';
 import '../../models/user_model.dart';
 import '../../services/calcul_service.dart';
+import '../../services/periode_notes.dart';
+import '../../services/publication_service.dart';
 import '../../services/unitrack_repository.dart';
 import 'firebase_providers.dart';
 
@@ -25,6 +28,9 @@ final repositoryProvider = Provider(
     () => ref.read(storageProvider),
   ),
 );
+
+final publicationServiceProvider =
+    Provider((ref) => PublicationService(ref.watch(firestoreProvider)));
 
 final calculProvider = Provider((_) => CalculService());
 
@@ -84,14 +90,6 @@ final configCalculProvider = StreamProvider.autoDispose<ConfigCalculModel>(
         ? Stream.value(ConfigCalculModel.parDefaut())
         : ref.watch(repositoryProvider).configCalcul());
 
-/// Une matière avec la note et la moyenne provisoire de l'étudiant.
-class LigneNote {
-  final MatiereModel matiere;
-  final NoteModel? note;
-  final double? moyenne;
-  const LigneNote(this.matiere, this.note, this.moyenne);
-}
-
 /// Combine plusieurs flux : erreur si l'un échoue, chargement si l'un attend.
 AsyncValue<T> combiner<T>(
     List<AsyncValue<Object?>> sources, T Function() calcul) {
@@ -102,39 +100,158 @@ AsyncValue<T> combiner<T>(
   return AsyncData(calcul());
 }
 
-final releveProvider = Provider.autoDispose<AsyncValue<List<LigneNote>>>((ref) {
+// ── Période ──────────────────────────────────────────────────────────────────
+
+/// Remplacée dans les tests pour figer la date.
+final horlogeProvider = Provider<DateTime Function()>((_) => DateTime.now);
+
+final anneeEnCoursProvider = Provider<String>(
+    (ref) => Semestre.anneeUniversitaire(ref.watch(horlogeProvider)()));
+
+/// Vue de toute l'année, toujours présentée sous ce nom.
+const periodeAnnee = 'annee';
+
+/// Semestres pour lesquels l'étudiant a des matières.
+final semestresProvider = Provider.autoDispose<List<String>>((ref) => {
+      for (final m in ref.watch(mesMatieresProvider).valueOrNull ??
+          const <MatiereModel>[])
+        m.semestre,
+    }.toList()
+      ..sort());
+
+/// Semestre en cours, ou le plus proche pour lequel il existe des matières.
+final semestreEnCoursProvider = Provider.autoDispose<String>((ref) {
+  final disponibles = ref.watch(semestresProvider);
+  final calendrier = Semestre.enCours(ref.watch(horlogeProvider)());
+  return disponibles.isEmpty || disponibles.contains(calendrier)
+      ? calendrier
+      : disponibles.last;
+});
+
+/// Choix de l'étudiant, commun aux notes, aux objectifs et au simulateur.
+/// Oublié au changement de compte.
+final periodeChoisieProvider = StateProvider<String?>((ref) {
+  _uid(ref);
+  return null;
+});
+
+final periodeProvider = Provider.autoDispose<String>((ref) {
+  final choix = ref.watch(periodeChoisieProvider);
+  final disponibles = ref.watch(semestresProvider);
+  final valide = disponibles.contains(choix) ||
+      (choix == periodeAnnee && disponibles.length > 1);
+  return valide ? choix! : ref.watch(semestreEnCoursProvider);
+});
+
+/// Une matière avec la note et la moyenne provisoire de l'étudiant.
+class LigneNote {
+  final MatiereModel matiere;
+  final NoteModel? note;
+  final double? moyenne;
+
+  /// Il existe une note sans année, dont on ne sait pas si elle est de cette
+  /// année. Elle n'est pas comptée.
+  final bool aConfirmer;
+
+  const LigneNote(this.matiere, this.note, this.moyenne,
+      {this.aConfirmer = false});
+}
+
+/// Notes de l'année en cours pour un semestre, ou pour l'année entière.
+class Releve {
+  final String periode;
+  final List<LigneNote> lignes;
+
+  /// Moyenne provisoire pondérée, `null` sans aucune note.
+  final double? moyenne;
+  final ConfigCalculModel config;
+
+  /// Toutes les notes attendues sont saisies.
+  final bool complet;
+
+  const Releve({
+    required this.periode,
+    required this.lignes,
+    required this.moyenne,
+    required this.config,
+    required this.complet,
+  });
+}
+
+/// Le paramètre est un semestre (« S1 ») ou [periodeAnnee].
+final releveProvider =
+    Provider.autoDispose.family<AsyncValue<Releve>, String>((ref, periode) {
   final matieres = ref.watch(mesMatieresProvider);
   final notes = ref.watch(mesNotesProvider);
   final config = ref.watch(configCalculProvider);
+  final resultats = ref.watch(mesResultatsProvider);
   final calcul = ref.watch(calculProvider);
-  return combiner([matieres, notes, config], () {
-    final parMatiere = {for (final n in notes.requireValue) n.matiereId: n};
-    return [
-      for (final m in matieres.requireValue)
-        LigneNote(
-          m,
-          parMatiere[m.id],
-          calcul.moyenneProvisoire(parMatiere[m.id], m, config.requireValue),
-        ),
+  final annee = ref.watch(anneeEnCoursProvider);
+  return combiner([matieres, notes, config, resultats], () {
+    final toutes = matieres.requireValue;
+    final (:retenues, :ambigues) = notesDePeriode(
+      notes.requireValue,
+      annee,
+      dejaPubliees: matieresDejaPubliees(
+          resultats.requireValue, annee, {for (final m in toutes) m.id: m.nom}),
+    );
+    final parMatiere = {for (final n in retenues.values) n.matiereId: n};
+    final douteuses = {for (final n in ambigues) n.matiereId};
+    final lignes = [
+      for (final m in toutes)
+        if (periode == periodeAnnee || m.semestre == periode)
+          LigneNote(
+            m,
+            parMatiere[m.id],
+            calcul.moyenneProvisoire(parMatiere[m.id], m, config.requireValue),
+            aConfirmer: douteuses.contains(m.id),
+          ),
     ];
+    return Releve(
+      periode: periode,
+      lignes: lignes,
+      moyenne: calcul.moyenneGenerale(
+          lignes.map((l) => (l.moyenne, l.matiere.coefficient))),
+      config: config.requireValue,
+      complet: lignes.isNotEmpty &&
+          lignes.every((l) => !calcul.notesManquantes(l.note, l.matiere)),
+    );
   });
 });
 
 /// Chiffres du tableau de bord et du profil étudiant.
-typedef SyntheseEtudiant = ({double? moyenne, int credits, int absences});
+typedef SyntheseEtudiant = ({
+  /// Semestre auquel se rapporte la moyenne.
+  String semestre,
+  double? moyenne,
+
+  /// Crédits du semestre en cours, `null` tant qu'il n'est pas publié.
+  int? creditsSemestre,
+  int creditsCumules,
+
+  /// Absences de l'année universitaire.
+  int absences,
+});
 
 final syntheseProvider =
     Provider.autoDispose<AsyncValue<SyntheseEtudiant>>((ref) {
-  final releve = ref.watch(releveProvider);
+  final semestre = ref.watch(semestreEnCoursProvider);
+  final annee = ref.watch(anneeEnCoursProvider);
+  final releve = ref.watch(releveProvider(semestre));
   final absences = ref.watch(mesAbsencesProvider);
   final resultats = ref.watch(mesResultatsProvider);
+  final calcul = ref.watch(calculProvider);
   return combiner([releve, absences, resultats], () {
-    final lignes = releve.requireValue;
+    final publies = resultats.requireValue;
     return (
-      moyenne: ref.watch(calculProvider).moyenneGenerale(
-          lignes.map((l) => (l.moyenne, l.matiere.coefficient))),
-      credits: resultats.requireValue.fold(0, (s, r) => s + r.credits),
-      absences: absences.requireValue.length,
+      semestre: semestre,
+      moyenne: releve.requireValue.moyenne,
+      creditsSemestre: publies
+          .where((r) => r.semestre == semestre && r.anneeUniv == annee)
+          .firstOrNull
+          ?.credits,
+      creditsCumules: calcul.creditsCumules(publies),
+      absences: absences.requireValue.where((a) => a.anneeUniv == annee).length,
     );
   });
 });
@@ -145,6 +262,15 @@ final matieresEnseignantProvider =
     _parUid<MatiereModel>((r, u) => r.matieresEnseignant(u));
 final rendusEnseignantProvider =
     _parUid<RenduModel>((r, u) => r.rendusEnseignant(u));
+final devoirsEnseignantProvider =
+    _parUid<DevoirModel>((r, u) => r.devoirsEnseignant(u));
+
+/// Échéance de chaque devoir de l'enseignant.
+final echeancesProvider = Provider.autoDispose<Map<String, DateTime>>((ref) => {
+      for (final d in ref.watch(devoirsEnseignantProvider).valueOrNull ??
+          const <DevoirModel>[])
+        d.id: d.deadline,
+    });
 final coursEnseignantProvider =
     _parUid<CoursModel>((r, u) => r.coursEnseignant(u));
 final tousLesEdtProvider = _parUid<EdtModel>((r, _) => r.tousLesEdt());
@@ -170,6 +296,14 @@ final personnelProvider = _parUid<UserModel>((r, _) => r.personnel());
 final modulesPromoProvider = StreamProvider.autoDispose
     .family<List<ModuleModel>, Promo>(
         (ref, p) => ref.watch(repositoryProvider).modules(p));
+
+final publicationProvider = StreamProvider.autoDispose
+    .family<PublicationModel?, String>(
+        (ref, id) => ref.watch(publicationServiceProvider).publication(id));
+
+final historiquePublicationProvider = StreamProvider.autoDispose
+    .family<List<VersionPublication>, String>(
+        (ref, id) => ref.watch(publicationServiceProvider).historique(id));
 
 final matieresPromoProvider = StreamProvider.autoDispose
     .family<List<MatiereModel>, Promo>(

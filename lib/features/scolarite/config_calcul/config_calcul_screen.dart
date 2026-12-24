@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/config_calcul_model.dart';
 
@@ -44,7 +46,6 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
   late int _exam = _pct(widget.initiale.poidsExam);
   late int _tdSansTp = _pct(widget.initiale.poidsTDsansTP);
   late double _matiere = widget.initiale.seuilMatiere;
-  late double _module = widget.initiale.seuilModule;
   late double _semestre = widget.initiale.seuilSemestre;
   bool _modifie = false;
 
@@ -61,7 +62,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
         'poidsTDsansTP': _tdSansTp / 100,
         'poidsExamSansTP': (100 - _tdSansTp) / 100,
         'seuilMatiere': _matiere,
-        'seuilModule': _module,
+        // Sans effet, mais exigé par les règles Firestore et les versions
+        // précédentes de l'application.
+        'seuilModule': widget.initiale.seuilModule,
         'seuilSemestre': _semestre,
       }),
       succes: 'Configuration enregistrée',
@@ -141,9 +144,68 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
             Carte(
               child: Column(
                 children: [
-                  _seuil('Matière', _matiere, (v) => _matiere = v),
-                  _seuil('Module', _module, (v) => _module = v),
-                  _seuil('Semestre', _semestre, (v) => _semestre = v),
+                  _seuil(t('Matière'), _matiere, (v) => _matiere = v),
+                  _effet(t('À partir de ce seuil, l\'étudiant obtient les '
+                      'crédits de la matière.')),
+                  const SizedBox(height: 8),
+                  _seuil(t('Semestre'), _semestre, (v) => _semestre = v),
+                  _effet(t(
+                      'Décision affichée : Admis à partir de {semestre}, '
+                      'Rattrapage à partir de {matiere}, Ajourné en dessous.',
+                      {
+                        'semestre': nombre(_semestre),
+                        'matiere': nombre(_matiere),
+                      })),
+                ],
+              ),
+            ),
+            if (_matiere > _semestre) ...[
+              const SizedBox(height: 8),
+              BandeauInfo(
+                  t('Le seuil de matière dépasse celui du semestre : la '
+                      'décision « Rattrapage » ne sera jamais affichée.'),
+                  icone: Icons.warning_amber_rounded,
+                  couleur: AppColors.amber),
+            ],
+            const SizedBox(height: 20),
+            TitreSection(t('Réglages sans effet sur la décision')),
+            const SizedBox(height: 10),
+            Carte(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (label, valeur) in [
+                    (
+                      t('Seuil de module'),
+                      '${nombre(widget.initiale.seuilModule)}/20'
+                    ),
+                    (
+                      t('Crédits minimum par semestre'),
+                      '${widget.initiale.creditsMinSemestre}'
+                    ),
+                    (
+                      t('Taux d\'absence maximal'),
+                      '${nombre(widget.initiale.tauxAbsenceMax)} %'
+                    ),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(label,
+                                style: TextStyle(
+                                    color: context.textPrimaryColor))),
+                        Text(valeur,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: context.textSecondaryColor)),
+                      ]),
+                    ),
+                  _effet(t(
+                      'Ces valeurs sont conservées mais n\'interviennent dans '
+                      'aucun calcul. Une compensation par module, un minimum de '
+                      'crédits ou une exclusion pour absences demandent un '
+                      'règlement validé par l\'établissement.')),
                 ],
               ),
             ),
@@ -193,6 +255,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
     );
   }
 
+  Widget _effet(String texte) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(texte,
+            style: TextStyle(
+                fontSize: 12, height: 1.4, color: context.textSecondaryColor)),
+      );
+
   Widget _repartition(List<(int, Color)> parts) => ExcludeSemantics(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -227,7 +296,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
   Widget _seuil(String label, double valeur, void Function(double) set) =>
       _curseur(
         label: label,
-        texte: '${valeur.toStringAsFixed(1)}/20',
+        texte: '${nombre(valeur)}/20',
         valeur: valeur.clamp(0, 20),
         max: 20,
         pas: 40,

@@ -3,105 +3,103 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/nombres.dart';
+import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
+import '../../../core/widgets/periode_widgets.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../services/calcul_service.dart';
 
-class PredictionScreen extends ConsumerWidget {
+/// « Objectifs et simulation » : ce que donnent les notes déjà saisies, et la
+/// note d'examen à viser. C'est un calcul, pas une prédiction.
+class PredictionScreen extends ConsumerStatefulWidget {
   const PredictionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PredictionScreen> createState() => _PredictionScreenState();
+}
+
+class _PredictionScreenState extends ConsumerState<PredictionScreen> {
+  /// Moyenne visée dans chaque matière, `null` pour le seuil de validation.
+  double? _objectif;
+
+  @override
+  Widget build(BuildContext context) {
+    final periode = ref.watch(periodeProvider);
     return Scaffold(
       backgroundColor: context.bgColor,
-      appBar: barreApp('Prédiction IA',
+      appBar: barreApp(t('Objectifs et simulation'),
           accueil: AppRoutes.dashboardEtudiant,
           actions: [
             TextButton(
               onPressed: () => context.ouvrir(AppRoutes.simulateur),
-              child: const Text('Simulateur',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(t('Simulateur'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
           ]),
       body: VueAsync(
-        valeur: ref.watch(releveProvider),
+        valeur: ref.watch(releveProvider(periode)),
         reessayer: () => ref.invalidate(mesNotesProvider),
-        contenu: (lignes) {
+        contenu: (releve) {
           final calcul = ref.watch(calculProvider);
-          final moyenne = calcul.moyenneGenerale(
-              lignes.map((l) => (l.moyenne, l.matiere.coefficient)));
-          if (moyenne == null) {
-            return EtatVide(
-              icone: Icons.auto_graph_rounded,
-              titre: 'Pas encore de note à analyser',
-              message: 'La prédiction s\'affichera dès votre première note. En '
-                  'attendant, testez des notes dans le simulateur.',
-              action: OutlinedButton(
-                onPressed: () => context.ouvrir(AppRoutes.simulateur),
-                child: const Text('Ouvrir le simulateur'),
-              ),
-            );
-          }
-          final config = ref.watch(configCalculProvider).requireValue;
-          final couleur = AppColors.noteColor(moyenne);
-          final seuil = config.seuilSemestre;
+          final moyenne = releve.moyenne;
+          final config = releve.config;
+          final vide = moyenne == null;
+          final objectif = _objectif ?? config.seuilMatiere;
           return ListView(
             padding: margesPage(context),
             children: [
-              BandeauPage(
-                gradient: degrade(
-                    HSLColor.fromColor(couleur).withLightness(0.36).toColor()),
-                child: Column(
-                  children: [
-                    const Text('Moyenne projetée avec vos notes actuelles',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white, fontSize: 13)),
-                    Text(moyenne.toStringAsFixed(2),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 48,
-                            letterSpacing: -2)),
-                    Text('sur 20 · ${calcul.getMention(moyenne, config)}',
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 15)),
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: moyenne / 20,
-                        backgroundColor: Colors.white.withAlpha(60),
-                        valueColor: const AlwaysStoppedAnimation(Colors.white),
-                        minHeight: 8,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text('Seuil du semestre : ${seuil.toStringAsFixed(1)}',
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 12)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              const TitreSection('Analyse par matière'),
-              const SizedBox(height: 12),
-              for (final l in lignes)
-                if (l.moyenne != null)
-                  _Analyse(
-                    ligne: l,
-                    seuil: config.seuilMatiere,
-                    examen: calcul.examenPourAtteindre(
-                        config.seuilMatiere, l.note, l.matiere, config),
+              const SelecteurPeriode(),
+              if (vide)
+                EtatVide(
+                  icone: Icons.auto_graph_rounded,
+                  titre: t('Pas encore de note à analyser'),
+                  message: t('Le calcul s\'affichera dès votre première note. '
+                      'En attendant, testez des notes dans le simulateur.'),
+                  action: OutlinedButton(
+                    onPressed: () => context.ouvrir(AppRoutes.simulateur),
+                    child: Text(t('Ouvrir le simulateur')),
                   ),
-              const SizedBox(height: 8),
-              BandeauInfo(
-                moyenne >= seuil
-                    ? 'Vous êtes sur la bonne voie. Concentrez-vous sur les '
-                        'matières en dessous de 12 pour améliorer votre mention.'
-                    : 'Votre moyenne est sous le seuil. Travaillez en priorité les '
-                        'matières signalées et parlez-en à vos enseignants.',
-                icone: Icons.lightbulb_rounded,
-              ),
+                )
+              else ...[
+                _Projection(releve: releve, moyenne: moyenne),
+                const SizedBox(height: 20),
+                TitreSection(t('Moyenne visée par matière')),
+                const SizedBox(height: 10),
+                ChoixPastilles<double?>(
+                  options: [
+                    (
+                      null,
+                      t('Seuil ({seuil})',
+                          {'seuil': nombre(config.seuilMatiere)})
+                    ),
+                    for (final v in const [10.0, 12.0, 14.0, 16.0])
+                      if (v > config.seuilMatiere) (v, nombre(v)),
+                  ],
+                  valeur: _objectif,
+                  onChange: (v) => setState(() => _objectif = v),
+                ),
+                const SizedBox(height: 12),
+                for (final l in releve.lignes)
+                  if (l.note != null && !l.note!.estVide)
+                    _Analyse(
+                      ligne: l,
+                      objectif: objectif,
+                      examen: calcul.viserExamen(
+                          objectif, l.note, l.matiere, config),
+                    ),
+                const SizedBox(height: 8),
+                BandeauInfo(
+                  t('Comment ce calcul est fait : chaque moyenne utilise '
+                      'uniquement les notes déjà saisies, pondérées par le '
+                      'barème de la scolarité. Pour la note à viser, un TD ou '
+                      'un TP pas encore saisi compte pour 0. Ce n\'est ni une '
+                      'probabilité ni une décision.'),
+                  icone: Icons.calculate_rounded,
+                ),
+              ],
             ],
           );
         },
@@ -110,23 +108,103 @@ class PredictionScreen extends ConsumerWidget {
   }
 }
 
+class _Projection extends ConsumerWidget {
+  final Releve releve;
+  final double moyenne;
+  const _Projection({required this.releve, required this.moyenne});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seuil = releve.config.seuilSemestre;
+    final saisies = releve.lignes.where((l) => l.moyenne != null).length;
+    return BandeauPage(
+      child: Column(
+        children: [
+          Text(
+              t('Moyenne avec vos notes actuelles · {periode}',
+                  {'periode': nomPeriode(releve.periode)}),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 13)),
+          Text(moyenneTexte(moyenne, seuil: seuil),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 48,
+                  fontFeatures: chiffresAlignes,
+                  letterSpacing: -2)),
+          Text(
+              t('sur 20 · {n} matière(s) notée(s) sur {total}',
+                  {'n': saisies, 'total': releve.lignes.length}),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 14)),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: moyenne / 20,
+              backgroundColor: Colors.white.withAlpha(60),
+              valueColor: const AlwaysStoppedAnimation(Colors.white),
+              minHeight: 8,
+            ),
+          ),
+          if (releve.periode != periodeAnnee) ...[
+            const SizedBox(height: 8),
+            Text(t('Seuil du semestre : {seuil}', {'seuil': nombre(seuil)}),
+                style: const TextStyle(color: Colors.white, fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Analyse extends StatelessWidget {
   final LigneNote ligne;
-  final double seuil;
-  final double? examen;
+  final double objectif;
+  final ObjectifExamen examen;
   const _Analyse(
-      {required this.ligne, required this.seuil, required this.examen});
+      {required this.ligne, required this.objectif, required this.examen});
+
+  String get _conseil {
+    final cible = {'objectif': nombre(objectif)};
+    return switch (examen.etat) {
+      EtatObjectif.dejaPasse when examen.manquantes.isNotEmpty => t(
+          'Examen déjà noté. Il manque : {notes}.',
+          {'notes': examen.manquantes.join(', ')}),
+      EtatObjectif.dejaPasse =>
+        CalculService.atteint(examen.moyenneObtenue!, objectif)
+            ? t('Examen déjà noté : {objectif} est atteint.', cible)
+            : t('Examen déjà noté : {objectif} n\'est pas atteint.', cible),
+      EtatObjectif.poidsNul => t('L\'examen ne compte pas dans cette matière.'),
+      EtatObjectif.dejaAtteint => t(
+          '{objectif} est déjà atteint, quelle que soit la note d\'examen.',
+          cible),
+      EtatObjectif.atteignable => t(
+            'Il faut {note}/20 à l\'examen pour atteindre {objectif} '
+            '(moyenne obtenue : {moyenne}).',
+            {
+              'note': examen.note!.toStringAsFixed(1),
+              'moyenne': moyenneTexte(examen.moyenneObtenue!, seuil: objectif),
+              ...cible,
+            }),
+      EtatObjectif.horsAtteinte =>
+        t('{objectif} est hors d\'atteinte avec l\'examen seul.', cible),
+      EtatObjectif.objectifInvalide =>
+        t('Un objectif ne peut pas dépasser 20.'),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final note = ligne.moyenne!;
-    final couleur = AppColors.noteColor(note);
-    final String? conseil = examen == null
-        ? (note < seuil ? 'Sous le seuil de validation' : null)
-        : examen! > 20
-            ? 'Seuil de ${seuil.toStringAsFixed(0)} hors d\'atteinte avec l\'examen seul'
-            : 'Il faut ${examen!.toStringAsFixed(1)}/20 à l\'examen pour valider';
-    final alerte = note < seuil || (examen ?? 0) > 10;
+    final n = ligne.note!;
+    final composantes = [
+      ('TD', n.td),
+      if (ligne.matiere.aTP) ('TP', n.tp),
+      (t('Examen'), n.examen),
+    ];
+    final alerte = examen.etat == EtatObjectif.horsAtteinte ||
+        (examen.etat == EtatObjectif.dejaPasse &&
+            !CalculService.atteint(examen.moyenneObtenue!, objectif));
     return Carte(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -143,29 +221,37 @@ class _Analyse extends StatelessWidget {
                         fontSize: 14,
                         color: context.textPrimaryColor)),
               ),
-              PastilleNote(note),
+              PastilleNote(ligne.moyenne),
             ],
           ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: note / 20,
-              backgroundColor: couleur.withAlpha(35),
-              valueColor: AlwaysStoppedAnimation(couleur),
-              minHeight: 6,
-            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (nom, valeur) in composantes)
+                Etiquette('$nom ${valeur == null ? '—' : nombre(valeur)}',
+                    couleur: valeur == null
+                        ? context.textSecondaryColor
+                        : AppColors.primary),
+            ],
           ),
-          if (conseil != null) ...[
-            const SizedBox(height: 8),
-            Text(conseil,
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: alerte
-                        ? context.encre(AppColors.danger)
-                        : context.textSecondaryColor)),
-          ],
+          const SizedBox(height: 8),
+          Text(_conseil,
+              style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  fontWeight: FontWeight.w500,
+                  color: alerte
+                      ? context.encre(AppColors.danger)
+                      : context.textPrimaryColor)),
+          if (examen.etat == EtatObjectif.atteignable &&
+              examen.manquantes.isNotEmpty)
+            Text(
+                t('Hypothèse : {notes} pas encore saisi, compté 0.',
+                    {'notes': examen.manquantes.join(', ')}),
+                style:
+                    TextStyle(fontSize: 12, color: context.textSecondaryColor)),
         ],
       ),
     );

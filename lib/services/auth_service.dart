@@ -4,7 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../core/l10n/langue.dart';
 import '../models/user_model.dart';
+import 'publication_service.dart';
 
 /// Erreur d'authentification formulée pour l'utilisateur.
 class AuthErreur implements Exception {
@@ -18,6 +20,7 @@ class AuthErreur implements Exception {
 /// Traduit les erreurs techniques en messages compréhensibles.
 String messageErreur(Object erreur) {
   if (erreur is AuthErreur) return erreur.message;
+  if (erreur is PublicationRefusee) return _messagePublication(erreur);
   if (erreur is TimeoutException) {
     return 'Le serveur ne répond pas. Vérifiez votre connexion.';
   }
@@ -48,6 +51,25 @@ String messageErreur(Object erreur) {
   }
   return 'Une erreur inattendue est survenue.';
 }
+
+String _messagePublication(PublicationRefusee erreur) => switch (erreur) {
+      MotifRequis() =>
+        t('Des résultats sont déjà publiés. Indiquez un motif pour les rectifier.'),
+      VersionDepassee(:final version) => t(
+          'La version {n} vient d\'être publiée par un autre agent. Vérifiez le '
+          'nouvel aperçu avant de continuer.',
+          {'n': version}),
+      PublicationInachevee(:final publication) => t(
+          'Une publication commencée par {nom} n\'est pas terminée. Vérifiez '
+          'qu\'elle n\'est plus en cours avant de la reprendre.',
+          {'nom': publication.auteurNom}),
+      PublicationReprise() =>
+        t('Un autre agent a repris cette publication. Rien n\'a été publié ici.'),
+      DepotIncomplet(:final recus, :final attendus) => t(
+          'Seuls {recus} résultats sur {attendus} ont été reçus. Rien n\'est '
+          'visible des étudiants : reprenez la publication.',
+          {'recus': recus, 'attendus': attendus}),
+    };
 
 class AuthService {
   final FirebaseAuth _auth;

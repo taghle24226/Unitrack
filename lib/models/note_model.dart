@@ -12,6 +12,10 @@ class NoteModel {
   final double? moyenne;
   final DateTime? updatedAt;
 
+  /// Année universitaire (« 2026-2027 »). Vide pour les notes enregistrées
+  /// avant l'ajout de ce champ : voir `notesDePeriode`.
+  final String anneeUniv;
+
   const NoteModel({
     required this.id,
     required this.etudiantId,
@@ -21,7 +25,12 @@ class NoteModel {
     this.examen,
     this.moyenne,
     this.updatedAt,
+    this.anneeUniv = '',
   });
+
+  /// Sans année, l'identifiant est celui des anciennes versions.
+  static String idDoc(String matiereId, String uid, [String annee = '']) =>
+      annee.isEmpty ? '${matiereId}_$uid' : '${matiereId}_${uid}_$annee';
 
   bool get estVide => td == null && tp == null && examen == null;
 
@@ -35,6 +44,7 @@ class NoteModel {
       examen: lireDouble(map['examen']),
       moyenne: lireDouble(map['moyenne']),
       updatedAt: lireDate(map['updatedAt']),
+      anneeUniv: map['anneeUniv'] ?? '',
     );
   }
 
@@ -45,6 +55,7 @@ class NoteModel {
         if (tp != null) 'tp': tp,
         if (examen != null) 'examen': examen,
         if (moyenne != null) 'moyenne': moyenne,
+        if (anneeUniv.isNotEmpty) 'anneeUniv': anneeUniv,
         if (updatedAt != null) 'updatedAt': Timestamp.fromDate(updatedAt!),
       };
 }
