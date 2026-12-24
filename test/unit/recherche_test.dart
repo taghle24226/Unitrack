@@ -9,6 +9,7 @@ import 'package:uni_track/services/recherche/encodeur.dart';
 import 'package:uni_track/services/recherche/index_hybride.dart';
 import 'package:uni_track/services/recherche/index_lexical.dart';
 import 'package:uni_track/services/recherche/modele_e5_appareil.dart';
+import 'package:uni_track/services/recherche/normalisation.dart';
 import 'package:uni_track/services/recherche/passage.dart';
 import 'package:uni_track/services/recherche/tokeniseur_e5.dart';
 
@@ -54,6 +55,12 @@ void main() {
       expect(p.every((x) => x.page == null), isTrue);
       expect(p.map((x) => x.texte).join(' ').replaceAll(RegExp(r'\s+'), ' '),
           texte.trim());
+    });
+
+    test('texte de PDF : lettres arabes et ligatures, exposants intacts', () {
+      // « سلام » en formes dessinées, puis une ligature et un exposant.
+      expect(texteDePdf('\ufeb3\ufefc\ufee1 de\ufb01ni en O(n²)\u200f'),
+          'سلام de\u0066\u0069ni en O(n²)');
     });
 
     test('document scanné : aucune page n\'a de texte', () {
