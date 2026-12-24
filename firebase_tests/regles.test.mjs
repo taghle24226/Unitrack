@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import {
@@ -7,7 +8,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   Timestamp, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query,
-  setDoc, updateDoc, where, writeBatch,
+  runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { ref, uploadBytes } from 'firebase/storage';
 
@@ -49,6 +50,7 @@ beforeEach(async () => {
       'utilisateurs/prof2': compte('prof2', 'enseignant'),
       'utilisateurs/attente': compte('attente', 'enseignant', { compteValide: false }),
       'utilisateurs/admin': compte('admin', 'scolarite'),
+      'utilisateurs/admin2': compte('admin2', 'scolarite'),
       'matieres/algo': { nom: 'Algo', enseignantId: 'prof', promoId: 'RSS_L2', credits: 4, coefficient: 2 },
       'matieres/algoL3': { nom: 'Algo L3', enseignantId: 'prof2', promoId: 'RSS_L3', credits: 4, coefficient: 2 },
       'cours/pub': { matiereId: 'algo', enseignantId: 'prof', titre: 'A', contenu: 'x', statut: 'publie' },
@@ -145,6 +147,28 @@ describe('Rendus', () => {
   });
 });
 
+describe('Heure de dépôt', () => {
+  const envoyer = (autres) => setDoc(doc(base('lea'), 'rendus/d1_lea'), rendu('lea', autres));
+  test('l’heure du serveur est acceptée avec sa mention', async () => {
+    await accepte(envoyer({ rendusAt: serverTimestamp(), horodatage: 'serveur', deposeLocalAt: Timestamp.fromMillis(0) }));
+    const r = (await getDoc(doc(base('prof'), 'rendus/d1_lea'))).data();
+    assert.ok(Math.abs(r.rendusAt.toMillis() - Date.now()) < 60000);
+    assert.equal(r.deposeLocalAt.toMillis(), 0);
+  });
+  test('une heure d’appareil ne se fait pas passer pour celle du serveur', async () => {
+    await refuse(envoyer({ rendusAt: Timestamp.fromMillis(Date.now() - 3600e3), horodatage: 'serveur' }));
+    await refuse(envoyer({ horodatage: 'certifié' }));
+  });
+  test('une version précédente dépose encore, sans la mention', () => accepte(envoyer({})));
+  test('renvoyer deux fois ne crée qu’un rendu', async () => {
+    const r = { rendusAt: serverTimestamp(), horodatage: 'serveur' };
+    await accepte(envoyer(r));
+    await accepte(envoyer(r));
+    const liste = await getDocs(query(collection(base('prof'), 'rendus'), where('enseignantId', '==', 'prof')));
+    assert.equal(liste.size, 1);
+  });
+});
+
 describe('Notes, absences, résultats', () => {
   test('l’étudiant lit ses notes seulement', async () => {
     const notes = (uid, e) => getDocs(query(collection(base(uid), 'notes'), where('etudiantId', '==', e)));
@@ -180,11 +204,151 @@ describe('Notes, absences, résultats', () => {
     await accepte(liste(where('publie', '==', true)));
     await refuse(liste());
   });
-  test('seule la scolarité publie', async () => {
-    const r = { etudiantId: 'lea', anneeUniv: '2025-2026', semestre: 'S1', moyenneGenerale: 12, publie: true };
-    await accepte(setDoc(doc(base('admin'), 'resultats/2025-2026_S1_lea'), r));
-    await refuse(setDoc(doc(base('prof'), 'resultats/2025-2026_S1_lea'), r));
-    await refuse(setDoc(doc(base('lea'), 'resultats/2025-2026_S1_lea'), r));
+  test('seule la scolarité publie (format des versions précédentes)', async () => {
+    const r = { etudiantId: 'lea', anneeUniv: '2026-2027', semestre: 'S1', moyenneGenerale: 12, publie: true };
+    await refuse(setDoc(doc(base('prof'), 'resultats/2026-2027_S1_lea'), r));
+    await refuse(setDoc(doc(base('lea'), 'resultats/2026-2027_S1_lea'), r));
+    await accepte(setDoc(doc(base('admin'), 'resultats/2026-2027_S1_lea'), r));
+  });
+  test('un résultat publié n’est jamais remplacé en silence', async () => {
+    const chemin = 'resultats/2025-2026_S1_lea';
+    const r = { etudiantId: 'lea', anneeUniv: '2025-2026', semestre: 'S1', moyenneGenerale: 19, publie: true };
+    await refuse(setDoc(doc(base('admin'), chemin), r));
+    await refuse(updateDoc(doc(base('admin'), chemin), { moyenneGenerale: 19 }));
+    await refuse(deleteDoc(doc(base('admin'), chemin)));
+  });
+  test('la même matière sur deux années garde deux notes', async () => {
+    const db = base('prof');
+    const n = (annee) => ({ etudiantId: 'lea', matiereId: 'algo', anneeUniv: annee, td: 9, updatedAt: serverTimestamp() });
+    await accepte(setDoc(doc(db, 'notes/algo_lea_2025-2026'), n('2025-2026')));
+    await accepte(setDoc(doc(db, 'notes/algo_lea_2026-2027'), n('2026-2027')));
+    await refuse(setDoc(doc(db, 'notes/algo_lea_2026-2027'), n('2025-2026')));
+    await refuse(setDoc(doc(db, 'notes/algo_lea'), n('2026-2027')));
+    await refuse(setDoc(doc(db, 'notes/algo_lea_hier'), n('hier')));
+  });
+});
+
+describe('Publication des résultats', () => {
+  const ID = '2026-2027_S1_RSS_L2';
+  const avecBase = (uid, f) => f(base(uid));
+  const dossier = (uid, autres = {}) => ({
+    anneeUniv: '2026-2027', semestre: 'S1', promoId: 'RSS_L2', version: 1, versionFinale: 0,
+    etat: 'preparation', jeton: `jeton-${uid}`, total: 2, auteurId: uid, auteurNom: `${uid} Test`,
+    motif: '', debutAt: serverTimestamp(), ...autres,
+  });
+  const resultat = (etudiantId, version, autres = {}) => ({
+    etudiantId, anneeUniv: '2026-2027', semestre: 'S1', moyenneGenerale: 12, mention: 'Assez Bien',
+    statut: 'Admis', publie: true, verrouille: true, publicationId: ID, version,
+    publieAt: serverTimestamp(), ...autres,
+  });
+  const ouvrir = (uid, autres) => setDoc(doc(base(uid), `publications/${ID}`), dossier(uid, autres));
+  const deposer = (uid, version, etudiants, jeton = `jeton-${uid}`) => {
+    const db = base(uid);
+    const lot = writeBatch(db);
+    for (const e of etudiants) {
+      lot.set(doc(db, `publications/${ID}/versions/${version}/resultats/${e}`), { ...resultat(e, version), jeton });
+    }
+    return lot.commit();
+  };
+  const valider = (uid, version, etudiants, autres = {}) => avecBase(uid, (db) => runTransaction(db, async (tx) => {
+    const ref = doc(db, `publications/${ID}`);
+    await tx.get(ref);
+    for (const e of etudiants) tx.set(doc(db, `resultats/2026-2027_S1_${e}`), resultat(e, version, autres));
+    tx.update(ref, { etat: 'finale', versionFinale: version, valideeAt: serverTimestamp() });
+  }));
+  const vusPar = async (uid) => (await getDocs(query(collection(base(uid), 'resultats'),
+    where('etudiantId', '==', uid), where('publie', '==', true), where('anneeUniv', '==', '2026-2027')))).docs.map((d) => d.data());
+  const entete = (uid, version) => setDoc(doc(base(uid), `publications/${ID}/versions/${version}`),
+    { etat: 'preparation', jeton: `jeton-${uid}`, total: 2, auteurId: uid, auteurNom: `${uid} Test`, motif: '', debutAt: serverTimestamp() });
+
+  test('dépôt invisible, puis visible d’un coup', async () => {
+    await accepte(ouvrir('admin'));
+    await accepte(entete('admin', 1));
+    await accepte(deposer('admin', 1, ['lea', 'karim']));
+    assert.equal((await vusPar('lea')).length, 0);
+    await refuse(getDoc(doc(base('lea'), `publications/${ID}/versions/1/resultats/lea`)));
+    await refuse(getDoc(doc(base('lea'), `publications/${ID}`)));
+    await accepte(valider('admin', 1, ['lea', 'karim']));
+    assert.equal((await vusPar('lea'))[0].version, 1);
+  });
+
+  test('401 résultats : panne entre deux lots, reprise, puis validation', async () => {
+    const tous = Array.from({ length: 401 }, (_, i) => (i === 0 ? 'lea' : `e${i}`));
+    await accepte(ouvrir('admin', { total: 401 }));
+    await accepte(deposer('admin', 1, tous.slice(0, 400)));
+    // Panne : le second lot n’est jamais parti. Rien n’est visible, et le
+    // dossier reste « preparation ».
+    assert.equal((await vusPar('lea')).length, 0);
+    assert.equal((await getDoc(doc(base('admin2'), `publications/${ID}`))).data().etat, 'preparation');
+    // Un autre agent reprend ; l’ancien ne peut plus rien écrire ni valider.
+    await accepte(ouvrir('admin2', { total: 401 }));
+    await refuse(deposer('admin', 1, tous.slice(400)));
+    await refuse(valider('admin', 1, tous));
+    await accepte(deposer('admin2', 1, tous.slice(0, 400)));
+    await accepte(deposer('admin2', 1, tous.slice(400)));
+    await accepte(valider('admin2', 1, tous));
+    assert.equal((await vusPar('lea')).length, 1);
+    const publies = await getDocs(query(collection(base('admin'), 'resultats'), where('anneeUniv', '==', '2026-2027')));
+    assert.equal(publies.size, 401);
+  });
+
+  test('deux agents au même instant : un seul obtient le dossier', async () => {
+    const reserver = (uid) => avecBase(uid, (db) => runTransaction(db, async (tx) => {
+      const ref = doc(db, `publications/${ID}`);
+      if ((await tx.get(ref)).exists()) throw new Error('déjà réservé');
+      tx.set(ref, dossier(uid));
+    }));
+    const issues = await Promise.allSettled([reserver('admin'), reserver('admin2')]);
+    assert.deepEqual(issues.map((i) => i.status).sort(), ['fulfilled', 'rejected']);
+  });
+
+  test('une version validée est figée', async () => {
+    await ouvrir('admin'); await entete('admin', 1); await deposer('admin', 1, ['lea', 'karim']); await valider('admin', 1, ['lea', 'karim']);
+    await refuse(deposer('admin', 1, ['lea']));
+    await refuse(entete('admin', 1));
+    await refuse(setDoc(doc(base('admin'), 'resultats/2026-2027_S1_lea'), resultat('lea', 1, { moyenneGenerale: 20 })));
+    await refuse(setDoc(doc(base('admin'), 'resultats/2026-2027_S1_lea'), resultat('lea', 2, { moyenneGenerale: 20 })));
+  });
+
+  test('rectifier exige un motif et garde l’ancienne version', async () => {
+    await ouvrir('admin'); await entete('admin', 1); await deposer('admin', 1, ['lea']); await valider('admin', 1, ['lea']);
+    const v2 = { version: 2, versionFinale: 1, jeton: 'jeton-admin2' };
+    await refuse(ouvrir('admin2', v2));
+    await refuse(ouvrir('admin2', { ...v2, version: 3, motif: 'Erreur de saisie' }));
+    await refuse(ouvrir('admin2', { ...v2, auteurNom: 'Quelqu’un d’autre', motif: 'Erreur de saisie' }));
+    await refuse(ouvrir('admin2', { ...v2, debutAt: Timestamp.fromMillis(0), motif: 'Erreur de saisie' }));
+    await accepte(ouvrir('admin2', { ...v2, motif: 'Erreur de saisie' }));
+    assert.equal((await vusPar('lea'))[0].version, 1);
+    await accepte(deposer('admin2', 2, ['lea']));
+    await accepte(valider('admin2', 2, ['lea'], { moyenneGenerale: 14 }));
+    assert.equal((await vusPar('lea'))[0].moyenneGenerale, 14);
+    const v1 = await getDoc(doc(base('admin'), `publications/${ID}/versions/1/resultats/lea`));
+    assert.equal(v1.data().moyenneGenerale, 12);
+  });
+
+  test('l’heure de publication est celle du serveur', async () => {
+    await ouvrir('admin'); await deposer('admin', 1, ['lea']);
+    await refuse(valider('admin', 1, ['lea'], { publieAt: Timestamp.fromMillis(0) }));
+  });
+
+  test('les anciens résultats entrent dans l’historique avant d’être rectifiés', async () => {
+    const ancien = { etudiantId: 'lea', anneeUniv: '2026-2027', semestre: 'S1', moyenneGenerale: 9, publie: true };
+    await accepte(setDoc(doc(base('admin'), 'resultats/2026-2027_S1_lea'), ancien));
+    await accepte(ouvrir('admin', { version: 2, versionFinale: 1, motif: 'Note corrigée' }));
+    const v1 = `publications/${ID}/versions/1`;
+    await accepte(setDoc(doc(base('admin'), `${v1}/resultats/lea`), ancien));
+    await accepte(setDoc(doc(base('admin'), v1), { etat: 'finale', origine: 'anterieure', total: 1 }));
+    await refuse(setDoc(doc(base('admin'), `${v1}/resultats/lea`), { ...ancien, moyenneGenerale: 20 }));
+    await accepte(deposer('admin', 2, ['lea']));
+    await accepte(valider('admin', 2, ['lea']));
+    assert.equal((await vusPar('lea'))[0].version, 2);
+  });
+
+  test('ni l’enseignant ni l’étudiant ne publient', async () => {
+    for (const uid of ['prof', 'lea', 'attente']) {
+      await refuse(ouvrir(uid));
+      await refuse(getDoc(doc(base(uid), `publications/${ID}`)));
+    }
   });
 });
 

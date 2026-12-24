@@ -142,6 +142,10 @@ service cloud.firestore {
           && r.etudiantNom == monNom()
           && r.statut == 'rendu'
           && r.rendusAt is timestamp && r.rendusAt <= request.time + duration.value(5, 'm')
+          // « serveur » garantit l'heure de réception. Sans cette mention
+          // (anciennes versions), l'heure est celle déclarée par l'appareil.
+          && (!('horodatage' in r) || (r.horodatage == 'serveur' && r.rendusAt == request.time))
+          && (!('deposeLocalAt' in r) || r.deposeLocalAt is timestamp)
           && r.get('texte', '').size() <= 20000
           && !r.keys().hasAny(['note', 'feedback', 'corrigeAt']);
       }
@@ -160,9 +164,13 @@ service cloud.firestore {
     match /notes/{id} {
       function saisie() {
         let n = request.resource.data;
+        // Sans année : identifiant des versions précédentes, toujours accepté.
         return enseigne(n.matiereId)
-          && id == n.matiereId + '_' + n.etudiantId
-          && n.keys().hasOnly(['etudiantId', 'matiereId', 'td', 'tp', 'examen', 'moyenne', 'updatedAt'])
+          && (!('anneeUniv' in n)
+              ? id == n.matiereId + '_' + n.etudiantId
+              : (n.anneeUniv.matches('[0-9]{4}-[0-9]{4}')
+                 && id == n.matiereId + '_' + n.etudiantId + '_' + n.anneeUniv))
+          && n.keys().hasOnly(['etudiantId', 'matiereId', 'anneeUniv', 'td', 'tp', 'examen', 'moyenne', 'updatedAt'])
           && note(n.get('td', 0)) && note(n.get('tp', 0)) && note(n.get('examen', 0));
       }
       allow read: if (valide() && resource.data.etudiantId == uid())
@@ -180,13 +188,98 @@ service cloud.firestore {
       allow delete: if enseigne(resource.data.matiereId);
     }
 
+    // ── Publication des résultats ───────────────────────────────────────────
+    //
+    // Un résultat publié ne change que par la validation d'une nouvelle version
+    // complète. `publications/{année_semestre_promo}` porte l'état ; ses
+    // versions gardent l'auteur, le motif et l'heure du serveur.
     match /resultats/{id} {
+      function r() { return request.resource.data; }
+      function dossier() {
+        return /databases/$(database)/documents/publications/$(r().publicationId);
+      }
+      function valable() {
+        return scolarite()
+          && id == r().anneeUniv + '_' + r().semestre + '_' + r().etudiantId
+          && note(r().moyenneGenerale);
+      }
+      // Écrit dans la transaction qui rend la version finale, et nulle part
+      // ailleurs.
+      function versionValidee() {
+        let avant = get(dossier()).data;
+        let apres = getAfter(dossier()).data;
+        return avant.etat == 'preparation' && apres.etat == 'finale'
+          && apres.auteurId == uid()
+          && apres.anneeUniv == r().anneeUniv && apres.semestre == r().semestre
+          && r().version == apres.version
+          && r().publie == true
+          && r().publieAt == request.time;
+      }
       allow read: if scolarite()
         || (valide() && resource.data.etudiantId == uid() && resource.data.publie == true);
-      allow create, update: if scolarite()
-        && id == request.resource.data.anneeUniv + '_' + request.resource.data.semestre
-             + '_' + request.resource.data.etudiantId
-        && note(request.resource.data.moyenneGenerale);
+      // Première publication par une version antérieure de l'application :
+      // acceptée. Elle ne peut plus remplacer un résultat existant.
+      allow create: if valable()
+        && (!('publicationId' in r()) || versionValidee());
+      allow update: if valable()
+        && 'publicationId' in r() && versionValidee()
+        && r().version > resource.data.get('version', 1);
+    }
+
+    match /publications/{id} {
+      function p() { return request.resource.data; }
+      function preparation() {
+        return id == p().anneeUniv + '_' + p().semestre + '_' + p().promoId
+          && p().etat == 'preparation'
+          && p().auteurId == uid() && p().auteurNom == monNom()
+          && p().debutAt == request.time
+          && texte(p().jeton, 100)
+          && p().total is int && p().total > 0
+          && p().version == p().versionFinale + 1
+          // Remplacer une version visible demande un motif.
+          && (p().versionFinale == 0 || texte(p().motif, 1000));
+      }
+      allow read: if scolarite();
+      allow create: if scolarite() && preparation() && p().versionFinale in [0, 1];
+      allow update: if scolarite() && (
+        // Rectification, ou reprise d'une publication interrompue.
+        (preparation() && inchange('versionFinale') && p().jeton != resource.data.jeton)
+        // Validation par l'agent qui a déposé tous les résultats.
+        || (resource.data.etat == 'preparation' && p().etat == 'finale'
+          && resource.data.auteurId == uid()
+          && modifies().hasOnly(['etat', 'versionFinale', 'valideeAt'])
+          && p().versionFinale == resource.data.version
+          && p().valideeAt == request.time));
+
+      match /versions/{version} {
+        function dossier() {
+          return get(/databases/$(database)/documents/publications/$(id)).data;
+        }
+        // Seule la version en préparation est modifiable, par son auteur.
+        function enCours() {
+          return scolarite() && dossier().etat == 'preparation'
+            && dossier().auteurId == uid()
+            && version == string(dossier().version);
+        }
+        // Copie de ce qui avait été publié avant l'historique.
+        function reprise() {
+          return scolarite() && dossier().etat == 'preparation'
+            && dossier().auteurId == uid()
+            && version == '1' && dossier().version == 2;
+        }
+        allow read: if scolarite();
+        allow create: if (enCours() && request.resource.data.jeton == dossier().jeton)
+          || (reprise() && request.resource.data.origine == 'anterieure');
+        allow update: if enCours() && request.resource.data.jeton == dossier().jeton;
+
+        match /resultats/{etudiantId} {
+          allow read: if scolarite();
+          allow create, update: if (enCours() && request.resource.data.jeton == dossier().jeton)
+            // La copie se ferme dès que l'en-tête de la version 1 existe.
+            || (reprise() && !exists(/databases/$(database)/documents/publications/$(id)/versions/1));
+          allow delete: if enCours();
+        }
+      }
     }
 
     // ── Messagerie d'une promotion ──────────────────────────────────────────
