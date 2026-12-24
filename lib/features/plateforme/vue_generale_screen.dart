@@ -107,6 +107,7 @@ class VueGeneraleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => PageConsole(
+        racine: true,
         titre: t('Vue générale'),
         contenu: (context) {
           final p =

@@ -356,8 +356,9 @@ class Universites {
   const Universites(this.a, this.b, this.demande, this.base, this.reponses);
 
   static Future<Universites> charger() async {
-    final f = jsonDecode(
-        File('test/donnees/plateforme.json').readAsStringSync()) as Map;
+    final f =
+        jsonDecode(File('test/donnees/plateforme.json').readAsStringSync())
+            as Map;
     Object? lire(Object? v) => switch (v) {
           {r'$date': final int ms} => Timestamp.fromMillisecondsSinceEpoch(ms),
           final Map m => {

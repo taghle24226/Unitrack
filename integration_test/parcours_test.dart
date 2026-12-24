@@ -14,9 +14,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:uni_track/core/config/app_config.dart';
 import 'package:uni_track/core/constants/app_routes.dart';
 import 'package:uni_track/core/providers/donnees_providers.dart';
+import 'package:uni_track/core/providers/firebase_providers.dart';
 import 'package:uni_track/core/providers/settings_provider.dart';
 import 'package:uni_track/core/router.dart';
+import 'package:uni_track/core/widgets/fichiers.dart';
 import 'package:uni_track/core/widgets/ui.dart';
+import 'package:uni_track/features/auth/providers/session_provider.dart';
 import 'package:uni_track/features/recherche/lecteur_pdf_screen.dart';
 import 'package:uni_track/main.dart' as app;
 
@@ -37,6 +40,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
       if (f.evaluate().isNotEmpty) return;
     }
+    // L'écran au moment de l'échec dit souvent pourquoi.
+    await binding.takeScreenshot('echec');
     fail('Introuvable après $secondes s : $f');
   }
 
@@ -63,7 +68,8 @@ void main() {
 
   Future<void> toucher(WidgetTester t, Finder f) async {
     await attendre(t, f);
-    await t.ensureVisible(f.first);
+    // Au milieu : en haut, la barre translucide recouvrirait la cible.
+    await Scrollable.ensureVisible(t.element(f.first), alignment: 0.5);
     // Le clavier qui se ferme déplace la cible : attendre qu'elle s'arrête.
     for (var i = 0; i < 20; i++) {
       final avant = t.getCenter(f.first);
@@ -133,10 +139,43 @@ void main() {
     await toucher(t, find.text(choix).hitTestable().last);
   }
 
+  /// Dossier de l'établissement ouvert dans l'application.
+  String etab(WidgetTester t) =>
+      'institutions/${conteneur(t).read(institutionIdProvider)}';
+
   /// Document relu sur le serveur, jamais dans le cache.
-  Future<Map<String, dynamic>?> serveur(String chemin) async =>
+  Future<Map<String, dynamic>?> lire(String chemin) async =>
       (await db.doc(chemin).get(const GetOptions(source: Source.server)))
           .data();
+
+  /// Dernier code « envoyé » par l'émulateur Auth.
+  Future<String> codeRecu() async {
+    final r = await http.get(
+        Uri.parse('http://${AppConfig.hoteEmulateurs}:9099/emulator/v1/'
+            'projects/unitrack-2026/verificationCodes'),
+        headers: {'Authorization': 'Bearer owner'});
+    final codes = (jsonDecode(r.body) as Map)['verificationCodes'] as List;
+    return (codes.last as Map)['code'] as String;
+  }
+
+  /// Choisit un établissement dans « Mes établissements ».
+  Future<void> entrer(
+      WidgetTester t, String nom, String espace, String accueil) async {
+    if (chemin(t) != AppRoutes.etablissements) {
+      conteneur(t).read(routerProvider).go(AppRoutes.etablissements);
+      await patienter(t);
+    }
+    await toucher(
+        t,
+        find.descendant(
+            of: find.ancestor(of: find.text(nom), matching: find.byType(Carte)),
+            matching: find.text(espace)));
+    for (var i = 0; i < 100 && chemin(t) != accueil; i++) {
+      await patienter(t, 1);
+    }
+    expect(chemin(t), accueil);
+    await patienter(t, 10);
+  }
 
   /// Ouvre chaque écran, vérifie l'absence d'erreur, capture et revient.
   Future<void> visiter(
@@ -163,7 +202,7 @@ void main() {
     }
   }
 
-  testWidgets('les trois rôles, de bout en bout', (t) async {
+  testWidgets('deux universités et la console, de bout en bout', (t) async {
     expect(AppConfig.emulateurs, isTrue,
         reason: 'Lancer avec --dart-define=USE_FIREBASE_EMULATORS=true');
     await app.main();
@@ -176,11 +215,71 @@ void main() {
     await capture(t, '01_connexion');
 
     // ─── Mauvais mot de passe : message clair ───
-    await connecter(t, 'etudiant', '', motDePasse: 'mauvais-mot');
+    // Même compte que l'essai suivant : sur le web, le formulaire du navigateur
+    // garde l'adresse saisie par le test et la remettrait.
+    await connecter(t, 'proprietaire', '', motDePasse: 'mauvais-mot');
     await attendre(t, find.textContaining('incorrect'));
+
+    // ─── Console du propriétaire : second facteur, puis virement validé ───
+    await connecter(t, 'proprietaire', '');
+    await attendre(t, find.text('Double authentification'), secondes: 40);
+    await t.enterText(
+        find.widgetWithText(TextField, 'Code').last, await codeRecu());
+    await toucher(t, find.text('Confirmer'));
+    for (var i = 0; i < 200 && chemin(t) != AppRoutes.console; i++) {
+      await patienter(t, 1);
+    }
+    expect(chemin(t), AppRoutes.console);
+    await patienter(t, 20);
+    await capture(t, '40_console_vue_generale');
+    await visiter(t, '41_console', {
+      'etablissements': AppRoutes.consoleEtablissements,
+      'offres': AppRoutes.consoleOffres,
+      'facturation': AppRoutes.consoleFacturation,
+      'assistance': AppRoutes.consoleAssistance,
+      'parametres': AppRoutes.consoleParametres,
+    });
+    final virements = await db
+        .collection('plateforme/v1/paiements')
+        .where('statut', isEqualTo: 'declare')
+        .get(const GetOptions(source: Source.server));
+    final virement = virements.docs.single;
+    await ouvrir(t, '/platform/facturation/${virement['factureId']}');
+    await toucher(t, find.byTooltip('Plus d\'actions'));
+    await toucher(t, find.text('Valider l\'encaissement'));
+    await saisir(t, 'Montant lu sur le relevé', '120000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await capture(t, '42_console_encaissement');
+    await toucher(
+        t, find.widgetWithText(GradientButton, 'Valider l\'encaissement'));
+    for (var i = 0;
+        i < 30 && (await lire(virement.reference.path))!['statut'] != 'valide';
+        i++) {
+      await patienter(t, 5);
+    }
+    final facture =
+        (await lire('plateforme/v1/factures/${virement['factureId']}'))!;
+    expect((facture['statut'], facture['solde']), ('payee', 0));
+    // Le règlement a ouvert l'espace, une seule fois.
+    final contrat =
+        (await lire('plateforme/v1/contrats/${facture['contratId']}'))!;
+    expect((await lire('institutions/${contrat['institutionId']}'))!['acces'],
+        'complet');
+    await capture(t, '43_console_facture_reglee');
+    await revenir(t, AppRoutes.console);
+    // Aucun dossier d'étudiant, même pour le propriétaire.
+    await expectLater(
+        db
+            .collection('institutions/${contrat['institutionId']}/inscriptions')
+            .get(const GetOptions(source: Source.server)),
+        throwsA(isA<FirebaseException>()));
+    await deconnecter(t);
 
     // ─── Étudiant ───
     await connecter(t, 'etudiant', AppRoutes.dashboardEtudiant);
+    final universiteA = etab(t);
+    Future<Map<String, dynamic>?> serveur(String chemin) =>
+        lire('$universiteA/$chemin');
     await attendre(t, find.textContaining('Prochain cours'));
     await capture(t, '02_etudiant_accueil');
     await visiter(t, '03_etudiant', {
@@ -199,7 +298,28 @@ void main() {
       'notifications': AppRoutes.notifications,
       'profil': AppRoutes.profil,
       'reglages': AppRoutes.settings,
+      'classes': AppRoutes.classesEtudiant,
+      'demarches': AppRoutes.demarches,
     });
+
+    // La classe : cinq onglets, sans erreur.
+    final classe =
+        conteneur(t).read(currentUserProvider).requireValue!.classes.single;
+    await ouvrir(t, '${AppRoutes.classesEtudiant}/$classe');
+    for (final onglet in [
+      'Fil', 'Travaux', 'Participants', 'Notes', 'Ressources' //
+    ]) {
+      await toucher(t, find.widgetWithText(Tab, onglet));
+      await patienter(t, 10);
+      expect(find.text('Chargement impossible'), findsNothing, reason: onglet);
+      expect(t.takeException(), isNull, reason: onglet);
+      await capture(t, '08_classe_${onglet.toLowerCase()}');
+    }
+    // La publication programmée n'est pas encore visible.
+    await toucher(t, find.widgetWithText(Tab, 'Fil'));
+    await attendre(t, find.textContaining('Bienvenue dans la classe'));
+    expect(find.textContaining('Correction du TP 1'), findsNothing);
+    await revenir(t, AppRoutes.dashboardEtudiant);
 
     // Recherche dans un vrai PDF : la page citée s'ouvre.
     await ouvrir(t, AppRoutes.recherche);
@@ -242,20 +362,23 @@ void main() {
     await attendre(t, find.text('Modifier mon rendu'));
     await capture(t, '04_etudiant_devoir_rendu');
     final rendu = await db
-        .doc('rendus/td2_etudiant')
+        .doc('$universiteA/rendus/td2_etudiant')
         .get(const GetOptions(source: Source.server));
     expect(rendu['texte'], 'Quatre sous-réseaux en /26.');
     await t.binding.handlePopRoute();
     await patienter(t);
 
-    // Pièce jointe : envoi et relecture dans Storage.
-    final adresse = await conteneur(t).read(repositoryProvider).envoyerFichier(
+    // Pièce jointe : dépôt, puis relecture par le lien court du serveur.
+    final piece = await conteneur(t).read(repositoryProvider).envoyerFichier(
           dossier: 'rendus',
           uid: 'etudiant',
           octets: utf8.encode('fichier fictif'),
           nom: 'note demo.txt',
         );
-    expect((await http.get(Uri.parse(adresse))).body, 'fichier fictif');
+    expect(piece, startsWith('$universiteA/rendus/etudiant/'));
+    final lien =
+        await adresseFichier(conteneur(t).read(backendProvider), piece);
+    expect((await http.get(lien)).body, 'fichier fictif');
 
     // Hors connexion : le message s'affiche, puis part au retour du réseau.
     conteneur(t).read(routerProvider).push('/chat/promo_RSS_L2');
@@ -269,7 +392,7 @@ void main() {
     await db.enableNetwork();
     await db.waitForPendingWrites();
     final recu = await db
-        .collection('salles/promo_RSS_L2/messages')
+        .collection('$universiteA/salles/promo_RSS_L2/messages')
         .where('salleId', isEqualTo: 'promo_RSS_L2')
         .get(const GetOptions(source: Source.server));
     expect(recu.docs.map((d) => d['texte']), contains('Envoyé hors connexion'));
@@ -292,7 +415,24 @@ void main() {
     await deconnecter(t);
 
     // ─── Enseignant ───
-    await connecter(t, 'enseignant', AppRoutes.dashboardEnseignant);
+    // Deux établissements : l'application demande lequel, puis n'ouvre que lui.
+    await connecter(t, 'enseignant', AppRoutes.etablissements);
+    await capture(t, '09_enseignant_etablissements');
+    await entrer(t, 'Université Fictive B', 'Espace enseignant',
+        AppRoutes.dashboardEnseignant);
+    final universiteB = etab(t);
+    expect(universiteB, isNot(universiteA));
+    await ouvrir(t, AppRoutes.coursEnseignant);
+    await attendre(t, find.textContaining('Graphes et parcours (B)'));
+    expect(find.textContaining('Les tris'), findsNothing);
+    await capture(t, '09_enseignant_cours_b');
+    await entrer(t, 'Université Fictive A', 'Espace enseignant',
+        AppRoutes.dashboardEnseignant);
+    expect(etab(t), universiteA);
+    await ouvrir(t, AppRoutes.coursEnseignant);
+    await attendre(t, find.textContaining('Les tris'));
+    expect(find.textContaining('(B)'), findsNothing);
+    await revenir(t, AppRoutes.dashboardEnseignant);
     await capture(t, '10_enseignant_accueil');
     await visiter(t, '11_enseignant', {
       'cours': AppRoutes.coursEnseignant,
@@ -303,6 +443,7 @@ void main() {
       'absences': '/enseignant/absences/algo',
       'edt': AppRoutes.edtEnseignant,
       'profil': AppRoutes.profilEnseignant,
+      'classes': AppRoutes.classesEnseignant,
     });
     conteneur(t).read(routerProvider).push('/enseignant/rendus/td2_etudiant');
     await attendre(t, find.text('Valider la correction'));
@@ -315,7 +456,7 @@ void main() {
     await capture(t, '12_enseignant_correction');
     await toucher(t, find.text('Valider la correction'));
     final corrige = await db
-        .doc('rendus/td2_etudiant')
+        .doc('$universiteA/rendus/td2_etudiant')
         .get(const GetOptions(source: Source.server));
     expect((corrige['statut'], corrige['note']), ('corrige', 18));
     await patienter(t, 10);
@@ -359,7 +500,7 @@ void main() {
 
     // Appel : absence enregistrée, puis annulée.
     Future<int> absences() async => (await db
-            .collection('absences')
+            .collection('$universiteA/absences')
             .where('matiereId', isEqualTo: 'algo')
             .where('etudiantId', isEqualTo: 'youcef')
             .get(const GetOptions(source: Source.server)))
@@ -374,19 +515,11 @@ void main() {
     await revenir(t, AppRoutes.dashboardEnseignant);
     await deconnecter(t);
 
-    // ─── Compte non validé ───
-    await connecter(t, 'attente', AppRoutes.compteEnAttente);
-    await capture(t, '13_compte_en_attente');
-    await toucher(t, find.text('Se déconnecter'));
-    if (find
-            .widgetWithText(FilledButton, 'Se déconnecter')
-            .evaluate()
-            .isNotEmpty &&
-        find.text('Annuler').evaluate().isNotEmpty) {
-      await toucher(
-          t, find.widgetWithText(FilledButton, 'Se déconnecter').last);
-    }
-    await attendre(t, find.text('Se connecter'));
+    // ─── Demande d'accès en attente : aucune donnée ───
+    await connecter(t, 'attente', AppRoutes.etablissements);
+    await attendre(t, find.textContaining('attend la validation'));
+    await capture(t, '13_demande_en_attente');
+    await deconnecter(t);
 
     // ─── Scolarité ───
     await connecter(t, 'scolarite', AppRoutes.dashboardScolarite);
@@ -399,14 +532,25 @@ void main() {
       'resultats': AppRoutes.publierResultats,
       'edt': AppRoutes.publierEdt,
       'profil': AppRoutes.profilScolarite,
+      'etudiants': AppRoutes.etudiantsScolarite,
+      'candidatures': AppRoutes.candidatures,
+      'structure': AppRoutes.structure,
+      'classes': AppRoutes.classesScolarite,
+      'documents': AppRoutes.documents,
+      'reclamations': AppRoutes.reclamations,
     });
 
     // Validation d'un compte en attente.
     await ouvrir(t, AppRoutes.utilisateurs);
     await toucher(t, find.widgetWithText(FilledButton, 'Valider'));
     await toucher(t, find.widgetWithText(FilledButton, 'Valider').last);
-    await patienter(t, 15);
-    expect((await serveur('utilisateurs/attente'))!['compteValide'], isTrue);
+    for (var i = 0;
+        i < 30 && (await serveur('members/attente'))!['statut'] != 'actif';
+        i++) {
+      await patienter(t, 5);
+    }
+    await capture(t, '22_scolarite_acces_valide');
+    expect((await serveur('members/attente'))!['statut'], 'actif');
     await revenir(t, AppRoutes.dashboardScolarite);
 
     // Publication du semestre, puis rectification motivée.
@@ -432,6 +576,45 @@ void main() {
     expect((await serveur(resultat))!['version'], 2);
     await capture(t, '23_scolarite_rectifie');
     await revenir(t, AppRoutes.dashboardScolarite);
+    await deconnecter(t);
+
+    // ─── Direction : réglages, abonnement et export ───
+    await connecter(t, 'directiona', AppRoutes.dashboardScolarite);
+    await capture(t, '24_direction_accueil');
+    await visiter(t, '25_direction', {
+      'parametres': AppRoutes.parametres,
+      'demarrage': AppRoutes.demarrage,
+      'abonnement': AppRoutes.abonnement,
+      'assistance': AppRoutes.assistance,
+      'export': AppRoutes.export,
+    });
+    await deconnecter(t);
+
+    // ─── Caisse : frais de A, sans les résultats ni l'abonnement ───
+    await connecter(t, 'caisse', AppRoutes.dashboardScolarite);
+    await visiter(t, '27_caisse', {'frais': AppRoutes.frais});
+    for (final interdit in [AppRoutes.publierResultats, AppRoutes.abonnement]) {
+      conteneur(t).read(routerProvider).go(interdit);
+      await patienter(t, 12);
+      expect(chemin(t), AppRoutes.dashboardScolarite, reason: interdit);
+    }
+    await deconnecter(t);
+
+    // ─── Université B : mêmes codes, aucune donnée de A ───
+    await connecter(t, 'mariem', AppRoutes.dashboardEtudiant);
+    expect(etab(t), universiteB);
+    await ouvrir(t, '/etudiant/matieres/algo');
+    await attendre(t, find.textContaining('Graphes et parcours (B)'));
+    expect(find.textContaining('Les tris'), findsNothing);
+    expect(find.text('Files de priorité'), findsNothing);
+    await capture(t, '26_etudiant_b');
+    await revenir(t, AppRoutes.dashboardEtudiant);
+    await ouvrir(t, '/chat/promo_RSS_L2');
+    await attendre(t, find.textContaining('promo de B'));
+    expect(find.text('Envoyé hors connexion'), findsNothing);
+    await revenir(t, AppRoutes.dashboardEtudiant);
+    await expectLater(
+        lire('$universiteA/matieres/algo'), throwsA(isA<FirebaseException>()));
     await deconnecter(t);
 
     // ─── Autre promotion : rien de la L2 n'est visible ───
@@ -482,10 +665,12 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     TextInput.finishAutofillContext(shouldSave: false);
     await toucher(t, find.text('Créer mon compte'));
-    for (var i = 0; i < 100 && chemin(t) != AppRoutes.dashboardEtudiant; i++) {
+    for (var i = 0; i < 100 && chemin(t) != AppRoutes.etablissements; i++) {
       await patienter(t, 1);
     }
-    expect(chemin(t), AppRoutes.dashboardEtudiant);
+    expect(chemin(t), AppRoutes.etablissements);
+    // Un compte neuf n'appartient à aucun établissement.
+    await attendre(t, find.text('Aucun établissement'));
     await deconnecter(t);
     binding.reportData = {...?binding.reportData, 'parcoursTermine': true};
   }, timeout: const Timeout(Duration(minutes: 25)));

@@ -70,8 +70,8 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       'etudiant' => t('Cet étudiant n\'est pas actif dans l\'établissement.'),
       'groupe' => t('Ce groupe n\'existe pas dans la classe.'),
       'devoirs' => t('Choisissez au moins un devoir.'),
-      'qcm' => t(
-          'Chaque question demande un énoncé et au moins deux propositions différentes.'),
+      'qcm' =>
+        t('Chaque question demande un énoncé et au moins deux propositions différentes.'),
       'volume' => t('Trop d\'éléments pour une seule opération.'),
       // Commercial
       'offre' => t('Cette offre n\'est plus proposée.'),

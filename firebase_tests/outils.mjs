@@ -30,7 +30,7 @@ export function outils(projet) {
     async compte(uid, { email = `${uid}@unitrack.test`.toLowerCase(), motDePasse = 'demo1234', telephone } = {}) {
       await json(`${ADMIN}/accounts`, {
         localId: uid, email, password: motDePasse, emailVerified: true,
-        ...(telephone ? { mfaInfo: [{ phoneInfo: telephone, displayName: 'Téléphone' }] } : {}),
+        ...(telephone ? { mfaInfo: [{ phoneInfo: telephone, displayName: 'Téléphone', enrolledAt: new Date().toISOString() }] } : {}),
       });
       return uid;
     },

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uni_track/features/scolarite/etablissement/reglages_screens.dart'
+    show fuseauxProposes;
 import 'package:uni_track/models/calendrier_model.dart';
 import 'package:uni_track/models/devoir_model.dart';
 import 'package:uni_track/models/edt_model.dart';
@@ -66,6 +68,16 @@ class _Systeme implements PlanificateurRappels {
 void main() {
   // Un lundi.
   final lundi = DateTime(2026, 10, 5);
+
+  test('chaque fuseau proposé est connu et gardé tel quel', () {
+    for (final f in [...fuseauxProposes, 'Africa/Nouakchott']) {
+      expect(CalendrierUniversitaire.fromMap({'fuseau': f}).fuseau, f);
+    }
+    // Sans réglage : le même repli que le serveur, à l'heure de Nouakchott.
+    final repli = CalendrierUniversitaire.fromMap(const {});
+    expect(repli.fuseau, 'Africa/Nouakchott');
+    expect(repli.aHeureLocale(DateTime.utc(2026, 12, 24, 8)).hour, 8);
+  });
 
   group('Aujourd\'hui', () {
     final semaine = {

@@ -1,4 +1,4 @@
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'parse.dart';
@@ -27,7 +27,7 @@ class CalendrierUniversitaire {
   final Map<String, String> feries;
 
   const CalendrierUniversitaire({
-    this.fuseau = 'Africa/Algiers',
+    this.fuseau = 'Africa/Nouakchott',
     this.joursOuvres = const {0, 1, 2, 3, 4},
     this.debutAnnee = '09-01',
     this.semestres = const [

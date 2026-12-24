@@ -70,8 +70,8 @@ class _StatistiquesScreenState extends ConsumerState<StatistiquesScreen> {
             t('Absences justifiées'), t('Résultats publiés'), t('Admis'),
           ],
           lignes: () => [
-            for (final p in rapport.valueOrNull?.fiches('promos') ??
-                const <Fiche>[])
+            for (final p
+                in rapport.valueOrNull?.fiches('promos') ?? const <Fiche>[])
               [
                 p.texte('promoId').replaceAll('_', ' '), //
                 for (final c in [
@@ -83,13 +83,17 @@ class _StatistiquesScreenState extends ConsumerState<StatistiquesScreen> {
         ),
       ],
       body: ListView(
-        padding: margesPage(context, sousBarre: true),
+        padding: margesPage(context, haut: 16, sousBarre: true),
         children: [
           Wrap(spacing: 10, runSpacing: 10, children: [
-            _choix(t('Année'), filtres.annee, [
-              for (var a = debut; a > debut - 5; a--)
-                ('$a-${a + 1}', '$a-${a + 1}'),
-            ], (v) => setState(() => _annee = v)),
+            _choix(
+                t('Année'),
+                filtres.annee,
+                [
+                  for (var a = debut; a > debut - 5; a--)
+                    ('$a-${a + 1}', '$a-${a + 1}'),
+                ],
+                (v) => setState(() => _annee = v)),
             if (campus.isNotEmpty)
               _choix(t('Campus'), _campus, [('', t('Tous')), ...campus],
                   (v) => setState(() => _campus = v)),

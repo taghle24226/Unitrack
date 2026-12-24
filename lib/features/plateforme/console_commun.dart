@@ -119,12 +119,14 @@ class PageConsole extends ConsumerWidget {
   final String titre;
   final List<Widget>? actions;
   final Widget? boutonFlottant;
+  final bool racine;
   final Widget Function(BuildContext) contenu;
   const PageConsole(
       {super.key,
       required this.titre,
       required this.contenu,
       this.actions,
+      this.racine = false,
       this.boutonFlottant});
 
   @override
@@ -134,6 +136,7 @@ class PageConsole extends ConsumerWidget {
     return PageListe(
       titre: titre,
       accueil: AppRoutes.console,
+      racine: racine,
       actions: ouvert ? actions : null,
       boutonFlottant: ouvert ? boutonFlottant : null,
       body: VueAsync(

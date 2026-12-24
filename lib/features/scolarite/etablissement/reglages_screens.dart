@@ -23,7 +23,7 @@ import '../../public/suivi_screen.dart';
 import '../dossiers/dossiers.dart';
 
 /// Fuseaux proposés. Un autre, déjà réglé, reste dans la liste.
-const _fuseaux = [
+const fuseauxProposes = [
   'Africa/Nouakchott', 'Africa/Algiers', 'Africa/Tunis', //
   'Africa/Casablanca', 'Africa/Dakar', 'Africa/Bamako', 'Africa/Abidjan',
   'Africa/Niamey', 'Europe/Paris', 'UTC',
@@ -63,7 +63,8 @@ class ParametresScreen extends ConsumerWidget {
           ChampChoix('fuseau', t('Fuseau horaire'),
               initiale: e.calendrier.fuseau,
               options: [
-                for (final f in {..._fuseaux, e.calendrier.fuseau}) (f, f),
+                for (final f in {...fuseauxProposes, e.calendrier.fuseau})
+                  (f, f),
               ]),
           ChampChoix('inscriptionEtudiants', t('Arrivée des étudiants'),
               initiale: e.inscriptionEtudiants,

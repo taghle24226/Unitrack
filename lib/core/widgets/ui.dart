@@ -49,22 +49,28 @@ class AppBackButton extends StatelessWidget {
 /// Barre de titre. [verre] : le contenu défile dessous, la page utilise alors
 /// `extendBodyBehindAppBar` et `margesPage(context, sousBarre: true)`.
 AppBar barreApp(String titre,
-        {required String accueil, List<Widget>? actions, bool verre = false}) =>
+        {required String accueil,
+        List<Widget>? actions,
+        bool verre = false,
+        bool racine = false}) =>
     AppBar(
       title: Text(titre),
-      leading: AppBackButton(accueil: accueil),
+      automaticallyImplyLeading: false,
+      leading: racine ? null : AppBackButton(accueil: accueil),
       actions: actions,
       flexibleSpace: verre ? const FondBarre() : null,
     );
 
 /// Page faite d'une seule liste, qui défile sous une barre de titre de verre.
-/// Ses marges sont `margesPage(context, sousBarre: true)`, avec le contexte de
-/// l'écran.
+/// Ses marges sont `margesPage(context, sousBarre: true)`.
 class PageListe extends StatelessWidget {
   final String titre, accueil;
   final List<Widget>? actions;
   final Widget body;
   final Widget? boutonFlottant;
+
+  /// Première page d'un espace : rien vers quoi revenir.
+  final bool racine;
 
   const PageListe({
     super.key,
@@ -73,14 +79,15 @@ class PageListe extends StatelessWidget {
     required this.body,
     this.actions,
     this.boutonFlottant,
+    this.racine = false,
   });
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
         extendBodyBehindAppBar: true,
-        appBar:
-            barreApp(titre, accueil: accueil, actions: actions, verre: true),
+        appBar: barreApp(titre,
+            accueil: accueil, actions: actions, verre: true, racine: racine),
         floatingActionButton: boutonFlottant,
         body: body,
       );
@@ -138,13 +145,21 @@ EdgeInsets margesPage(BuildContext context,
   // La navigation latérale occupe déjà une partie de l'écran.
   final ecran = largeur - LargeurNavigation.de(context);
   final zone = MediaQuery.paddingOf(context);
+  // Dans le corps d'une page à barre de verre, Flutter compte déjà la barre.
+  final dansLeCorps =
+      Scaffold.maybeOf(context)?.widget.extendBodyBehindAppBar ?? false;
   double cote(double encoche) => [
         (ecran < 600 ? 16 : 24) + encoche,
         (ecran - colonne) / 2
       ].reduce((a, b) => a > b ? a : b);
   return EdgeInsets.fromLTRB(
       cote(zone.left),
-      haut + (sousBarre ? zone.top + kToolbarHeight : 0),
+      haut +
+          (!sousBarre
+              ? 0
+              : dansLeCorps
+                  ? zone.top
+                  : zone.top + kToolbarHeight),
       cote(zone.right),
       16 + zone.bottom);
 }

@@ -60,14 +60,21 @@ void main() {
     test('un échéancier retombe toujours sur le total', () {
       final e = echeancier(100000, 3, DateTime(2026, 1, 31));
       expect(e.fold(0, (s, x) => s + x.montant), 100000);
-      expect([for (final x in e) x.date],
-          [DateTime(2026, 1, 31), DateTime(2026, 2, 28), DateTime(2026, 3, 31)]);
+      expect([
+        for (final x in e) x.date
+      ], [
+        DateTime(2026, 1, 31),
+        DateTime(2026, 2, 28),
+        DateTime(2026, 3, 31)
+      ]);
     });
   });
 
   group('tableur', () {
     test('une formule saisie par quelqu\'un ne s\'exécute pas', () {
-      final t = utf8.decode(csv(['Nom'], [
+      final t = utf8.decode(csv([
+        'Nom'
+      ], [
         ['=1+1'], ['@x'], [-3], ['a;b"c'], //
       ]));
       expect(t, contains("'=1+1"));
