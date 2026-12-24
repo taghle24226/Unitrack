@@ -3,97 +3,93 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  // === Accents des espaces, lisibles avec du texte blanc ===
+  static const Color indigo = Color(0xFF4F5BD5);
+  static const Color sarcelle = Color(0xFF0E7C74);
+  static const Color violet = Color(0xFF7A4FC7);
+
   // === Couleurs principales (identiques light/dark) ===
-  static const Color primary = Color(0xFF4F6EF7);
-  static const Color primaryLight = Color(0xFFEBEEFE);
-  static const Color primaryDark = Color(0xFF2E4ED4);
+  static const Color primary = indigo;
+  static const Color primaryLight = Color(0xFFE9EBFB);
 
-  static const Color secondary = Color(0xFF7C5CBF);
-  static const Color secondaryLight = Color(0xFFF0EBFB);
+  static const Color secondary = violet;
+  static const Color accent = Color(0xFFEF6C5B);
+  static const Color teal = Color(0xFF14A098);
+  static const Color purple = violet;
 
-  static const Color accent = Color(0xFFFF6B6B);
-  static const Color accentLight = Color(0xFFFFEEEE);
-
-  static const Color teal = Color(0xFF00BFA5);
-  static const Color tealLight = Color(0xFFE0F7F4);
-
-  static const Color amber = Color(0xFFFFB300);
-  static const Color amberLight = Color(0xFFFFF8E1);
-
-  static const Color success = Color(0xFF00C07F);
-  static const Color successLight = Color(0xFFE0FAF1);
-
-  static const Color purple = Color(0xFF7C5CBF);
-  static const Color purpleLight = Color(0xFFF0EBFB);
-
-  static const Color warning = Color(0xFFFFB300);
-  static const Color warningLight = Color(0xFFFFF8E1);
-
-  static const Color danger = Color(0xFFFF4757);
-  static const Color dangerLight = Color(0xFFFFECEE);
-
-  static const Color coral = Color(0xFFFF6B6B);
-  static const Color coralLight = Color(0xFFFFEEEE);
+  // === Alertes : distinctes des accents, toujours doublées d'une icône ===
+  static const Color success = Color(0xFF12A673);
+  static const Color warning = Color(0xFFE09B12);
+  static const Color amber = warning;
+  static const Color danger = Color(0xFFE5484D);
 
   /// Variantes foncées, lisibles avec du texte blanc ou sur fond clair.
-  static const Color successFonce = Color(0xFF007A52);
-  static const Color dangerFonce = Color(0xFFC62838);
+  static const Color successFonce = Color(0xFF0B7550);
+  static const Color dangerFonce = Color(0xFFBF2F39);
 
-  // === Couleurs LIGHT (valeurs par défaut pour const) ===
-  static const Color background = Color(0xFFF5F6FA);
+  // === Clair : bleu brume et encre ===
+  static const Color background = Color(0xFFF4F7FC);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF0F2FF);
-  static const Color border = Color(0xFFE8EAED);
-  static const Color textPrimary = Color(0xFF1A1D2E);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textHint = Color(0xFF6F7785);
+  static const Color surfaceVariant = Color(0xFFEAEFF8);
+  static const Color border = Color(0xFFDDE4F0);
+  static const Color textPrimary = Color(0xFF14213D);
+  static const Color textSecondary = Color(0xFF55607A);
+  static const Color textHint = Color(0xFF65708A);
 
-  // === Couleurs DARK ===
-  static const Color backgroundDark = Color(0xFF12121C);
-  static const Color surfaceDark = Color(0xFF1E1E2E);
-  static const Color surfaceVariantDark = Color(0xFF252538);
-  static const Color borderDark = Color(0xFF2E2E42);
-  static const Color textPrimaryDark = Color(0xFFF0F0FF);
-  static const Color textSecondaryDark = Color(0xFF9090A8);
-  static const Color textHintDark = Color(0xFF8585A0);
+  // === Sombre : nuit ===
+  static const Color backgroundDark = Color(0xFF0B1220);
+  static const Color surfaceDark = Color(0xFF141D2F);
+  static const Color surfaceVariantDark = Color(0xFF1D2840);
+  static const Color borderDark = Color(0xFF2A3753);
+  static const Color textPrimaryDark = Color(0xFFEAF0FB);
+  static const Color textSecondaryDark = Color(0xFFA5B1C9);
+  static const Color textHintDark = Color(0xFF8E9BB6);
 
-  // === Gradients ===
+  // === Dégradés, assez foncés pour du texte blanc ===
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF4F6EF7), Color(0xFF7C5CBF)],
+    colors: [Color(0xFF4F5BD5), Color(0xFF6B4FC9)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
+  static const LinearGradient tealGradient = LinearGradient(
+    colors: [Color(0xFF0E7C74), Color(0xFF1A6A86)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+  static const LinearGradient violetGradient = LinearGradient(
+    colors: [Color(0xFF7A4FC7), Color(0xFF5B4FCB)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
   static const LinearGradient successGradient = LinearGradient(
-    colors: [Color(0xFF00C07F), Color(0xFF00BFA5)],
+    colors: [Color(0xFF0B7550), Color(0xFF0E7C74)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
   static const LinearGradient accentGradient = LinearGradient(
-    colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+    colors: [Color(0xFFC2473A), Color(0xFFB0552B)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
   static const LinearGradient amberGradient = LinearGradient(
-    colors: [Color(0xFFFFB300), Color(0xFFFF8F00)],
+    colors: [Color(0xFF9A6400), Color(0xFF8A5200)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   // === Couleurs par module ===
   static const List<Color> moduleColors = [
-    Color(0xFF4F6EF7),
-    Color(0xFF00C07F),
-    Color(0xFFFF6B6B),
-    Color(0xFF7C5CBF),
-    Color(0xFFFFB300),
-    Color(0xFF00BFA5),
-    Color(0xFFFF4757),
-    Color(0xFF26de81),
+    Color(0xFF4F5BD5),
+    Color(0xFF12A673),
+    Color(0xFFEF6C5B),
+    Color(0xFF8A5FD6),
+    Color(0xFFE09B12),
+    Color(0xFF14A098),
+    Color(0xFFE5488A),
+    Color(0xFF3C8BD9),
   ];
 
+  /// Couleur de performance. Elle ne dit rien de la décision officielle.
   static Color noteColor(double note) {
     if (note >= 14) return success;
     if (note >= 10) return warning;
@@ -117,6 +113,15 @@ extension ThemeColors on BuildContext {
   Color get textHintColor =>
       isDark ? AppColors.textHintDark : AppColors.textHint;
 
+  /// Accent de l'espace connecté, lisible comme texte ou icône.
+  Color get accent => Theme.of(this).colorScheme.primary;
+
+  /// Accent plein, à utiliser sous du texte blanc.
+  Color get accentFond => accentRole.fond;
+  LinearGradient get accentDegrade => accentRole.degrade;
+  AccentRole get accentRole =>
+      Theme.of(this).extension<AccentRole>() ?? AccentRole.indigo;
+
   /// Version de [couleur] lisible comme texte sur le fond actif.
   Color encre(Color couleur) {
     final hsl = HSLColor.fromColor(couleur);
@@ -126,6 +131,31 @@ extension ThemeColors on BuildContext {
             : hsl.lightness.clamp(0.0, 0.32))
         .toColor();
   }
+}
+
+/// Identité d'un espace : indigo étudiant, sarcelle enseignant, violet
+/// scolarité.
+class AccentRole extends ThemeExtension<AccentRole> {
+  final Color fond;
+
+  /// Accent éclairci pour le thème sombre.
+  final Color clair;
+  final LinearGradient degrade;
+  const AccentRole._(this.fond, this.clair, this.degrade);
+
+  static const indigo = AccentRole._(
+      AppColors.indigo, Color(0xFFA3ACFF), AppColors.primaryGradient);
+  static const sarcelle = AccentRole._(
+      AppColors.sarcelle, Color(0xFF5FD4C9), AppColors.tealGradient);
+  static const violet = AccentRole._(
+      AppColors.violet, Color(0xFFC4A6FF), AppColors.violetGradient);
+
+  @override
+  AccentRole copyWith() => this;
+
+  @override
+  AccentRole lerp(AccentRole? other, double t) =>
+      t < 0.5 || other == null ? this : other;
 }
 
 /// Couleur stable associée à un identifiant (matière, module…).

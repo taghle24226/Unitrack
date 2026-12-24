@@ -1,3 +1,4 @@
+import '../core/l10n/langue.dart';
 import 'user_model.dart';
 
 /// Une promotion : une filière (« RSS ») à un niveau donné (« L2 »).
@@ -66,9 +67,9 @@ abstract final class Semestre {
   static const tous = ['S1', 'S2'];
 
   static String label(String code) => switch (code) {
-        'S1' => 'Semestre 1',
-        'S2' => 'Semestre 2',
-        '' => 'Semestre non précisé',
+        'S1' => t('Semestre 1'),
+        'S2' => t('Semestre 2'),
+        '' => t('Semestre non précisé'),
         _ => code,
       };
 

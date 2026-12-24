@@ -19,9 +19,9 @@ class ConfigCalculScreen extends ConsumerWidget {
     // défaut qu'un enregistrement trop rapide écraserait.
     if (config.hasValue) return _Formulaire(config.requireValue);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Config. des calculs',
-          accueil: AppRoutes.dashboardScolarite),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Config. des calculs'),
+          accueil: AppRoutes.dashboardScolarite, verre: true),
       body: VueAsync(
         valeur: config,
         reessayer: () => ref.invalidate(configCalculProvider),
@@ -67,7 +67,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
         'seuilModule': widget.initiale.seuilModule,
         'seuilSemestre': _semestre,
       }),
-      succes: 'Configuration enregistrée',
+      succes: t('Configuration enregistrée'),
     );
     if (ok && mounted) setState(() => _modifie = false);
   }
@@ -83,30 +83,32 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
     return GardeSaisie(
       modifie: _modifie,
       child: Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Config. des calculs',
-            accueil: AppRoutes.dashboardScolarite),
+        extendBodyBehindAppBar: true,
+        appBar: barreApp(t('Config. des calculs'),
+            accueil: AppRoutes.dashboardScolarite, verre: true),
         body: ListView(
-          padding: margesPage(context),
+          padding: margesPage(context, sousBarre: true),
           children: [
-            const TitreSection('Matières avec TP'),
+            TitreSection(t('Matières avec TP')),
             const SizedBox(height: 10),
             Carte(
               child: Column(
                 children: [
-                  _poids('TD', _td, AppColors.primary, (v) => _td = v),
+                  _poids('TD', _td, context.accentFond, (v) => _td = v),
                   _poids('TP', _tp, AppColors.success, (v) => _tp = v),
-                  _poids('Examen', _exam, AppColors.accent, (v) => _exam = v),
+                  _poids(
+                      t('Examen'), _exam, AppColors.accent, (v) => _exam = v),
                   _repartition([
-                    (_td, AppColors.primary),
+                    (_td, context.accentFond),
                     (_tp, AppColors.success),
                     (_exam, AppColors.accent),
                   ]),
                   const SizedBox(height: 10),
                   Text(
                       _total == 100
-                          ? 'Total : 100 %'
-                          : 'Total : $_total % — il doit faire 100 %',
+                          ? t('Total : 100 %')
+                          : t('Total : {total} % — il doit faire 100 %',
+                              {'total': _total}),
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -117,19 +119,20 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               ),
             ),
             const SizedBox(height: 20),
-            const TitreSection('Matières sans TP'),
+            TitreSection(t('Matières sans TP')),
             const SizedBox(height: 10),
             Carte(
               child: Column(
                 children: [
-                  _poids(
-                      'TD', _tdSansTp, AppColors.primary, (v) => _tdSansTp = v),
+                  _poids('TD', _tdSansTp, context.accentFond,
+                      (v) => _tdSansTp = v),
                   _repartition([
-                    (_tdSansTp, AppColors.primary),
+                    (_tdSansTp, context.accentFond),
                     (100 - _tdSansTp, AppColors.accent),
                   ]),
                   const SizedBox(height: 10),
-                  Text('Examen : ${100 - _tdSansTp} %',
+                  Text(
+                      t('Examen : {tdSansTp} %', {'tdSansTp': 100 - _tdSansTp}),
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -138,8 +141,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               ),
             ),
             const SizedBox(height: 20),
-            const TitreSection('Seuils de validation',
-                gradient: AppColors.successGradient),
+            TitreSection(t('Seuils de validation')),
             const SizedBox(height: 10),
             Carte(
               child: Column(
@@ -210,7 +212,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               ),
             ),
             const SizedBox(height: 20),
-            const TitreSection('Mentions', gradient: AppColors.amberGradient),
+            TitreSection(t('Mentions')),
             const SizedBox(height: 10),
             Carte(
               child: Column(
@@ -226,10 +228,12 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
                       child: Row(
                         children: [
                           Expanded(
-                              child: Text(label,
+                              child: Text(t(label),
                                   style: TextStyle(
                                       color: context.textPrimaryColor))),
-                          Text('à partir de ${mentions[cle] ?? '—'}',
+                          Text(
+                              t('à partir de {cle}',
+                                  {'cle': mentions[cle] ?? '—'}),
                               style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: context.textSecondaryColor)),
@@ -240,11 +244,11 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               ),
             ),
             const SizedBox(height: 12),
-            const BandeauInfo(
-                'Les résultats déjà publiés ne sont pas recalculés.'),
+            BandeauInfo(
+                t('Les résultats déjà publiés ne sont pas recalculés.')),
             const SizedBox(height: 24),
             GradientButton(
-              label: 'Enregistrer la configuration',
+              label: t('Enregistrer la configuration'),
               icone: Icons.save_rounded,
               chargement: envoi,
               onPressed: _modifie && _total == 100 ? _sauvegarder : null,

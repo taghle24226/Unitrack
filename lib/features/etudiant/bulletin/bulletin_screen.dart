@@ -43,7 +43,7 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
           origine: origine);
     } catch (_) {
       if (mounted) {
-        afficherMessage(context, 'Le PDF n\'a pas pu être créé. Réessayez.',
+        afficherMessage(context, t('Le PDF n\'a pas pu être créé. Réessayez.'),
             erreur: true);
       }
     } finally {
@@ -55,9 +55,9 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider).valueOrNull;
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar:
-          barreApp('Bulletin de notes', accueil: AppRoutes.dashboardEtudiant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Bulletin de notes'),
+          accueil: AppRoutes.dashboardEtudiant, verre: true),
       body: VueAsync(
         valeur: ref.watch(mesResultatsProvider),
         reessayer: () => ref.invalidate(mesResultatsProvider),
@@ -65,20 +65,19 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
           if (resultats.isEmpty || user == null) {
             return EtatVide(
               icone: Icons.picture_as_pdf_rounded,
-              titre: 'Aucun bulletin publié',
-              message:
-                  'Votre bulletin sera disponible ici dès que la scolarité '
-                  'aura publié les résultats du semestre.',
+              titre: t('Aucun bulletin publié'),
+              message: t(
+                  'Votre bulletin sera disponible ici dès que la scolarité aura publié les résultats du semestre.'),
               action: OutlinedButton(
                 onPressed: () => context.ouvrir(AppRoutes.notes),
-                child: const Text('Voir mes notes'),
+                child: Text(t('Voir mes notes')),
               ),
             );
           }
           final r = resultats.where((r) => r.id == _choix).firstOrNull ??
               resultats.first;
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               if (resultats.length > 1) ...[
                 ChoixPastilles<String>(
@@ -99,7 +98,7 @@ class _BulletinScreenState extends ConsumerState<BulletinScreen> {
               const SizedBox(height: 20),
               Builder(
                 builder: (bouton) => GradientButton(
-                  label: 'Télécharger le bulletin PDF',
+                  label: t('Télécharger le bulletin PDF'),
                   icone: Icons.download_rounded,
                   chargement: _export,
                   onPressed: () => _exporter(bouton, user, r),
@@ -123,7 +122,9 @@ class _Entete extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Bulletin officiel · ${resultat.anneeUniv}',
+            Text(
+                t('Bulletin officiel · {anneeUniv}',
+                    {'anneeUniv': resultat.anneeUniv}),
                 style: const TextStyle(color: Colors.white, fontSize: 12)),
             const SizedBox(height: 10),
             Text(user.nomComplet,
@@ -135,7 +136,9 @@ class _Entete extends StatelessWidget {
                 '${Promo.de(user)?.label ?? ''} · ${Semestre.label(resultat.semestre)}',
                 style: const TextStyle(color: Colors.white, fontSize: 13)),
             if (resultat.publieAt != null)
-              Text('Publié le ${dateCourte(resultat.publieAt!)}',
+              Text(
+                  t('Publié le {publieAt}',
+                      {'publieAt': dateCourte(resultat.publieAt!)}),
                   style: const TextStyle(color: Colors.white, fontSize: 12)),
             if (resultat.rectifie)
               Text(
@@ -149,12 +152,12 @@ class _Entete extends StatelessWidget {
               children: [
                 for (final (label, valeur) in [
                   (
-                    'Moyenne',
+                    t('Moyenne'),
                     '${moyenneTexte(resultat.moyenneGenerale, seuil: resultat.seuilSemestre)}/20'
                   ),
-                  ('Mention', t(resultat.mention)),
-                  ('Crédits du semestre', '${resultat.credits} ECTS'),
-                  ('Décision', t(resultat.statut)),
+                  (t('Mention'), t(resultat.mention)),
+                  (t('Crédits du semestre'), '${resultat.credits} ECTS'),
+                  (t('Décision'), t(resultat.statut)),
                 ])
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,13 +213,13 @@ class _Tableau extends StatelessWidget {
           TableRow(
             decoration: BoxDecoration(color: context.surfaceVariantColor),
             children: [
-              for (final t in const [
-                'Matière',
+              for (final t in [
+                t('Matière'),
                 'TD',
                 'TP',
-                'Exam',
-                'Moy.',
-                'Abs.'
+                t('Exam'),
+                t('Moy.'),
+                t('Abs.')
               ])
                 cellule(t, couleur: gris, gras: true),
             ],

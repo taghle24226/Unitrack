@@ -8,6 +8,9 @@ import '../aide.dart';
 
 const _etudiant = [
   AppRoutes.dashboardEtudiant,
+  AppRoutes.aujourdhui,
+  AppRoutes.recherche,
+  AppRoutes.assistant,
   AppRoutes.matieres,
   '/etudiant/matieres/algo',
   '/etudiant/matieres/inconnue',
@@ -38,6 +41,7 @@ const _enseignant = [
   '/enseignant/notes/maths',
   AppRoutes.absencesEnseignant,
   AppRoutes.edtEnseignant,
+  AppRoutes.rechercheEnseignant,
   AppRoutes.profilEnseignant,
 ];
 const _scolarite = [
@@ -59,12 +63,18 @@ const _deconnecte = [
 /// Chaque écran s'affiche sans débordement ni exception, puis se referme.
 void main() {
   const formats = [
-    ('petit téléphone', Size(320, 568), 1.0, false),
-    ('texte agrandi', Size(390, 844), 1.5, false),
-    ('paysage sombre', Size(844, 390), 1.0, true),
-    ('tablette', Size(1024, 1366), 1.0, false),
+    ('320 px', Size(320, 568), 1.0, false, 'fr'),
+    ('320 px arabe sombre', Size(320, 568), 1.0, true, 'ar'),
+    ('390 px texte à 200 %', Size(390, 844), 2.0, false, 'fr'),
+    ('390 px anglais texte à 200 %', Size(390, 844), 2.0, true, 'en'),
+    ('390 px arabe texte à 200 %', Size(390, 844), 2.0, false, 'ar'),
+    ('paysage sombre', Size(844, 390), 1.0, true, 'fr'),
+    ('768 px', Size(768, 1024), 1.0, false, 'fr'),
+    ('768 px arabe', Size(768, 1024), 1.0, false, 'ar'),
+    ('1440 px', Size(1440, 900), 1.0, false, 'fr'),
+    ('1440 px anglais sombre', Size(1440, 900), 1.0, true, 'en'),
   ];
-  for (final (nom, taille, echelle, sombre) in formats) {
+  for (final (nom, taille, echelle, sombre, langue) in formats) {
     for (final (uid, routes) in [
       (null, _deconnecte),
       ('etu', _etudiant),
@@ -75,6 +85,10 @@ void main() {
         final app = await AppTest.lancer(tester,
             uid: uid, taille: taille, echelleTexte: echelle);
         if (sombre) await app.container.read(themeProvider.notifier).toggle();
+        if (langue != 'fr') {
+          await app.container.read(localeProvider.notifier).setLocale(langue);
+        }
+        await app.stabiliser();
         final accueil = app.chemin;
         for (final route in routes) {
           if (route != accueil) await app.ouvrir(route);

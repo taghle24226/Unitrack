@@ -3,16 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/l10n/langue.dart';
+import '../../../core/providers/accueil_providers.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../core/widgets/verre.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/promo.dart';
 import '../../../models/seance.dart';
+import '../../../services/conflits_edt.dart';
 
 class PublierEdtScreen extends ConsumerStatefulWidget {
-  const PublierEdtScreen({super.key});
+  /// Sélection à l'ouverture, depuis un conflit signalé sur l'accueil.
+  final Promo? promo;
+  final int? jour;
+  const PublierEdtScreen({super.key, this.promo, this.jour});
 
   @override
   ConsumerState<PublierEdtScreen> createState() => _PublierEdtScreenState();
@@ -20,8 +28,12 @@ class PublierEdtScreen extends ConsumerStatefulWidget {
 
 class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     with SoumissionMixin {
-  Promo _promo = Promo.toutes.first;
-  int _jour = SemaineType.jourCourant(DateTime.now());
+  late Promo _promo =
+      Promo.toutes.contains(widget.promo) ? widget.promo! : Promo.toutes.first;
+  late int _jour = switch (widget.jour) {
+    final j? when j >= 0 && j < 5 => j,
+    _ => SemaineType.jourCourant(DateTime.now()),
+  };
 
   /// Modifications non publiées. `null` : l'écran montre la version en ligne.
   Semaine? _brouillon;
@@ -34,9 +46,10 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     if (_brouillon != null &&
         !await confirmer(
           context,
-          titre: 'Abandonner les modifications ?',
-          message: 'L\'emploi du temps de ${_promo.label} n\'est pas publié.',
-          action: 'Abandonner',
+          titre: t('Abandonner les modifications ?'),
+          message: t('L\'emploi du temps de {label} n\'est pas publié.',
+              {'label': _promo.label}),
+          action: t('Abandonner'),
           danger: true,
         )) {
       if (mounted) setState(() => _annulations++);
@@ -60,14 +73,10 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
       });
 
   Future<void> _ajouter(Semaine actuelle) async {
-    final seance = await showModalBottomSheet<Seance>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: context.surfaceColor,
-      builder: (_) => FormulaireSeance(
-        jour: SemaineType.joursComplets[_jour],
+    final seance = await ouvrirPanneau<Seance>(
+      context,
+      (_) => FormulaireSeance(
+        jour: nomJour(_jour),
         existantes: actuelle[_jour]!,
         matieres:
             ref.read(matieresPromoProvider(_promo)).valueOrNull ?? const [],
@@ -78,11 +87,52 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     }
   }
 
-  Future<void> _publier() async {
+  /// Conflits de [semaine] avec les autres promotions, tels qu'ils seraient
+  /// une fois publiée. `null` si les autres plannings ne sont pas chargés.
+  List<ConflitEdt>? _conflits(Semaine semaine) {
+    final autres = ref.watch(semainesProvider).valueOrNull;
+    final matieres = ref.watch(toutesLesMatieresProvider).valueOrNull;
+    if (autres == null || matieres == null) return null;
+    return [
+      for (final c
+          in detecterConflits({...autres, _promo.id: semaine}, matieres))
+        if (c.concerne(_promo.id)) c,
+    ];
+  }
+
+  Future<void> _publier(List<ConflitEdt>? conflits) async {
     final semaine = _brouillon!;
+    if (conflits == null) {
+      if (!await confirmer(
+        context,
+        titre: t('Publier sans vérification ?'),
+        message: t('Les autres plannings ne sont pas chargés : les conflits '
+            'de salle et d\'enseignant n\'ont pas pu être vérifiés.'),
+        action: t('Publier quand même'),
+        danger: true,
+      )) {
+        return;
+      }
+    } else if (conflits.isNotEmpty &&
+        !await confirmer(
+          context,
+          titre: tn(
+              conflits.length, '{n} conflit détecté', '{n} conflits détectés'),
+          message: [
+            for (final c in conflits.take(5))
+              '${titreConflit(c)}\n${detailConflit(c)}',
+            if (conflits.length > 5)
+              t('et {n} autres', {'n': conflits.length - 5}),
+          ].join('\n\n'),
+          action: t('Publier quand même'),
+          danger: true,
+        )) {
+      return;
+    }
+    if (!mounted) return;
     final ok = await soumettre(
       () => ref.read(repositoryProvider).publierEdt(_promo, semaine),
-      succes: 'Emploi du temps publié',
+      succes: t('Emploi du temps publié'),
     );
     if (ok && mounted) setState(() => _brouillon = null);
   }
@@ -93,9 +143,8 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     return GardeSaisie(
       modifie: _brouillon != null,
       child: Scaffold(
-        backgroundColor: context.bgColor,
-        appBar:
-            barreApp('Emplois du temps', accueil: AppRoutes.dashboardScolarite),
+        appBar: barreApp(t('Emplois du temps'),
+            accueil: AppRoutes.dashboardScolarite),
         body: Column(
           children: [
             Padding(
@@ -122,6 +171,16 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
 
   Widget _page(Semaine semaine) {
     final seances = semaine[_jour]!;
+    final conflits = _conflits(semaine);
+    String? alerte(Seance s) {
+      final c = conflits
+          ?.where((c) =>
+              (identical(c.a.seance, s) || identical(c.b.seance, s)) &&
+              c.a.jour == _jour)
+          .firstOrNull;
+      return c == null ? null : '${titreConflit(c)}. ${detailConflit(c)}';
+    }
+
     return ListView(
       padding: margesPage(context),
       children: [
@@ -137,18 +196,21 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
           action: TextButton.icon(
             onPressed: envoi ? null : () => _ajouter(semaine),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Ajouter'),
+            label: Text(t('Ajouter')),
           ),
         ),
         const SizedBox(height: 10),
         if (seances.isEmpty)
-          const EtatVide(
-              icone: Icons.event_note_rounded, titre: 'Aucune séance ce jour'),
+          EtatVide(
+              icone: Icons.event_note_rounded,
+              titre: t('Aucune séance ce jour')),
         for (final s in seances)
           CarteSeance(
             seance: s,
+            alerte: alerte(s),
             action: IconButton(
-              tooltip: 'Retirer ${s.matiere} de ${s.heure}',
+              tooltip: t('Retirer {matiere} de {heure}',
+                  {'matiere': s.matiere, 'heure': s.heure}),
               icon: const Icon(Icons.delete_outline_rounded,
                   color: AppColors.danger),
               onPressed:
@@ -156,18 +218,29 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
             ),
           ),
         const SizedBox(height: 16),
+        if (conflits != null && conflits.isNotEmpty) ...[
+          BandeauInfo(
+            '${tn(conflits.length, '{n} conflit dans la semaine.', '{n} conflits dans la semaine.')} '
+            '${[
+              for (final j in {for (final c in conflits) c.a.jour}) nomJour(j)
+            ].join(', ')}.',
+            icone: Icons.warning_amber_rounded,
+            couleur: AppColors.danger,
+          ),
+          const SizedBox(height: 12),
+        ],
         if (_brouillon != null) ...[
-          const BandeauInfo(
-            'Modifications non publiées : les étudiants voient encore l\'ancienne version.',
+          BandeauInfo(
+            t('Modifications non publiées : les étudiants voient encore l\'ancienne version.'),
             couleur: AppColors.amber,
           ),
           const SizedBox(height: 12),
         ],
         GradientButton(
-          label: 'Publier l\'emploi du temps',
+          label: t('Publier l\'emploi du temps'),
           icone: Icons.publish_rounded,
           chargement: envoi,
-          onPressed: _brouillon == null ? null : _publier,
+          onPressed: _brouillon == null ? null : () => _publier(conflits),
         ),
       ],
     );
@@ -239,13 +312,17 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
     );
     if (seance.fin.compareTo(seance.heure) <= 0) {
       setState(
-          () => _erreur = 'L\'heure de fin doit suivre l\'heure de début.');
+          () => _erreur = t('L\'heure de fin doit suivre l\'heure de début.'));
       return;
     }
     final conflit = widget.existantes.where(seance.chevauche).firstOrNull;
     if (conflit != null) {
-      setState(() => _erreur = 'Cette séance chevauche ${conflit.matiere} '
-          '(${conflit.heure} – ${conflit.fin}).');
+      setState(() => _erreur = t(
+              'Cette séance chevauche {matiere} ({heure} – {fin}).', {
+            'matiere': conflit.matiere,
+            'heure': conflit.heure,
+            'fin': conflit.fin
+          }));
       return;
     }
     Navigator.pop(context, seance);
@@ -265,7 +342,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Ajouter une séance · ${widget.jour}',
+              Text(t('Ajouter une séance · {jour}', {'jour': widget.jour}),
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -274,13 +351,13 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
               DropdownButtonFormField<String>(
                 initialValue: _matiereId,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Matière'),
+                decoration: InputDecoration(labelText: t('Matière')),
                 items: [
                   for (final m in widget.matieres)
                     DropdownMenuItem(
                         value: m.id,
                         child: Text(m.nom, overflow: TextOverflow.ellipsis)),
-                  const DropdownMenuItem(value: '', child: Text('Autre…')),
+                  DropdownMenuItem(value: '', child: Text(t('Autre…'))),
                 ],
                 onChanged: (v) => setState(() => _matiereId = v!),
               ),
@@ -289,7 +366,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
                 TextFormField(
                   controller: _libelle,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Intitulé'),
+                  decoration: InputDecoration(labelText: t('Intitulé')),
                   validator: Valider.requis,
                 ),
               ],
@@ -297,22 +374,22 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
               TextFormField(
                 controller: _salle,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                    labelText: 'Salle', hintText: 'Ex : Amphi A'),
+                decoration: InputDecoration(
+                    labelText: t('Salle'), hintText: t('Ex : Amphi A')),
                 validator: Valider.requis,
               ),
               const SizedBox(height: 14),
               ChoixPastilles<String>(
-                options: [for (final t in _types) (t, t)],
+                options: [for (final v in _types) (v, typeSeance(v))],
                 valeur: _type,
-                onChange: (t) => setState(() => _type = t),
+                onChange: (v) => setState(() => _type = v),
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
-                  _heure('Début', _debut, () => _choisir(true)),
+                  _heure(t('Début'), _debut, () => _choisir(true)),
                   const SizedBox(width: 12),
-                  _heure('Fin', _fin, () => _choisir(false)),
+                  _heure(t('Fin'), _fin, () => _choisir(false)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -320,7 +397,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
                 children: [
                   for (final (i, c) in AppColors.moduleColors.indexed)
                     IconButton(
-                      tooltip: 'Couleur ${i + 1}',
+                      tooltip: t('Couleur {i}', {'i': i + 1}),
                       isSelected: i == _couleur,
                       onPressed: () => setState(() => _couleur = i),
                       icon: Icon(
@@ -338,7 +415,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
               ],
               const SizedBox(height: 18),
               GradientButton(
-                  label: 'Ajouter la séance',
+                  label: t('Ajouter la séance'),
                   icone: Icons.add_rounded,
                   onPressed: _valider),
             ],

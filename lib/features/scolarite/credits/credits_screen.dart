@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../core/widgets/verre.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/module_model.dart';
 import '../../../models/promo.dart';
@@ -22,29 +24,22 @@ class CreditsScreen extends ConsumerStatefulWidget {
 class _CreditsScreenState extends ConsumerState<CreditsScreen> {
   Promo _promo = Promo.toutes.first;
 
-  void _formulaire(Widget contenu) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        backgroundColor: context.surfaceColor,
-        builder: (_) => contenu,
-      );
+  void _formulaire(Widget contenu) =>
+      ouvrirPanneau<void>(context, (_) => contenu);
 
   @override
   Widget build(BuildContext context) {
     final modules = ref.watch(modulesPromoProvider(_promo));
     final matieres = ref.watch(matieresPromoProvider(_promo));
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar:
-          barreApp('Modules et crédits', accueil: AppRoutes.dashboardScolarite),
+      appBar: barreApp(t('Modules et crédits'),
+          accueil: AppRoutes.dashboardScolarite),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _formulaire(FormulaireModule(promo: _promo)),
         backgroundColor: AppColors.successFonce,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Module'),
+        label: Text(t('Module')),
       ),
       body: Column(
         children: [
@@ -62,11 +57,11 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                 ref.invalidate(matieresPromoProvider(_promo));
               },
               contenu: (d) => d.$1.isEmpty
-                  ? const EtatVide(
+                  ? EtatVide(
                       icone: Icons.folder_open_rounded,
-                      titre: 'Aucun module',
-                      message:
-                          'Créez un module, puis ajoutez-y les matières de cette promotion.',
+                      titre: t('Aucun module'),
+                      message: t(
+                          'Créez un module, puis ajoutez-y les matières de cette promotion.'),
                     )
                   : _liste(d.$1, d.$2),
             ),
@@ -85,9 +80,9 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
           gradient: degrade(AppColors.successFonce),
           child: Row(
             children: [
-              const Expanded(
-                child: Text('Total des crédits',
-                    style: TextStyle(color: Colors.white, fontSize: 15)),
+              Expanded(
+                child: Text(t('Total des crédits'),
+                    style: const TextStyle(color: Colors.white, fontSize: 15)),
               ),
               Text('${matieres.fold<int>(0, (s, m) => s + m.credits)} ECTS',
                   style: const TextStyle(
@@ -149,14 +144,18 @@ class _CarteModule extends StatelessWidget {
             title: Text(module.nom,
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
-                '${Semestre.label(module.semestre)} · $total/${module.creditsTotal} crédits',
+                t('{semestre} · {total}/{creditsTotal} crédits', {
+                  'semestre': Semestre.label(module.semestre),
+                  'total': total,
+                  'creditsTotal': module.creditsTotal
+                }),
                 style: TextStyle(
                     fontSize: 12,
                     color: ecart
                         ? context.encre(AppColors.amber)
                         : context.textSecondaryColor)),
             trailing: IconButton(
-              tooltip: 'Modifier le module ${module.nom}',
+              tooltip: t('Modifier le module {nom}', {'nom': module.nom}),
               icon: const Icon(Icons.edit_rounded, size: 20),
               onPressed: onModifier,
             ),
@@ -167,20 +166,22 @@ class _CarteModule extends StatelessWidget {
               onTap: () => onMatiere(m),
               title: Text(m.nom, style: const TextStyle(fontSize: 14)),
               subtitle: Text(
-                  '${m.enseignantNom.isEmpty ? 'Sans enseignant' : m.enseignantNom} · coeff. ${m.coefficient}',
+                  '${m.enseignantNom.isEmpty ? t('Sans enseignant') : m.enseignantNom} · ${t('coeff. {n}', {
+                        'n': m.coefficient
+                      })}',
                   style: TextStyle(
                       fontSize: 12, color: context.textSecondaryColor)),
-              trailing:
-                  Etiquette('${m.credits} cr.', couleur: AppColors.success),
+              trailing: Etiquette(t('{n} cr.', {'n': m.credits}),
+                  couleur: AppColors.success),
             ),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: TextButton.icon(
                 onPressed: () => onMatiere(null),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Ajouter une matière'),
+                label: Text(t('Ajouter une matière')),
               ),
             ),
           ),
@@ -228,7 +229,7 @@ class _Feuille extends StatelessWidget {
               for (final c in champs) ...[const SizedBox(height: 14), c],
               const SizedBox(height: 22),
               GradientButton(
-                label: 'Enregistrer',
+                label: t('Enregistrer'),
                 icone: Icons.save_rounded,
                 gradient: AppColors.successGradient,
                 chargement: envoi,
@@ -275,7 +276,7 @@ class _FormulaireModuleState extends ConsumerState<FormulaireModule>
             creditsTotal: int.parse(_credits.text.trim()),
             seuilOverride: widget.module?.seuilOverride,
           )),
-      succes: 'Module enregistré',
+      succes: t('Module enregistré'),
     );
     if (ok && mounted) Navigator.pop(context);
   }
@@ -284,8 +285,8 @@ class _FormulaireModuleState extends ConsumerState<FormulaireModule>
   Widget build(BuildContext context) => _Feuille(
         cle: _cle,
         titre: widget.module == null
-            ? 'Nouveau module · ${widget.promo.label}'
-            : 'Modifier le module',
+            ? t('Nouveau module · {label}', {'label': widget.promo.label})
+            : t('Modifier le module'),
         envoi: envoi,
         onValider: _valider,
         champs: [
@@ -293,13 +294,13 @@ class _FormulaireModuleState extends ConsumerState<FormulaireModule>
             controller: _nom,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Nom du module'),
+            decoration: InputDecoration(labelText: t('Nom du module')),
             validator: Valider.requis,
           ),
           TextFormField(
             controller: _credits,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Crédits du module'),
+            decoration: InputDecoration(labelText: t('Crédits du module')),
             validator: Valider.entier(1, 60),
           ),
           // Les matières portent le semestre de leur module : le changer ici les
@@ -315,7 +316,7 @@ class _FormulaireModuleState extends ConsumerState<FormulaireModule>
             children: [
               for (final (i, c) in _couleurs.indexed)
                 IconButton(
-                  tooltip: 'Couleur ${i + 1}',
+                  tooltip: t('Couleur {i}', {'i': i + 1}),
                   isSelected: c == _couleur,
                   onPressed: () => setState(() => _couleur = c),
                   icon: Icon(
@@ -381,7 +382,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
             aTP: _aTP,
             statut: widget.matiere?.statut ?? StatutMatiere.active,
           )),
-      succes: 'Matière enregistrée',
+      succes: t('Matière enregistrée'),
     );
     if (ok && mounted) Navigator.pop(context);
   }
@@ -395,8 +396,8 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
     return _Feuille(
       cle: _cle,
       titre: widget.matiere == null
-          ? 'Nouvelle matière · ${widget.module.nom}'
-          : 'Modifier la matière',
+          ? t('Nouvelle matière · {nom}', {'nom': widget.module.nom})
+          : t('Modifier la matière'),
       envoi: envoi,
       onValider: () => _valider(enseignants),
       champs: [
@@ -404,7 +405,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
           controller: _nom,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Nom de la matière'),
+          decoration: InputDecoration(labelText: t('Nom de la matière')),
           validator: Valider.requis,
         ),
         Row(
@@ -414,7 +415,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
               child: TextFormField(
                 controller: _credits,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Crédits'),
+                decoration: InputDecoration(labelText: t('Crédits')),
                 validator: Valider.entier(1, 30),
               ),
             ),
@@ -423,7 +424,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
               child: TextFormField(
                 controller: _coefficient,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Coefficient'),
+                decoration: InputDecoration(labelText: t('Coefficient')),
                 validator: Valider.entier(1, 20),
               ),
             ),
@@ -434,9 +435,9 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
           initialValue:
               enseignants.any((u) => u.uid == _enseignant) ? _enseignant : '',
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Enseignant'),
+          decoration: InputDecoration(labelText: t('Enseignant')),
           items: [
-            const DropdownMenuItem(value: '', child: Text('À définir')),
+            DropdownMenuItem(value: '', child: Text(t('À définir'))),
             for (final u in enseignants)
               DropdownMenuItem(
                   value: u.uid,
@@ -448,7 +449,7 @@ class _FormulaireMatiereState extends ConsumerState<FormulaireMatiere>
           value: _aTP,
           onChanged: (v) => setState(() => _aTP = v),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Cette matière comporte des TP'),
+          title: Text(t('Cette matière comporte des TP')),
         ),
       ],
     );

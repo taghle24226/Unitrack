@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -49,8 +50,9 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
       firstDate: maintenant,
       lastDate: maintenant.add(const Duration(days: 365)),
     );
-    if (date != null && mounted)
+    if (date != null && mounted) {
       setState(() => _deadline = _finDeJournee(date));
+    }
   }
 
   Future<void> _publier(List<MatiereModel> matieres) async {
@@ -82,7 +84,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
         promoId: matiere.promoId,
         createdAt: DateTime.now(),
       )),
-      succes: 'Devoir publié',
+      succes: t('Devoir publié'),
     );
     if (!ok || !mounted) return;
     setState(() => _enregistre = true);
@@ -95,9 +97,9 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
   Widget build(BuildContext context) => GardeSaisie(
         modifie: _modifie,
         child: Scaffold(
-          backgroundColor: context.bgColor,
-          appBar: barreApp('Créer un devoir',
-              accueil: AppRoutes.dashboardEnseignant),
+          extendBodyBehindAppBar: true,
+          appBar: barreApp(t('Créer un devoir'),
+              accueil: AppRoutes.dashboardEnseignant, verre: true),
           body: VueAsync(
             valeur: ref.watch(matieresEnseignantProvider),
             reessayer: () => ref.invalidate(matieresEnseignantProvider),
@@ -110,7 +112,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
   Widget _formulaire(List<MatiereModel> liste) => Form(
         key: _formKey,
         child: ListView(
-          padding: margesPage(context, haut: 12),
+          padding: margesPage(context, haut: 12, sousBarre: true),
           children: [
             SelecteurMatiere(
               matieres: liste,
@@ -124,22 +126,22 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
               onChanged: (_) => setState(() {}),
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Titre du devoir',
-                hintText: 'Ex : TP 3 — Tri rapide',
-                prefixIcon: Icon(Icons.assignment_rounded),
+              decoration: InputDecoration(
+                labelText: t('Titre du devoir'),
+                hintText: t('Ex : TP 3 — Tri rapide'),
+                prefixIcon: const Icon(Icons.assignment_rounded),
               ),
               validator: Valider.requis,
             ),
             const SizedBox(height: 16),
-            Text('Type de note',
+            Text(t('Type de note'),
                 style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: context.textSecondaryColor)),
             const SizedBox(height: 6),
             ChoixPastilles<String>(
-              options: const [('td', 'TD'), ('tp', 'TP'), ('examen', 'Examen')],
+              options: [('td', 'TD'), ('tp', 'TP'), ('examen', t('Examen'))],
               valeur: _typeNote,
               onChange: envoi ? null : (v) => setState(() => _typeNote = v),
             ),
@@ -149,14 +151,14 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  const Icon(Icons.calendar_today_rounded,
-                      color: AppColors.primary, size: 20),
+                  Icon(Icons.calendar_today_rounded,
+                      color: context.accent, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Date limite de rendu',
+                        Text(t('Date limite de rendu'),
                             style: TextStyle(
                                 fontSize: 12,
                                 color: context.textSecondaryColor)),
@@ -181,9 +183,9 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
               minLines: 5,
               maxLines: 14,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Consigne',
-                hintText: 'Décrivez le travail à effectuer…',
+              decoration: InputDecoration(
+                labelText: t('Consigne'),
+                hintText: t('Décrivez le travail à effectuer…'),
                 alignLabelWithHint: true,
               ),
               validator: Valider.requis,
@@ -196,7 +198,7 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
             ),
             const SizedBox(height: 28),
             GradientButton(
-              label: 'Publier le devoir',
+              label: t('Publier le devoir'),
               icone: Icons.send_rounded,
               gradient: AppColors.accentGradient,
               chargement: envoi,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
-import '../../../core/widgets/dashboard_widgets.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/profil_widgets.dart';
 
@@ -18,38 +18,38 @@ class ProfilEnseignantScreen extends ConsumerWidget {
     final rendus = ref.watch(rendusEnseignantProvider).valueOrNull;
     return PageProfil(
       accueil: AppRoutes.dashboardEnseignant,
-      gradient: gradientTeal,
-      badges: (_) => const ['Enseignant'],
+      gradient: AppColors.tealGradient,
+      badges: (_) => [t('Enseignant')],
       chiffres: [
         Compteur(
-            label: 'Matières',
+            label: t('Matières'),
             valeur: '${matieres?.length ?? '--'}',
-            couleur: AppColors.primary),
+            couleur: context.accentFond),
         Compteur(
-            label: 'Cours',
+            label: t('Cours'),
             valeur: '${cours?.length ?? '--'}',
             couleur: AppColors.secondary),
         Compteur(
-            label: 'Rendus',
+            label: t('Rendus'),
             valeur: '${rendus?.length ?? '--'}',
             couleur: AppColors.success),
       ],
-      actions: const [
+      actions: [
         (
           icone: Icons.library_books_rounded,
-          label: 'Mes matières et mes cours',
-          couleur: AppColors.primary,
+          label: t('Mes matières et mes cours'),
+          couleur: context.accentFond,
           route: AppRoutes.coursEnseignant,
         ),
         (
           icone: Icons.assignment_add,
-          label: 'Créer un devoir',
+          label: t('Créer un devoir'),
           couleur: AppColors.accent,
           route: AppRoutes.creerDevoir,
         ),
         (
           icone: Icons.add_circle_rounded,
-          label: 'Ajouter un cours',
+          label: t('Ajouter un cours'),
           couleur: AppColors.success,
           route: AppRoutes.creerCours,
         ),

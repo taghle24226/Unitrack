@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -11,12 +12,20 @@ import '../../../models/salle_chat_model.dart';
 import '../../auth/providers/session_provider.dart';
 
 (IconData, Color, String) apparenceSalle(TypeSalle type) => switch (type) {
-      TypeSalle.promo => (Icons.group_rounded, AppColors.primary, 'Promotion'),
-      TypeSalle.matiere => (Icons.book_rounded, AppColors.success, 'Matière'),
+      TypeSalle.promo => (
+          Icons.group_rounded,
+          AppColors.primary,
+          t('Promotion')
+        ),
+      TypeSalle.matiere => (
+          Icons.book_rounded,
+          AppColors.success,
+          t('Matière')
+        ),
       TypeSalle.groupeRevision => (
           Icons.people_rounded,
           AppColors.secondary,
-          'Groupe de révision'
+          t('Groupe de révision')
         ),
     };
 
@@ -41,14 +50,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
     if (nom == null || promo == null || uid == null || !mounted) return;
     await soumettre(
       () => ref.read(repositoryProvider).creerGroupe(nom, promo, uid),
-      succes: 'Groupe créé',
+      succes: t('Groupe créé'),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar: AppBar(
         leading: const AppBackButton(accueil: AppRoutes.dashboardEtudiant),
         title: _recherche
@@ -56,13 +64,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
                 autofocus: true,
                 textInputAction: TextInputAction.search,
                 onChanged: (v) => setState(() => _texte = v),
-                decoration: const InputDecoration(
-                    hintText: 'Rechercher une conversation', isDense: true),
+                decoration: InputDecoration(
+                    hintText: t('Rechercher une conversation'), isDense: true),
               )
-            : const Text('Messages'),
+            : Text(t('Messages')),
         actions: [
           IconButton(
-            tooltip: _recherche ? 'Fermer la recherche' : 'Rechercher',
+            tooltip: _recherche ? t('Fermer la recherche') : t('Rechercher'),
             icon: Icon(_recherche ? Icons.close_rounded : Icons.search_rounded),
             onPressed: () => setState(() {
               _recherche = !_recherche;
@@ -76,7 +84,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.group_add_rounded),
-        label: const Text('Groupe'),
+        label: Text(t('Groupe')),
       ),
       body: Column(
         children: [
@@ -84,11 +92,11 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: ChoixPastilles<TypeSalle?>(
-              options: const [
-                (null, 'Tous'),
-                (TypeSalle.promo, 'Promo'),
-                (TypeSalle.matiere, 'Matières'),
-                (TypeSalle.groupeRevision, 'Révision'),
+              options: [
+                (null, t('Tous')),
+                (TypeSalle.promo, t('Promo')),
+                (TypeSalle.matiere, t('Matières')),
+                (TypeSalle.groupeRevision, t('Révision')),
               ],
               valeur: _filtre,
               onChange: (v) => setState(() => _filtre = v),
@@ -117,9 +125,9 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
     if (salles.isEmpty) {
       return EtatVide(
         icone: Icons.chat_bubble_outline_rounded,
-        titre: cherche.isEmpty ? 'Aucune conversation' : 'Aucun résultat',
+        titre: cherche.isEmpty ? t('Aucune conversation') : t('Aucun résultat'),
         message: cherche.isEmpty && _filtre == TypeSalle.groupeRevision
-            ? 'Créez un groupe avec le bouton ci-dessous.'
+            ? t('Créez un groupe avec le bouton ci-dessous.')
             : null,
       );
     }
@@ -173,7 +181,7 @@ class _CarteSalle extends StatelessWidget {
                         fontSize: 14,
                         color: context.textPrimaryColor)),
                 const SizedBox(height: 3),
-                Text(salle.dernierMessage ?? 'Aucun message',
+                Text(salle.dernierMessage ?? t('Aucun message'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -197,7 +205,7 @@ class _CarteSalle extends StatelessWidget {
               if (nonLue) ...[
                 const SizedBox(height: 6),
                 Semantics(
-                  label: 'Non lu',
+                  label: t('Non lu'),
                   child: Container(
                     width: 10,
                     height: 10,
@@ -231,21 +239,21 @@ class _DialogueGroupeState extends State<_DialogueGroupe> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Nouveau groupe de révision'),
+        title: Text(t('Nouveau groupe de révision')),
         content: Form(
           key: _cle,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Il sera ouvert à toute votre promotion.'),
+              Text(t('Il sera ouvert à toute votre promotion.')),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _nom,
                 autofocus: true,
                 maxLength: 60,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Nom du groupe'),
+                decoration: InputDecoration(labelText: t('Nom du groupe')),
                 validator: Valider.requis,
                 onFieldSubmitted: (_) => _valider(),
               ),
@@ -255,8 +263,8 @@ class _DialogueGroupeState extends State<_DialogueGroupe> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Annuler')),
-          FilledButton(onPressed: _valider, child: const Text('Créer')),
+              child: Text(t('Annuler'))),
+          FilledButton(onPressed: _valider, child: Text(t('Créer'))),
         ],
       );
 

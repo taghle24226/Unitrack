@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -23,13 +24,14 @@ class CorrigerRenduScreen extends ConsumerWidget {
     // note déjà enregistrée.
     if (rendu != null) return _Formulaire(rendu);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Corriger le rendu', accueil: AppRoutes.rendus),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Corriger le rendu'),
+          accueil: AppRoutes.rendus, verre: true),
       body: VueAsync(
         valeur: rendus,
         reessayer: () => ref.invalidate(rendusEnseignantProvider),
-        contenu: (_) => const EtatVide(
-            icone: Icons.search_off_rounded, titre: 'Rendu introuvable'),
+        contenu: (_) => EtatVide(
+            icone: Icons.search_off_rounded, titre: t('Rendu introuvable')),
       ),
     );
   }
@@ -53,14 +55,15 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
   Future<void> _valider() async {
     final note = Valider.note(_noteCtrl.text);
     if (note == null) {
-      afficherMessage(context, 'Entrez une note entre 0 et 20.', erreur: true);
+      afficherMessage(context, t('Entrez une note entre 0 et 20.'),
+          erreur: true);
       return;
     }
     final ok = await soumettre(
       () => ref
           .read(repositoryProvider)
           .corrigerRendu(widget.rendu.id, note, _feedbackCtrl.text.trim()),
-      succes: 'Correction enregistrée',
+      succes: t('Correction enregistrée'),
     );
     if (!ok || !mounted) return;
     setState(() => _modifie = false);
@@ -76,10 +79,11 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
     return GardeSaisie(
       modifie: _modifie,
       child: Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Corriger le rendu', accueil: AppRoutes.rendus),
+        extendBodyBehindAppBar: true,
+        appBar: barreApp(t('Corriger le rendu'),
+            accueil: AppRoutes.rendus, verre: true),
         body: ListView(
-          padding: margesPage(context),
+          padding: margesPage(context, sousBarre: true),
           children: [
             Carte(
               child: Row(
@@ -103,19 +107,20 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
                     ),
                   ),
                   rendu.statut == StatutRendu.corrige
-                      ? const Etiquette('Corrigé', couleur: AppColors.success)
-                      : const Etiquette('À corriger', couleur: AppColors.amber),
+                      ? Etiquette(t('Corrigé'), couleur: AppColors.success)
+                      : Etiquette(t('À corriger'), couleur: AppColors.amber),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const TitreSection('Travail rendu'),
+            TitreSection(t('Travail rendu')),
             const SizedBox(height: 10),
             SuiviDepot(rendu, ref.watch(echeancesProvider)[rendu.devoirId]),
             const SizedBox(height: 10),
             if (rendu.texte != null)
               Carte(
                 child: SelectableText(rendu.texte!,
+                    textDirection: TexteLibre.sens(rendu.texte!),
                     style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
@@ -126,8 +131,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               LienFichier(rendu.fichier!),
             ],
             const SizedBox(height: 20),
-            const TitreSection('Correction',
-                gradient: AppColors.successGradient),
+            TitreSection(t('Correction')),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -139,12 +143,12 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
                         const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => setState(() => _modifie = true),
                     decoration: InputDecoration(
-                      labelText: 'Note sur 20',
-                      hintText: 'Ex : 15,5',
+                      labelText: t('Note sur 20'),
+                      hintText: t('Ex : 15,5'),
                       prefixIcon: const Icon(Icons.grade_rounded),
                       errorText:
                           _noteCtrl.text.trim().isNotEmpty && note == null
-                              ? 'Entre 0 et 20'
+                              ? t('Entre 0 et 20')
                               : null,
                     ),
                   ),
@@ -163,14 +167,14 @@ class _FormulaireState extends ConsumerState<_Formulaire> with SoumissionMixin {
               minLines: 4,
               maxLines: 10,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Commentaire pour l\'étudiant',
+              decoration: InputDecoration(
+                labelText: t('Commentaire pour l\'étudiant'),
                 alignLabelWithHint: true,
               ),
             ),
             const SizedBox(height: 28),
             GradientButton(
-              label: 'Valider la correction',
+              label: t('Valider la correction'),
               icone: Icons.check_circle_rounded,
               gradient: AppColors.successGradient,
               chargement: envoi,

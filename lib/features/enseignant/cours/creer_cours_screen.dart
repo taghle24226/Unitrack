@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -15,10 +16,10 @@ class AucuneMatiere extends StatelessWidget {
   const AucuneMatiere({super.key});
 
   @override
-  Widget build(BuildContext context) => const EtatVide(
+  Widget build(BuildContext context) => EtatVide(
         icone: Icons.book_rounded,
-        titre: 'Aucune matière attribuée',
-        message: 'La scolarité doit d\'abord vous attribuer une matière.',
+        titre: t('Aucune matière attribuée'),
+        message: t('La scolarité doit d\'abord vous attribuer une matière.'),
       );
 }
 
@@ -70,8 +71,8 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
         createdAt: DateTime.now(),
       )),
       succes: statut == StatutCours.publie
-          ? 'Cours publié'
-          : 'Brouillon enregistré',
+          ? t('Cours publié')
+          : t('Brouillon enregistré'),
     );
     if (!ok || !mounted) return;
     setState(() => _enregistre = true);
@@ -87,15 +88,14 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
     return GardeSaisie(
       modifie: _modifie,
       child: Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Créer un cours',
+        appBar: barreApp(t('Créer un cours'),
             accueil: AppRoutes.dashboardEnseignant,
             actions: [
               if (disponible)
                 TextButton(
                   onPressed:
                       envoi ? null : () => _sauvegarder(StatutCours.brouillon),
-                  child: const Text('Brouillon'),
+                  child: Text(t('Brouillon')),
                 ),
             ]),
         body: VueAsync(
@@ -121,10 +121,10 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
                         onChanged: (_) => setState(() {}),
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Titre du cours',
-                          hintText: 'Ex : Chapitre 3 — Les arbres binaires',
-                          prefixIcon: Icon(Icons.title_rounded),
+                        decoration: InputDecoration(
+                          labelText: t('Titre du cours'),
+                          hintText: t('Ex : Chapitre 3 — Les arbres binaires'),
+                          prefixIcon: const Icon(Icons.title_rounded),
                         ),
                         validator: Valider.requis,
                       ),
@@ -136,8 +136,8 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
                         minLines: 8,
                         maxLines: 18,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Contenu du cours',
+                        decoration: InputDecoration(
+                          labelText: t('Contenu du cours'),
                           alignLabelWithHint: true,
                         ),
                         validator: Valider.requis,
@@ -150,7 +150,7 @@ class _CreerCoursScreenState extends ConsumerState<CreerCoursScreen>
                       ),
                       const SizedBox(height: 28),
                       GradientButton(
-                        label: 'Publier le cours',
+                        label: t('Publier le cours'),
                         icone: Icons.publish_rounded,
                         gradient: AppColors.successGradient,
                         chargement: envoi,

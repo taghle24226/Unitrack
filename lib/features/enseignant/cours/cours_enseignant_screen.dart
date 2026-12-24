@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../core/widgets/verre.dart';
 import '../../../models/cours_model.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/promo.dart';
@@ -23,27 +25,22 @@ class CoursEnseignantScreen extends ConsumerStatefulWidget {
 
 class _CoursEnseignantScreenState extends ConsumerState<CoursEnseignantScreen>
     with SoumissionMixin {
-  void _ouvrir(CoursModel cours) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        backgroundColor: context.surfaceColor,
-        builder: (_) => DetailCours(cours),
-      );
+  void _ouvrir(CoursModel cours) =>
+      ouvrirPanneau<void>(context, (_) => DetailCours(cours));
 
   Future<void> _publier(CoursModel cours) async {
     if (!await confirmer(
       context,
-      titre: 'Publier ce cours ?',
-      message: '« ${cours.titre} » sera visible par les étudiants.',
-      action: 'Publier',
+      titre: t('Publier ce cours ?'),
+      message: t('« {titre} » sera visible par les étudiants.',
+          {'titre': cours.titre}),
+      action: t('Publier'),
     )) {
       return;
     }
     if (!mounted) return;
     await soumettre(() => ref.read(repositoryProvider).publierCours(cours.id),
-        succes: 'Cours publié');
+        succes: t('Cours publié'));
   }
 
   @override
@@ -51,14 +48,13 @@ class _CoursEnseignantScreenState extends ConsumerState<CoursEnseignantScreen>
     final matieres = ref.watch(matieresEnseignantProvider);
     final cours = ref.watch(coursEnseignantProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Mes cours', accueil: AppRoutes.dashboardEnseignant),
+      appBar: barreApp(t('Mes cours'), accueil: AppRoutes.dashboardEnseignant),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.ouvrir(AppRoutes.creerCours),
-        backgroundColor: AppColors.primary,
+        backgroundColor: context.accentFond,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Cours'),
+        label: Text(t('Créer un cours')),
       ),
       body: VueAsync(
         valeur: combiner([matieres, cours],
@@ -116,7 +112,7 @@ class _CoursEnseignantScreenState extends ConsumerState<CoursEnseignantScreen>
         if (cours.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: Text('Aucun cours pour cette matière.',
+            child: Text(t('Aucun cours pour cette matière.'),
                 style:
                     TextStyle(fontSize: 13, color: context.textSecondaryColor)),
           ),
@@ -144,11 +140,11 @@ class _CoursEnseignantScreenState extends ConsumerState<CoursEnseignantScreen>
                 ),
                 const SizedBox(width: 8),
                 if (c.statut == StatutCours.publie)
-                  const Etiquette('Publié', couleur: AppColors.success)
+                  Etiquette(t('Publié'), couleur: AppColors.success)
                 else
                   TextButton(
                     onPressed: envoi ? null : () => _publier(c),
-                    child: const Text('Publier'),
+                    child: Text(t('Publier')),
                   ),
               ],
             ),

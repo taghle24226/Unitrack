@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/langue.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/user_model.dart';
 import '../constants/app_colors.dart';
@@ -43,11 +44,12 @@ class PageProfil extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Mon profil', accueil: accueil, actions: [
+        extendBodyBehindAppBar: true,
+        appBar:
+            barreApp(t('Mon profil'), accueil: accueil, verre: true, actions: [
           IconButton(
             icon: const Icon(Icons.settings_rounded),
-            tooltip: 'Paramètres',
+            tooltip: t('Paramètres'),
             onPressed: () => context.ouvrir(AppRoutes.settings),
           ),
         ]),
@@ -57,7 +59,7 @@ class PageProfil extends ConsumerWidget {
           contenu: (user) => user == null
               ? const SizedBox.shrink()
               : ListView(
-                  padding: margesPage(context),
+                  padding: margesPage(context, sousBarre: true),
                   children: [
                     _entete(user),
                     const SizedBox(height: 16),
@@ -73,12 +75,12 @@ class PageProfil extends ConsumerWidget {
                     ],
                     const SizedBox(height: 16),
                     SectionProfil(
-                      titre: 'Informations',
+                      titre: t('Informations'),
                       enfants: [
                         for (final (label, valeur) in [
-                          ('Prénom', user.prenom),
-                          ('Nom', user.nom),
-                          ('Email', user.email),
+                          (t('Prénom'), user.prenom),
+                          (t('Nom'), user.nom),
+                          (t('Email'), user.email),
                           ...infos(user),
                         ])
                           _Info(label, valeur.isEmpty ? '—' : valeur),
@@ -86,14 +88,14 @@ class PageProfil extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     SectionProfil(
-                      titre: 'Actions',
+                      titre: t('Actions'),
                       enfants: [
                         for (final a in [
                           ...actions,
                           (
                             icone: Icons.settings_rounded,
-                            label: "Paramètres de l'application",
-                            couleur: AppColors.primary,
+                            label: t('Paramètres de l\'application'),
+                            couleur: context.accentFond,
                             route: AppRoutes.settings,
                           ),
                         ])
@@ -111,8 +113,8 @@ class PageProfil extends ConsumerWidget {
                     OutlinedButton.icon(
                       onPressed: () => seDeconnecter(context, ref),
                       icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Se déconnecter',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: Text(t('Se déconnecter'),
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: context.encre(AppColors.danger),
                         side: const BorderSide(color: AppColors.danger),

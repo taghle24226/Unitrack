@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -38,9 +39,9 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
     if (_appel != null &&
         !await confirmer(
           context,
-          titre: 'Abandonner cet appel ?',
-          message: 'Il n\'a pas encore été enregistré.',
-          action: 'Abandonner',
+          titre: t('Abandonner cet appel ?'),
+          message: t('Il n\'a pas encore été enregistré.'),
+          action: t('Abandonner'),
           danger: true,
         )) {
       // Les listes déroulantes reviennent à la séance affichée.
@@ -62,7 +63,7 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
             absents: _appel!,
             dejaSaisis: dejaSaisis,
           ),
-      succes: 'Appel enregistré',
+      succes: t('Appel enregistré'),
     );
     if (ok && mounted) setState(() => _appel = null);
   }
@@ -74,8 +75,7 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
     return GardeSaisie(
       modifie: _appel != null,
       child: Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Saisir les absences',
+        appBar: barreApp(t('Saisir les absences'),
             accueil: AppRoutes.dashboardEnseignant),
         body: VueAsync(
           valeur: combiner([matieres, edts],
@@ -130,9 +130,9 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
                   key: ValueKey((matiere.id, choisie.date, _annulations)),
                   initialValue: choisie.date,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Séance',
-                    prefixIcon: Icon(Icons.event_rounded),
+                  decoration: InputDecoration(
+                    labelText: t('Séance'),
+                    prefixIcon: const Icon(Icons.event_rounded),
                   ),
                   items: [
                     for (final s in seances)
@@ -151,11 +151,11 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
         ),
         Expanded(
           child: choisie == null
-              ? const EtatVide(
+              ? EtatVide(
                   icone: Icons.event_busy_rounded,
-                  titre: 'Aucune séance à pointer',
-                  message: 'Les TD et TP des quatre dernières semaines '
-                      'apparaissent ici, une fois l\'emploi du temps publié.',
+                  titre: t('Aucune séance à pointer'),
+                  message: t(
+                      'Les TD et TP des quatre dernières semaines apparaissent ici, une fois l\'emploi du temps publié.'),
                 )
               : _appelDe(matiere, choisie),
         ),
@@ -179,8 +179,8 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
       contenu: (donnees) {
         final (inscrits, toutes) = donnees;
         if (inscrits.isEmpty) {
-          return const EtatVide(
-              icone: Icons.groups_rounded, titre: 'Aucun étudiant inscrit');
+          return EtatVide(
+              icone: Icons.groups_rounded, titre: t('Aucun étudiant inscrit'));
         }
         final enBase = {
           for (final AbsenceModel a in toutes)
@@ -215,8 +215,8 @@ class _SaisirAbsencesScreenState extends ConsumerState<SaisirAbsencesScreen>
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: GradientButton(
-                  label:
-                      'Enregistrer · ${appel.length} absent${appel.length > 1 ? 's' : ''}',
+                  label: tn(appel.length, 'Enregistrer · {n} absent',
+                      'Enregistrer · {n} absents'),
                   icone: Icons.save_rounded,
                   gradient: AppColors.accentGradient,
                   chargement: envoi,
@@ -258,11 +258,11 @@ class _LigneAppel extends StatelessWidget {
               onChanged: onAbsent,
               activeThumbColor: AppColors.danger,
               secondary: Avatar(etudiant.nomComplet,
-                  couleur: absent ? AppColors.danger : AppColors.primary),
+                  couleur: absent ? AppColors.danger : context.accentFond),
               title: Text(etudiant.nomComplet,
                   style: const TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 14)),
-              subtitle: Text(absent ? 'Absent' : 'Présent',
+              subtitle: Text(absent ? t('Absent') : t('Présent'),
                   style: TextStyle(
                       fontSize: 12,
                       color: absent
@@ -275,7 +275,7 @@ class _LigneAppel extends StatelessWidget {
                 onChanged: onJustifiee == null ? null : (v) => onJustifiee!(v!),
                 dense: true,
                 controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Absence justifiée'),
+                title: Text(t('Absence justifiée')),
               ),
           ],
         ),

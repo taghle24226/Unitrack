@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -27,8 +28,9 @@ class DevoirsScreen extends ConsumerWidget {
         m.id: m.nom as String,
     };
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Devoirs', accueil: AppRoutes.dashboardEtudiant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Devoirs'),
+          accueil: AppRoutes.dashboardEtudiant, verre: true),
       body: VueAsync(
         valeur: combiner([devoirs, rendus],
             () => (devoirs.requireValue, rendus.requireValue)),
@@ -39,10 +41,10 @@ class DevoirsScreen extends ConsumerWidget {
         contenu: (donnees) {
           final (liste, mesRendus) = donnees;
           if (liste.isEmpty) {
-            return const EtatVide(
+            return EtatVide(
               icone: Icons.assignment_turned_in_rounded,
-              titre: 'Aucun devoir',
-              message: 'Les devoirs de votre promotion apparaîtront ici.',
+              titre: t('Aucun devoir'),
+              message: t('Les devoirs de votre promotion apparaîtront ici.'),
             );
           }
           final parDevoir = {for (final r in mesRendus) r.devoirId: r};
@@ -58,22 +60,22 @@ class DevoirsScreen extends ConsumerWidget {
                 maintenant: maintenant,
               );
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               Row(
                 children: [
                   Compteur(
-                      label: 'À rendre',
+                      label: t('À rendre'),
                       valeur: '${aRendre.length}',
                       couleur: AppColors.accent),
                   const SizedBox(width: 10),
                   Compteur(
-                      label: 'Rendus',
+                      label: t('Rendus'),
                       valeur: '${faits.length}',
                       couleur: AppColors.success),
                   const SizedBox(width: 10),
                   Compteur(
-                      label: 'Urgents',
+                      label: t('Urgents'),
                       valeur:
                           '${aRendre.where((d) => estUrgent(d, maintenant)).length}',
                       couleur: AppColors.danger),
@@ -81,15 +83,13 @@ class DevoirsScreen extends ConsumerWidget {
               ),
               if (aRendre.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                const TitreSection('À rendre',
-                    gradient: AppColors.accentGradient),
+                TitreSection(t('À rendre')),
                 const SizedBox(height: 10),
                 for (final d in aRendre) carte(d),
               ],
               if (faits.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const TitreSection('Déjà rendus',
-                    gradient: AppColors.successGradient),
+                TitreSection(t('Déjà rendus')),
                 const SizedBox(height: 10),
                 for (final d in faits) carte(d),
               ],
@@ -154,7 +154,9 @@ class _DevoirCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12, color: context.textSecondaryColor)),
                 const SizedBox(height: 4),
-                Text('Échéance : ${dateHeure(devoir.deadline)}',
+                Text(
+                    t('Échéance : {deadline}',
+                        {'deadline': dateHeure(devoir.deadline)}),
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight:
@@ -171,7 +173,7 @@ class _DevoirCard extends StatelessWidget {
           else if (fait)
             EtiquetteDepot(rendu!, devoir.deadline)
           else if (urgent)
-            Etiquette(enRetard ? 'En retard' : 'Urgent',
+            Etiquette(enRetard ? t('En retard') : t('Urgent'),
                 couleur: AppColors.danger)
           else
             Icon(Icons.chevron_right_rounded, color: context.textHintColor),

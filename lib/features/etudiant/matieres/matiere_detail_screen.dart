@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -10,6 +11,7 @@ import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/fichiers.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../core/widgets/verre.dart';
 import '../../../models/cours_model.dart';
 import '../../../models/matiere_model.dart';
 
@@ -23,15 +25,14 @@ class MatiereDetailScreen extends ConsumerWidget {
     final matiere = matieres.valueOrNull?.where((m) => m.id == id).firstOrNull;
     if (matiere == null) {
       return Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Matière', accueil: AppRoutes.matieres),
+        appBar: barreApp(t('Matière'), accueil: AppRoutes.matieres),
         body: VueAsync(
           valeur: matieres,
           reessayer: () => ref.invalidate(mesMatieresProvider),
-          contenu: (_) => const EtatVide(
+          contenu: (_) => EtatVide(
             icone: Icons.search_off_rounded,
-            titre: 'Matière introuvable',
-            message: 'Elle ne fait plus partie de votre promotion.',
+            titre: t('Matière introuvable'),
+            message: t('Elle ne fait plus partie de votre promotion.'),
           ),
         ),
       );
@@ -41,7 +42,6 @@ class MatiereDetailScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: context.bgColor,
         body: Column(
           children: [
             _Entete(matiere: matiere, couleur: couleur),
@@ -53,10 +53,10 @@ class MatiereDetailScreen extends ConsumerWidget {
                 unselectedLabelColor: context.textSecondaryColor,
                 labelStyle:
                     const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                tabs: const [
-                  Tab(text: 'Cours'),
-                  Tab(text: 'Notes'),
-                  Tab(text: 'Infos'),
+                tabs: [
+                  Tab(text: t('Cours')),
+                  Tab(text: t('Notes')),
+                  Tab(text: t('Infos')),
                 ],
               ),
             ),
@@ -94,19 +94,22 @@ class _Entete extends StatelessWidget {
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 20, 18),
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 20, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const AppBackButton(
                       accueil: AppRoutes.matieres, color: Colors.white),
                   Padding(
-                    padding: const EdgeInsets.only(left: 16),
+                    padding: const EdgeInsetsDirectional.only(start: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                            '${matiere.credits} ECTS · Coeff. ${matiere.coefficient}',
+                            t('{credits} ECTS · Coeff. {coefficient}', {
+                              'credits': matiere.credits,
+                              'coefficient': matiere.coefficient,
+                            }),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
@@ -141,10 +144,10 @@ class _OngletCours extends ConsumerWidget {
         valeur: ref.watch(coursPubliesProvider(matiereId)),
         reessayer: () => ref.invalidate(coursPubliesProvider(matiereId)),
         contenu: (cours) => cours.isEmpty
-            ? const EtatVide(
+            ? EtatVide(
                 icone: Icons.menu_book_rounded,
-                titre: 'Aucun cours publié',
-                message: 'Les cours apparaîtront ici dès leur publication.',
+                titre: t('Aucun cours publié'),
+                message: t('Les cours apparaîtront ici dès leur publication.'),
               )
             : ListView(
                 padding: margesPage(context, haut: 16),
@@ -161,14 +164,7 @@ class _CarteCours extends StatelessWidget {
   Widget build(BuildContext context) => Carte(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          showDragHandle: true,
-          backgroundColor: context.surfaceColor,
-          builder: (_) => DetailCours(cours),
-        ),
+        onTap: () => ouvrirPanneau<void>(context, (_) => DetailCours(cours)),
         child: Row(
           children: [
             const Icon(Icons.menu_book_rounded, color: AppColors.primary),
@@ -187,7 +183,8 @@ class _CarteCours extends StatelessWidget {
                     [
                       dateCourte(cours.createdAt),
                       if (cours.fichiers.isNotEmpty)
-                        '${cours.fichiers.length} fichier${cours.fichiers.length > 1 ? 's' : ''}',
+                        tn(cours.fichiers.length, '{n} fichier',
+                            '{n} fichiers'),
                     ].join(' · '),
                     style: TextStyle(
                         fontSize: 12, color: context.textSecondaryColor),
@@ -224,6 +221,7 @@ class DetailCours extends StatelessWidget {
                     TextStyle(fontSize: 12, color: context.textSecondaryColor)),
             const SizedBox(height: 16),
             SelectableText(cours.contenu,
+                textDirection: TexteLibre.sens(cours.contenu),
                 style: TextStyle(
                     fontSize: 14,
                     height: 1.6,
@@ -252,10 +250,10 @@ class _OngletNotes extends ConsumerWidget {
               .firstOrNull;
           final moyenne = ligne?.moyenne;
           if (moyenne == null) {
-            return const EtatVide(
+            return EtatVide(
               icone: Icons.grade_rounded,
-              titre: 'Pas encore de note',
-              message: 'Vos notes apparaîtront ici dès leur saisie.',
+              titre: t('Pas encore de note'),
+              message: t('Vos notes apparaîtront ici dès leur saisie.'),
             );
           }
           final config = releve.config;
@@ -267,8 +265,9 @@ class _OngletNotes extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Moyenne provisoire',
-                        style: TextStyle(color: Colors.white, fontSize: 13)),
+                    Text(t('Moyenne provisoire'),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 13)),
                     Text('${moyenne.toStringAsFixed(2)}/20',
                         style: const TextStyle(
                             color: Colors.white,
@@ -279,8 +278,10 @@ class _OngletNotes extends ConsumerWidget {
                         ref
                                 .watch(calculProvider)
                                 .estMatiereValidee(moyenne, config)
-                            ? 'Seuil de la matière atteint (${nombre(config.seuilMatiere)})'
-                            : 'Sous le seuil de la matière (${nombre(config.seuilMatiere)})',
+                            ? t('Seuil de la matière atteint ({seuilMatiere})',
+                                {'seuilMatiere': nombre(config.seuilMatiere)})
+                            : t('Sous le seuil de la matière ({seuilMatiere})',
+                                {'seuilMatiere': nombre(config.seuilMatiere)}),
                         style:
                             const TextStyle(color: Colors.white, fontSize: 13)),
                   ],
@@ -290,7 +291,7 @@ class _OngletNotes extends ConsumerWidget {
               for (final (type, note) in [
                 ('TD', ligne!.note?.td),
                 if (matiere.aTP) ('TP', ligne.note?.tp),
-                ('Examen', ligne.note?.examen),
+                (t('Examen'), ligne.note?.examen),
               ])
                 Carte(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -333,17 +334,20 @@ class _OngletInfos extends ConsumerWidget {
             children: [
               _Ligne(
                   Icons.person_rounded,
-                  'Enseignant',
+                  t('Enseignant'),
                   matiere.enseignantNom.isEmpty ? '—' : matiere.enseignantNom,
                   couleur),
-              _Ligne(Icons.workspace_premium_rounded, 'Crédits ECTS',
-                  '${matiere.credits} crédits', couleur),
-              _Ligne(Icons.calculate_rounded, 'Coefficient',
+              _Ligne(
+                  Icons.workspace_premium_rounded,
+                  t('Crédits ECTS'),
+                  t('{credits} crédits', {'credits': matiere.credits}),
+                  couleur),
+              _Ligne(Icons.calculate_rounded, t('Coefficient'),
                   '${matiere.coefficient}', couleur),
               if (matiere.semestre.isNotEmpty)
-                _Ligne(Icons.date_range_rounded, 'Semestre', matiere.semestre,
-                    couleur),
-              _Ligne(Icons.school_rounded, 'Promotion', promo?.label ?? '—',
+                _Ligne(Icons.date_range_rounded, t('Semestre'),
+                    matiere.semestre, couleur),
+              _Ligne(Icons.school_rounded, t('Promotion'), promo?.label ?? '—',
                   couleur),
             ],
           ),
@@ -354,18 +358,17 @@ class _OngletInfos extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const TitreSection('Évaluation',
-                    gradient: AppColors.amberGradient),
+                TitreSection(t('Évaluation')),
                 const SizedBox(height: 8),
                 for (final (label, poids) in matiere.aTP
                     ? [
                         ('TD', config.poidsTD),
                         ('TP', config.poidsTP),
-                        ('Examen', config.poidsExam),
+                        (t('Examen'), config.poidsExam),
                       ]
                     : [
                         ('TD', config.poidsTDsansTP),
-                        ('Examen', config.poidsExamSansTP),
+                        (t('Examen'), config.poidsExamSansTP),
                       ])
                   _Ligne(Icons.pie_chart_rounded, label, pct(poids), couleur),
               ],

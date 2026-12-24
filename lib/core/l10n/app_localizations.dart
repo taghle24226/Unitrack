@@ -166,7 +166,7 @@ const _tr = <String, Map<String, String>>{
     'mySubjects': 'Mes matières', 'myAssignments': 'Mes devoirs',
     'myGrades': 'Mes notes', 'myAbsences': 'Mes absences',
     'schedule': 'Emploi du temps', 'bulletin': 'Bulletin',
-    'prediction': 'Prédiction IA', 'simulator': 'Simulateur',
+    'prediction': 'Objectifs et simulation', 'simulator': 'Simulateur',
     'chat': 'Chat', 'studentSpace': 'Espace étudiant',
     'quickActions': 'Actions rapides',
 
@@ -247,7 +247,7 @@ const _tr = <String, Map<String, String>>{
     'mySubjects': 'موادي', 'myAssignments': 'واجباتي',
     'myGrades': 'نتائجي', 'myAbsences': 'غياباتي',
     'schedule': 'جدول المواعيد', 'bulletin': 'كشف النقاط',
-    'prediction': 'توقع بالذكاء الاصطناعي', 'simulator': 'المحاكي',
+    'prediction': 'الأهداف والمحاكاة', 'simulator': 'المحاكي',
     'chat': 'المحادثة', 'studentSpace': 'فضاء الطالب',
     'quickActions': 'الإجراءات السريعة',
 
@@ -323,7 +323,7 @@ const _tr = <String, Map<String, String>>{
     'mySubjects': 'My subjects', 'myAssignments': 'My assignments',
     'myGrades': 'My grades', 'myAbsences': 'My absences',
     'schedule': 'Schedule', 'bulletin': 'Report card',
-    'prediction': 'AI Prediction', 'simulator': 'Simulator',
+    'prediction': 'Goals and simulation', 'simulator': 'Simulator',
     'chat': 'Chat', 'studentSpace': 'Student space',
     'quickActions': 'Quick actions',
 

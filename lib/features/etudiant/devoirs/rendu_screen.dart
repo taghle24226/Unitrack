@@ -32,7 +32,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
   Future<void> _soumettre(DevoirModel devoir, RenduModel? precedent) async {
     final texte = _reponseCtrl.text.trim();
     if (texte.isEmpty && _fichier == null && precedent?.fichier == null) {
-      afficherMessage(context, 'Ajoutez une réponse ou un fichier.',
+      afficherMessage(context, t('Ajoutez une réponse ou un fichier.'),
           erreur: true);
       return;
     }
@@ -65,7 +65,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         etudiantNom: user.nomComplet,
         devoirTitre: devoir.titre,
       )),
-      succes: 'Devoir rendu',
+      succes: t('Devoir rendu'),
     );
     if (ok && mounted) {
       setState(() {
@@ -80,8 +80,8 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
     final devoirs = ref.watch(mesDevoirsProvider);
     final rendus = ref.watch(mesRendusProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Devoir', accueil: AppRoutes.devoirs),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Devoir'), accueil: AppRoutes.devoirs, verre: true),
       body: VueAsync(
         valeur: combiner(
           [devoirs, rendus],
@@ -99,14 +99,14 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         contenu: (donnees) {
           final (devoir, rendu) = donnees;
           if (devoir == null) {
-            return const EtatVide(
+            return EtatVide(
               icone: Icons.search_off_rounded,
-              titre: 'Devoir introuvable',
-              message: 'Il a peut-être été retiré par l\'enseignant.',
+              titre: t('Devoir introuvable'),
+              message: t('Il a peut-être été retiré par l\'enseignant.'),
             );
           }
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               _Consigne(devoir),
               const SizedBox(height: 24),
@@ -124,8 +124,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
   List<Widget> _renduEnvoye(DevoirModel devoir, RenduModel rendu) {
     final corrige = rendu.statut == StatutRendu.corrige;
     return [
-      TitreSection(corrige ? 'Correction' : 'Votre rendu',
-          gradient: AppColors.successGradient,
+      TitreSection(corrige ? t('Correction') : t('Votre rendu'),
           action: corrige
               ? PastilleNote(rendu.note)
               : EtiquetteDepot(rendu, devoir.deadline)),
@@ -133,23 +132,23 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
       if (corrige) ...[
         Carte(
           bordure: AppColors.success.withAlpha(80),
-          child: Text(
+          child: TexteLibre(
             (rendu.feedback ?? '').isEmpty
-                ? 'L\'enseignant n\'a pas laissé de commentaire.'
+                ? t('L\'enseignant n\'a pas laissé de commentaire.')
                 : rendu.feedback!,
             style: TextStyle(
                 fontSize: 14, height: 1.5, color: context.textPrimaryColor),
           ),
         ),
         const SizedBox(height: 20),
-        const TitreSection('Votre rendu'),
+        TitreSection(t('Votre rendu')),
         const SizedBox(height: 12),
       ],
       SuiviDepot(rendu, devoir.deadline),
       if (rendu.texte != null) ...[
         const SizedBox(height: 10),
         Carte(
-          child: Text(rendu.texte!,
+          child: TexteLibre(rendu.texte!,
               style: TextStyle(
                   fontSize: 14, height: 1.5, color: context.textPrimaryColor)),
         ),
@@ -166,7 +165,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
             _modification = true;
           }),
           icon: const Icon(Icons.edit_rounded, size: 18),
-          label: const Text('Modifier mon rendu'),
+          label: Text(t('Modifier mon rendu')),
         ),
     ];
   }
@@ -181,7 +180,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
           ),
           const SizedBox(height: 16),
         ],
-        const TitreSection('Votre réponse', gradient: AppColors.accentGradient),
+        TitreSection(t('Votre réponse')),
         const SizedBox(height: 10),
         TextField(
           controller: _reponseCtrl,
@@ -190,8 +189,8 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
           maxLines: 14,
           maxLength: 10000,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
-              hintText: 'Rédigez votre réponse ici…', counterText: ''),
+          decoration: InputDecoration(
+              hintText: t('Rédigez votre réponse ici…'), counterText: ''),
         ),
         const SizedBox(height: 12),
         if (precedent?.fichier != null && _fichier == null) ...[
@@ -205,8 +204,9 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
         ),
         const SizedBox(height: 24),
         GradientButton(
-          label:
-              precedent == null ? 'Soumettre le devoir' : 'Remplacer mon rendu',
+          label: precedent == null
+              ? t('Soumettre le devoir')
+              : t('Remplacer mon rendu'),
           icone: Icons.send_rounded,
           chargement: envoi,
           onPressed: () => _soumettre(devoir, precedent),
@@ -215,7 +215,7 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
           TextButton(
             onPressed:
                 envoi ? null : () => setState(() => _modification = false),
-            child: const Text('Annuler'),
+            child: Text(t('Annuler')),
           ),
       ];
 
@@ -252,7 +252,9 @@ class _Consigne extends ConsumerWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Etiquette(devoir.typeNote.toUpperCase(), couleur: couleur),
-                    Text('Avant le ${dateHeure(devoir.deadline)}',
+                    Text(
+                        t('Avant le {deadline}',
+                            {'deadline': dateHeure(devoir.deadline)}),
                         style: TextStyle(
                             fontSize: 12, color: context.textSecondaryColor)),
                   ],
@@ -272,9 +274,10 @@ class _Consigne extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const TitreSection('Consigne'),
+        TitreSection(t('Consigne')),
         const SizedBox(height: 10),
         SelectableText(devoir.consigne,
+            textDirection: TexteLibre.sens(devoir.consigne),
             style: TextStyle(
                 fontSize: 14, height: 1.6, color: context.textPrimaryColor)),
         if (devoir.fichierConsigne != null) ...[

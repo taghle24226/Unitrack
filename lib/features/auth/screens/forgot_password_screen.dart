@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/widgets/formulaire.dart';
@@ -43,7 +44,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: const AppBackButton(accueil: AppRoutes.login),
@@ -78,15 +78,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   color: AppColors.primary, size: 32),
             ),
             const SizedBox(height: 20),
-            Text('Mot de passe oublié ?',
+            Text(t('Mot de passe oublié ?'),
                 style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: context.textPrimaryColor)),
             const SizedBox(height: 8),
             Text(
-              'Entrez votre adresse email et nous vous enverrons un lien pour '
-              'réinitialiser votre mot de passe.',
+              t('Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.'),
               style: TextStyle(
                   fontSize: 14, color: context.textSecondaryColor, height: 1.5),
             ),
@@ -98,14 +97,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               const SizedBox(height: 16),
             ],
             GradientButton(
-                label: 'Envoyer le lien',
+                label: t('Envoyer le lien'),
                 chargement: _loading,
                 onPressed: _sendReset),
             const SizedBox(height: 12),
             Center(
               child: TextButton(
                 onPressed: () => context.retour(AppRoutes.login),
-                child: const Text('Retour à la connexion'),
+                child: Text(t('Retour à la connexion')),
               ),
             ),
           ],
@@ -125,27 +124,27 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 color: AppColors.success, size: 44),
           ),
           const SizedBox(height: 24),
-          Text('Vérifiez vos emails',
+          Text(t('Vérifiez vos emails'),
               style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: context.textPrimaryColor)),
           const SizedBox(height: 12),
           Text(
-            'Si un compte existe pour ${_emailCtrl.text.trim()}, un lien de '
-            'réinitialisation vient d\'être envoyé.\nPensez à vérifier vos spams.',
+            t('Si un compte existe pour {trim}, un lien de réinitialisation vient d\'être envoyé.\nPensez à vérifier vos spams.',
+                {'trim': _emailCtrl.text.trim()}),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 14, color: context.textSecondaryColor, height: 1.6),
           ),
           const SizedBox(height: 32),
           GradientButton(
-              label: 'Retour à la connexion',
+              label: t('Retour à la connexion'),
               onPressed: () => context.retour(AppRoutes.login)),
           const SizedBox(height: 12),
           TextButton(
             onPressed: () => setState(() => _sent = false),
-            child: const Text('Renvoyer le lien'),
+            child: Text(t('Renvoyer le lien')),
           ),
         ],
       );

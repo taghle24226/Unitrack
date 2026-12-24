@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -17,31 +18,31 @@ class ProfilScreen extends ConsumerWidget {
       accueil: AppRoutes.dashboardEtudiant,
       gradient: AppColors.primaryGradient,
       badges: (u) => [u.filiere, u.niveau],
-      infos: (u) => [('Filière', u.filiere), ('Niveau', u.niveau)],
+      infos: (u) => [(t('Filière'), u.filiere), (t('Niveau'), u.niveau)],
       chiffres: [
         Compteur(
-            label: 'Moyenne /20',
+            label: t('Moyenne /20'),
             valeur: s?.moyenne?.toStringAsFixed(1) ?? '--',
             couleur: AppColors.primary),
         Compteur(
-            label: 'Crédits ECTS',
+            label: t('Crédits ECTS'),
             valeur: '${s?.creditsCumules ?? '--'}',
             couleur: AppColors.success),
         Compteur(
-            label: 'Absences',
+            label: t('Absences'),
             valeur: '${s?.absences ?? '--'}',
             couleur: AppColors.danger),
       ],
-      actions: const [
+      actions: [
         (
           icone: Icons.picture_as_pdf_rounded,
-          label: 'Télécharger mon bulletin',
+          label: t('Télécharger mon bulletin'),
           couleur: AppColors.primary,
           route: AppRoutes.bulletin,
         ),
         (
           icone: Icons.auto_graph_rounded,
-          label: 'Simuler mes résultats',
+          label: t('Simuler mes résultats'),
           couleur: AppColors.success,
           route: AppRoutes.simulateur,
         ),

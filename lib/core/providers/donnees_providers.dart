@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/langue.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/absence_model.dart';
 import '../../models/config_calcul_model.dart';
@@ -348,7 +349,10 @@ final sallesProvider =
           accesNiveauxRequis: const [],
         );
     final liste = [
-      salle('promo_${promo.id}', 'Promo ${promo.niveau} ${promo.filiere}',
+      salle(
+          'promo_${promo.id}',
+          t('Promo {niveau} {filiere}',
+              {'niveau': promo.niveau, 'filiere': promo.filiere}),
           TypeSalle.promo),
       for (final m in matieres.requireValue)
         salle('matiere_${m.id}', m.nom, TypeSalle.matiere),

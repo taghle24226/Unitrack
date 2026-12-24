@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -14,21 +15,21 @@ class MatieresScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Mes matières', accueil: AppRoutes.dashboardEtudiant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Mes matières'),
+          accueil: AppRoutes.dashboardEtudiant, verre: true),
       body: VueAsync(
         valeur: ref.watch(mesMatieresProvider),
         reessayer: () => ref.invalidate(mesMatieresProvider),
         contenu: (matieres) => matieres.isEmpty
-            ? const EtatVide(
+            ? EtatVide(
                 icone: Icons.book_rounded,
-                titre: 'Aucune matière',
-                message:
-                    'Les matières de votre promotion apparaîtront ici dès que '
-                    'la scolarité les aura créées.',
+                titre: t('Aucune matière'),
+                message: t(
+                    'Les matières de votre promotion apparaîtront ici dès que la scolarité les aura créées.'),
               )
             : ListView(
-                padding: margesPage(context),
+                padding: margesPage(context, sousBarre: true),
                 children: [
                   _Resume(matieres),
                   const SizedBox(height: 16),
@@ -54,12 +55,12 @@ class _Resume extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Année en cours',
-                    style: TextStyle(
+                Text(t('Année en cours'),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
                         fontSize: 16)),
-                Text('$n matière${n > 1 ? 's' : ''}',
+                Text(tn(n, '{n} matière', '{n} matières'),
                     style: const TextStyle(color: Colors.white, fontSize: 13)),
               ],
             ),
@@ -71,7 +72,8 @@ class _Resume extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              '${matieres.fold<int>(0, (s, m) => s + m.credits)} crédits',
+              t('{credits} crédits',
+                  {'credits': matieres.fold<int>(0, (s, m) => s + m.credits)}),
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.w700),
             ),
@@ -109,7 +111,7 @@ class _MatiereCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                     matiere.enseignantNom.isEmpty
-                        ? 'Enseignant à définir'
+                        ? t('Enseignant à définir')
                         : matiere.enseignantNom,
                     style: TextStyle(
                         fontSize: 12, color: context.textSecondaryColor)),
@@ -117,7 +119,7 @@ class _MatiereCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Etiquette('${matiere.credits} cr.', couleur: couleur),
+          Etiquette(t('{n} cr.', {'n': matiere.credits}), couleur: couleur),
           Icon(Icons.chevron_right_rounded,
               color: context.textHintColor, size: 20),
         ],

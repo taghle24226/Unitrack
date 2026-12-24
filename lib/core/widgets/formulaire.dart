@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/langue.dart';
 import '../../models/matiere_model.dart';
 import '../../models/promo.dart';
 import '../constants/app_colors.dart';
@@ -8,21 +9,23 @@ abstract final class Valider {
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
   static String? requis(String? v) =>
-      (v ?? '').trim().isEmpty ? 'Champ obligatoire' : null;
+      (v ?? '').trim().isEmpty ? t('Champ obligatoire') : null;
 
   static String? email(String? v) {
     final texte = (v ?? '').trim();
-    if (texte.isEmpty) return 'Email requis';
-    return _email.hasMatch(texte) ? null : 'Email invalide';
+    if (texte.isEmpty) return t('Email requis');
+    return _email.hasMatch(texte) ? null : t('Email invalide');
   }
 
   static String? motDePasse(String? v) =>
-      (v ?? '').length < 6 ? '6 caractères minimum' : null;
+      (v ?? '').length < 6 ? t('6 caractères minimum') : null;
 
   /// Entier compris entre [min] et [max].
   static String? Function(String?) entier(int min, int max) => (v) {
         final n = int.tryParse((v ?? '').trim());
-        return n == null || n < min || n > max ? 'Entre $min et $max' : null;
+        return n == null || n < min || n > max
+            ? t('Entre {min} et {max}', {'min': min, 'max': max})
+            : null;
       };
 
   /// `null` si le texte n'est pas une note entre 0 et 20.
@@ -35,7 +38,7 @@ abstract final class Valider {
 /// Champ de mot de passe avec bouton « afficher ».
 class ChampMotDePasse extends StatefulWidget {
   final TextEditingController controller;
-  final String label;
+  final String? label;
   final String? Function(String?)? validator;
   final Iterable<String> autofill;
   final ValueChanged<String>? onSubmitted;
@@ -43,7 +46,7 @@ class ChampMotDePasse extends StatefulWidget {
   const ChampMotDePasse({
     super.key,
     required this.controller,
-    this.label = 'Mot de passe',
+    this.label,
     this.validator = Valider.motDePasse,
     this.autofill = const [AutofillHints.password],
     this.onSubmitted,
@@ -69,10 +72,10 @@ class _ChampMotDePasseState extends State<ChampMotDePasse> {
             ? TextInputAction.next
             : TextInputAction.done,
         decoration: InputDecoration(
-          labelText: widget.label,
+          labelText: widget.label ?? t('Mot de passe'),
           prefixIcon: const Icon(Icons.lock_outlined),
           suffixIcon: IconButton(
-            tooltip: _visible ? 'Masquer' : 'Afficher',
+            tooltip: _visible ? t('Masquer') : t('Afficher'),
             icon: Icon(_visible
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined),
@@ -94,9 +97,9 @@ class ChampEmail extends StatelessWidget {
         autofillHints: const [AutofillHints.email],
         textInputAction: TextInputAction.next,
         validator: Valider.email,
-        decoration: const InputDecoration(
-          labelText: 'Adresse email',
-          prefixIcon: Icon(Icons.email_outlined),
+        decoration: InputDecoration(
+          labelText: t('Adresse email'),
+          prefixIcon: const Icon(Icons.email_outlined),
         ),
       );
 }
@@ -125,7 +128,7 @@ class ChoixPromo extends StatelessWidget {
           child: DropdownButtonFormField<String>(
             initialValue: niveau,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Niveau'),
+            decoration: InputDecoration(labelText: t('Niveau')),
             items: [
               for (final n in Promo.niveaux)
                 DropdownMenuItem(value: n, child: Text(n)),
@@ -144,7 +147,7 @@ class ChoixPromo extends StatelessWidget {
             key: ValueKey(filieres.first),
             initialValue: filiere,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Filière'),
+            decoration: InputDecoration(labelText: t('Filière')),
             items: [
               for (final f in filieres)
                 DropdownMenuItem(
@@ -173,9 +176,9 @@ class SelecteurPromo extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<Promo>(
         initialValue: promo,
         isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Promotion',
-          prefixIcon: Icon(Icons.groups_rounded),
+        decoration: InputDecoration(
+          labelText: t('Promotion'),
+          prefixIcon: const Icon(Icons.groups_rounded),
         ),
         items: [
           for (final p in Promo.toutes)
@@ -207,10 +210,11 @@ class ChoixPastilles<T> extends StatelessWidget {
               label: Text(label),
               selected: v == valeur,
               showCheckmark: false,
-              selectedColor: AppColors.primary,
+              selectedColor: context.accentFond,
               backgroundColor: context.surfaceColor,
               side: BorderSide(
-                  color: v == valeur ? AppColors.primary : context.borderColor),
+                  color:
+                      v == valeur ? context.accentFond : context.borderColor),
               labelStyle: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -238,11 +242,11 @@ class SelecteurMatiere extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
         initialValue: matieres.any((m) => m.id == valeur) ? valeur : null,
         isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Matière',
-          prefixIcon: Icon(Icons.book_rounded),
+        decoration: InputDecoration(
+          labelText: t('Matière'),
+          prefixIcon: const Icon(Icons.book_rounded),
         ),
-        validator: (v) => v == null ? 'Choisissez une matière' : null,
+        validator: (v) => v == null ? t('Choisissez une matière') : null,
         items: [
           for (final m in matieres)
             DropdownMenuItem(

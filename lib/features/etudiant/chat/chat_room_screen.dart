@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -13,7 +14,6 @@ import '../../../models/salle_chat_model.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/unitrack_repository.dart';
 import '../../auth/providers/session_provider.dart';
-import 'chat_list_screen.dart';
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
   final String salleId;
@@ -77,18 +77,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   void _infos(SalleChatModel salle) {
-    final (_, _, type) = apparenceSalle(salle.type);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(salle.nom),
-        content:
-            Text('$type ouvert${type == 'Groupe de révision' ? '' : 'e'} aux '
-                'étudiants de ${salle.filiere} ${salle.niveau}.\n\n'
-                'Les 200 derniers messages sont affichés.'),
+        content: Text(t(
+            'Discussion ouverte aux étudiants de {promo}.\n\n'
+            'Les 200 derniers messages sont affichés.',
+            {'promo': '${salle.filiere} ${salle.niveau}'})),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Fermer')),
+              onPressed: () => Navigator.pop(ctx), child: Text(t('Fermer'))),
         ],
       ),
     );
@@ -103,15 +102,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       _ouverture ??= ref.read(repositoryProvider).ouvrirSalle(salle);
     }
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar: AppBar(
         leading: const AppBackButton(accueil: AppRoutes.chatList),
-        title: Text(salle?.nom ?? 'Discussion',
+        title: Text(salle?.nom ?? t('Discussion'),
             style: const TextStyle(fontSize: 17)),
         actions: [
           if (salle != null)
             IconButton(
-              tooltip: 'Informations',
+              tooltip: t('Informations'),
               icon: const Icon(Icons.info_outline_rounded),
               onPressed: () => _infos(salle),
             ),
@@ -121,9 +119,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           ? VueAsync(
               valeur: salles,
               reessayer: () => ref.invalidate(mesSallesProvider),
-              contenu: (_) => const EtatVide(
+              contenu: (_) => EtatVide(
                 icone: Icons.search_off_rounded,
-                titre: 'Discussion introuvable',
+                titre: t('Discussion introuvable'),
               ),
             )
           : FutureBuilder(
@@ -132,11 +130,11 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 if (etat.hasError) {
                   return EtatVide(
                     icone: Icons.cloud_off_rounded,
-                    titre: 'Discussion indisponible',
+                    titre: t('Discussion indisponible'),
                     message: messageErreur(etat.error!),
                     action: OutlinedButton(
                       onPressed: () => setState(() => _ouverture = null),
-                      child: const Text('Réessayer'),
+                      child: Text(t('Réessayer')),
                     ),
                   );
                 }
@@ -167,17 +165,17 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 _envoiFichier
-                    ? const Padding(
-                        padding: EdgeInsets.all(14),
+                    ? Padding(
+                        padding: const EdgeInsets.all(14),
                         child: SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                semanticsLabel: 'Envoi du fichier')),
+                                semanticsLabel: t('Envoi du fichier'))),
                       )
                     : IconButton(
-                        tooltip: 'Joindre un fichier',
+                        tooltip: t('Joindre un fichier'),
                         icon: Icon(Icons.attach_file_rounded,
                             color: context.textSecondaryColor),
                         onPressed: _joindre,
@@ -190,7 +188,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                     maxLength: _longueurMax,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
-                      hintText: 'Écrire un message…',
+                      hintText: t('Écrire un message…'),
                       counterText: '',
                       fillColor: context.bgColor,
                       contentPadding: const EdgeInsets.symmetric(
@@ -206,7 +204,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 ),
                 const SizedBox(width: 6),
                 IconButton.filled(
-                  tooltip: 'Envoyer',
+                  tooltip: t('Envoyer'),
                   style: IconButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -242,10 +240,10 @@ class _Messages extends ConsumerWidget {
       valeur: ref.watch(messagesProvider(salleId)),
       reessayer: () => ref.invalidate(messagesProvider(salleId)),
       contenu: (messages) => messages.isEmpty
-          ? const EtatVide(
+          ? EtatVide(
               icone: Icons.forum_rounded,
-              titre: 'Aucun message',
-              message: 'Lancez la discussion !',
+              titre: t('Aucun message'),
+              message: t('Lancez la discussion !'),
             )
           // Liste inversée : le plus récent reste visible, même clavier ouvert.
           : ListView.builder(
@@ -276,7 +274,8 @@ class _Bulle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nom = message.auteurNom.isEmpty ? 'Utilisateur' : message.auteurNom;
+    final nom =
+        message.auteurNom.isEmpty ? t('Utilisateur') : message.auteurNom;
     final encre = moi ? Colors.white : context.textPrimaryColor;
     final url = message.fichier?['url']?.toString();
     return Padding(
@@ -287,7 +286,8 @@ class _Bulle extends StatelessWidget {
         children: [
           if (!moi && afficherNom)
             Padding(
-              padding: const EdgeInsets.only(left: 38, bottom: 3, top: 4),
+              padding: const EdgeInsetsDirectional.only(
+                  start: 38, bottom: 3, top: 4),
               child: Text(nom,
                   style: TextStyle(
                       fontSize: 11,
@@ -304,30 +304,30 @@ class _Bulle extends StatelessWidget {
                     width: 36,
                     child: afficherNom
                         ? Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Avatar(nom, rayon: 14))
                         : null),
               Flexible(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 480),
-                  margin:
-                      EdgeInsets.only(left: moi ? 48 : 0, right: moi ? 0 : 32),
+                  margin: EdgeInsetsDirectional.only(
+                      start: moi ? 48 : 0, end: moi ? 0 : 32),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    gradient: moi ? AppColors.primaryGradient : null,
+                    gradient: moi ? context.accentDegrade : null,
                     color: moi ? null : context.surfaceColor,
-                    borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(16),
-                      topRight: const Radius.circular(16),
-                      bottomLeft: Radius.circular(moi ? 16 : 4),
-                      bottomRight: Radius.circular(moi ? 4 : 16),
+                    borderRadius: BorderRadiusDirectional.only(
+                      topStart: const Radius.circular(18),
+                      topEnd: const Radius.circular(18),
+                      bottomStart: Radius.circular(moi ? 18 : 4),
+                      bottomEnd: Radius.circular(moi ? 4 : 18),
                     ),
                     border: moi ? null : Border.all(color: context.borderColor),
                   ),
                   child: url == null
-                      ? Text(message.texte ?? '',
-                          style: TextStyle(fontSize: 14, color: encre))
+                      ? TexteLibre(message.texte ?? '',
+                          style: TextStyle(fontSize: 15, color: encre))
                       : InkWell(
                           onTap: () => ouvrirFichier(context, url),
                           child: Row(
@@ -354,11 +354,11 @@ class _Bulle extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: EdgeInsets.only(left: moi ? 0 : 38, top: 3),
+            padding: EdgeInsetsDirectional.only(start: moi ? 0 : 38, top: 3),
             child: Text(
                 '${dateMessage(message.envoieAt)}'
                 '${DateUtils.isSameDay(message.envoieAt, DateTime.now()) ? '' : ' ${heure(message.envoieAt)}'}',
-                style: TextStyle(fontSize: 10, color: context.textHintColor)),
+                style: TextStyle(fontSize: 11, color: context.textHintColor)),
           ),
         ],
       ),

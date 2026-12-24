@@ -66,12 +66,6 @@ const languageNames = {
   'en': 'English',
 };
 
-const languageFlags = {
-  'fr': '🇫🇷',
-  'ar': '🇩🇿',
-  'en': '🇬🇧',
-};
-
 // ─── Préférences de notifications ─────────────────────────────────────────────
 enum CategorieNotif {
   devoirs(parDefaut: true),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/widgets/formulaire.dart';
+import '../../../core/widgets/marque.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../services/auth_service.dart';
 import '../providers/session_provider.dart';
@@ -48,13 +50,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bgColor,
       body: Stack(
         children: [
-          const Positioned(
-              top: -60, right: -60, child: _Halo(200, AppColors.primary)),
-          const Positioned(
-              bottom: -80, left: -40, child: _Halo(250, AppColors.secondary)),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -68,12 +65,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: 0,
-            right: 8,
+            end: 8,
             child: SafeArea(
               child: IconButton(
-                tooltip: 'Paramètres',
+                tooltip: t('Paramètres'),
                 icon: Icon(Icons.settings_outlined,
                     color: context.textSecondaryColor),
                 onPressed: () => context.ouvrir(AppRoutes.settings),
@@ -90,14 +87,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         children: [
           const Center(child: LogoUniTrack()),
           const SizedBox(height: 40),
-          Text('Connexion',
+          Text(t('Connexion'),
               style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: context.textPrimaryColor,
                   letterSpacing: -0.5)),
           const SizedBox(height: 4),
-          Text('Entrez vos identifiants pour continuer',
+          Text(t('Entrez vos identifiants pour continuer'),
               style:
                   TextStyle(fontSize: 14, color: context.textSecondaryColor)),
           const SizedBox(height: 24),
@@ -106,11 +103,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ChampMotDePasse(
               controller: _passwordCtrl, onSubmitted: (_) => _login()),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: () => context.ouvrir(AppRoutes.forgotPassword),
-              child: const Text('Mot de passe oublié ?',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              child: Text(t('Mot de passe oublié ?'),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
           if (_error != null) ...[
@@ -119,7 +117,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ],
           const SizedBox(height: 20),
           GradientButton(
-              label: 'Se connecter', chargement: _loading, onPressed: _login),
+              label: t('Se connecter'),
+              chargement: _loading,
+              onPressed: _login),
           if (AppConfig.connexionGoogle) ...[
             const SizedBox(height: 20),
             Row(
@@ -127,7 +127,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Expanded(child: Divider()),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('ou',
+                  child: Text(t('ou'),
                       style: TextStyle(
                           color: context.textHintColor, fontSize: 13)),
                 ),
@@ -144,7 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     : () => _connecter((a) => a.signInWithGoogle()),
                 icon: Icon(Icons.g_mobiledata,
                     size: 24, color: context.textPrimaryColor),
-                label: Text('Continuer avec Google',
+                label: Text(t('Continuer avec Google'),
                     style: TextStyle(
                         color: context.textPrimaryColor,
                         fontWeight: FontWeight.w600)),
@@ -161,15 +161,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               onPressed: () => context.ouvrir(AppRoutes.register),
               child: Text.rich(
                 TextSpan(
-                  text: 'Pas encore de compte ? ',
+                  text: t('Pas encore de compte ? '),
                   style: TextStyle(
                       color: context.textSecondaryColor, fontSize: 14),
                   children: [
                     TextSpan(
-                      text: 'Créer un compte',
+                      text: t('Créer un compte'),
                       style: TextStyle(
-                          color: context.encre(AppColors.primary),
-                          fontWeight: FontWeight.w700),
+                          color: context.accent, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -185,71 +184,4 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _passwordCtrl.dispose();
     super.dispose();
   }
-}
-
-class _Halo extends StatelessWidget {
-  final double taille;
-  final Color couleur;
-  const _Halo(this.taille, this.couleur);
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
-          width: taille,
-          height: taille,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-                colors: [couleur.withAlpha(30), couleur.withAlpha(0)]),
-          ),
-        ),
-      );
-}
-
-class LogoUniTrack extends StatelessWidget {
-  const LogoUniTrack({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withAlpha(70),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child:
-                const Icon(Icons.school_rounded, color: Colors.white, size: 42),
-          ),
-          const SizedBox(height: 18),
-          Text('UniTrack',
-              style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  color: context.textPrimaryColor,
-                  letterSpacing: -1)),
-          const SizedBox(height: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Text('Smart Student Manager',
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3)),
-          ),
-        ],
-      );
 }

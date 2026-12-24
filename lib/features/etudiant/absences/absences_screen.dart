@@ -11,7 +11,7 @@ import '../../../core/widgets/ui.dart';
 import '../../../models/absence_model.dart';
 import '../../../models/matiere_model.dart';
 
-String _seances(int n) => '$n séance${n > 1 ? 's' : ''}';
+String _seances(int n) => tn(n, '{n} séance', '{n} séances');
 
 class AbsencesScreen extends ConsumerWidget {
   const AbsencesScreen({super.key});
@@ -21,8 +21,9 @@ class AbsencesScreen extends ConsumerWidget {
     final matieres = ref.watch(mesMatieresProvider);
     final absences = ref.watch(mesAbsencesProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Mes absences', accueil: AppRoutes.dashboardEtudiant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Mes absences'),
+          accueil: AppRoutes.dashboardEtudiant, verre: true),
       body: VueAsync(
         valeur: combiner([matieres, absences],
             () => (matieres.requireValue, absences.requireValue)),
@@ -37,7 +38,7 @@ class AbsencesScreen extends ConsumerWidget {
           final toutes = historique.where((a) => a.anneeUniv == annee).toList();
           final justifiees = toutes.where((a) => a.justifiee).length;
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               BandeauPage(
                 gradient: degrade(AppColors.danger),
@@ -60,8 +61,8 @@ class AbsencesScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '$justifiees justifiée${justifiees > 1 ? 's' : ''}\n'
-                      '${toutes.length - justifiees} injustifiée${toutes.length - justifiees > 1 ? 's' : ''}',
+                      '${tn(justifiees, '{n} justifiée', '{n} justifiées')}\n'
+                      '${tn(toutes.length - justifiees, '{n} injustifiée', '{n} injustifiées')}',
                       textAlign: TextAlign.end,
                       style: const TextStyle(
                           color: Colors.white,
@@ -73,13 +74,12 @@ class AbsencesScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const TitreSection('Par matière',
-                  gradient: AppColors.accentGradient),
+              TitreSection(t('Par matière')),
               const SizedBox(height: 12),
               if (liste.isEmpty)
-                const EtatVide(
+                EtatVide(
                     icone: Icons.event_available_rounded,
-                    titre: 'Aucune matière pour le moment'),
+                    titre: t('Aucune matière pour le moment')),
               for (final m in liste)
                 _CarteAbsences(
                     m,
@@ -117,8 +117,11 @@ class _CarteAbsences extends StatelessWidget {
                   color: context.textPrimaryColor)),
           subtitle: Text(
               absences.isEmpty
-                  ? 'Aucune absence'
-                  : '${_seances(absences.length)}${alerte ? ' · à surveiller' : ''}',
+                  ? t('Aucune absence')
+                  : [
+                      _seances(absences.length),
+                      if (alerte) t('à surveiller'),
+                    ].join(' · '),
               style: TextStyle(
                   fontSize: 12,
                   color: alerte
@@ -140,7 +143,7 @@ class _CarteAbsences extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 13, color: context.textPrimaryColor)),
                     ),
-                    Etiquette(a.justifiee ? 'Justifiée' : 'Injustifiée',
+                    Etiquette(a.justifiee ? t('Justifiée') : t('Injustifiée'),
                         couleur:
                             a.justifiee ? AppColors.success : AppColors.danger),
                   ],

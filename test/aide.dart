@@ -221,6 +221,10 @@ Future<void> chargerPolices() async {
         ..addFont(lire('assets/fonts/Roboto-Regular.ttf'))
         ..addFont(lire('assets/fonts/Roboto-Bold.ttf')))
       .load();
+  await (FontLoader('NotoSansArabic')
+        ..addFont(lire('assets/fonts/NotoSansArabic-Regular.ttf'))
+        ..addFont(lire('assets/fonts/NotoSansArabic-Bold.ttf')))
+      .load();
 }
 
 /// Application réelle (routeur, thème, écrans) sur une base en mémoire.

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/langue.dart';
 import '../../services/unitrack_repository.dart';
 import '../constants/app_colors.dart';
 import 'ui.dart';
@@ -24,7 +25,7 @@ Future<FichierChoisi?> choisirFichier(BuildContext context) async {
     if (choix == null) return null;
     if (choix.size > UniTrackRepository.tailleMaxFichier) {
       if (context.mounted) {
-        afficherMessage(context, 'Fichier trop volumineux (20 Mo maximum).',
+        afficherMessage(context, t('Fichier trop volumineux (20 Mo maximum).'),
             erreur: true);
       }
       return null;
@@ -35,7 +36,7 @@ Future<FichierChoisi?> choisirFichier(BuildContext context) async {
   } catch (_) {
     if (context.mounted) {
       afficherMessage(context,
-          "Impossible d'ouvrir ce fichier. Vérifiez les autorisations.",
+          t('Impossible d\'ouvrir ce fichier. Vérifiez les autorisations.'),
           erreur: true);
     }
     return null;
@@ -52,7 +53,8 @@ Future<void> ouvrirFichier(BuildContext context, String url) async {
         valide && await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {}
   if (!ouvert && context.mounted) {
-    afficherMessage(context, "Impossible d'ouvrir ce fichier.", erreur: true);
+    afficherMessage(context, t('Impossible d\'ouvrir ce fichier.'),
+        erreur: true);
   }
 }
 
@@ -65,11 +67,11 @@ class LienFichier extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Carte(
         padding: const EdgeInsets.all(12),
-        bordure: AppColors.primary.withAlpha(60),
+        bordure: context.accent.withAlpha(60),
         onTap: () => ouvrirFichier(context, url),
         child: Row(
           children: [
-            const Icon(Icons.attach_file_rounded, color: AppColors.primary),
+            Icon(Icons.attach_file_rounded, color: context.accent),
             const SizedBox(width: 10),
             Expanded(
               child: Text(nom ?? UniTrackRepository.nomFichier(url),
@@ -104,7 +106,7 @@ class SelecteurFichier extends StatelessWidget {
     final joint = fichier != null;
     return Carte(
       padding: const EdgeInsets.all(14),
-      bordure: joint ? AppColors.primary.withAlpha(120) : null,
+      bordure: joint ? context.accent.withAlpha(120) : null,
       onTap: !actif
           ? null
           : () async {
@@ -115,24 +117,23 @@ class SelecteurFichier extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.attach_file_rounded,
-              color: joint ? AppColors.primary : context.textSecondaryColor),
+              color: joint ? context.accent : context.textSecondaryColor),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(fichier?.nom ?? 'Joindre un fichier',
+                Text(fichier?.nom ?? t('Joindre un fichier'),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
-                        color: joint
-                            ? context.encre(AppColors.primary)
-                            : context.textPrimaryColor)),
+                        color:
+                            joint ? context.accent : context.textPrimaryColor)),
                 Text(
                     joint
-                        ? 'Appuyez pour retirer'
-                        : 'PDF, image, ZIP… 20 Mo maximum',
+                        ? t('Appuyez pour retirer')
+                        : t('PDF, image, ZIP… 20 Mo maximum'),
                     style: TextStyle(
                         fontSize: 11, color: context.textSecondaryColor)),
               ],

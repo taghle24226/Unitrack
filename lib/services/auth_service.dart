@@ -22,7 +22,7 @@ String messageErreur(Object erreur) {
   if (erreur is AuthErreur) return erreur.message;
   if (erreur is PublicationRefusee) return _messagePublication(erreur);
   if (erreur is TimeoutException) {
-    return 'Le serveur ne répond pas. Vérifiez votre connexion.';
+    return t('Le serveur ne répond pas. Vérifiez votre connexion.');
   }
   if (erreur is FirebaseException) {
     return switch (erreur.code) {
@@ -30,26 +30,26 @@ String messageErreur(Object erreur) {
       'wrong-password' ||
       'user-not-found' ||
       'INVALID_LOGIN_CREDENTIALS' =>
-        'Email ou mot de passe incorrect.',
-      'invalid-email' => 'Adresse email invalide.',
-      'email-already-in-use' => 'Un compte existe déjà avec cet email.',
-      'weak-password' => 'Mot de passe trop faible (6 caractères minimum).',
-      'user-disabled' => 'Ce compte a été désactivé.',
+        t('Email ou mot de passe incorrect.'),
+      'invalid-email' => t('Adresse email invalide.'),
+      'email-already-in-use' => t('Un compte existe déjà avec cet email.'),
+      'weak-password' => t('Mot de passe trop faible (6 caractères minimum).'),
+      'user-disabled' => t('Ce compte a été désactivé.'),
       'too-many-requests' =>
-        'Trop de tentatives. Réessayez dans quelques minutes.',
+        t('Trop de tentatives. Réessayez dans quelques minutes.'),
       'network-request-failed' ||
       'unavailable' ||
       'retry-limit-exceeded' =>
-        'Connexion impossible. Vérifiez votre réseau.',
+        t('Connexion impossible. Vérifiez votre réseau.'),
       'permission-denied' ||
       'unauthorized' =>
-        "Vous n'avez pas l'autorisation d'effectuer cette action.",
-      'operation-not-allowed' => "Ce mode de connexion n'est pas activé.",
-      'object-not-found' => "Ce fichier n'existe plus.",
-      _ => 'Une erreur est survenue (${erreur.code}).',
+        t('Vous n\'avez pas l\'autorisation d\'effectuer cette action.'),
+      'operation-not-allowed' => t('Ce mode de connexion n\'est pas activé.'),
+      'object-not-found' => t('Ce fichier n\'existe plus.'),
+      _ => t('Une erreur est survenue ({code}).', {'code': erreur.code}),
     };
   }
-  return 'Une erreur inattendue est survenue.';
+  return t('Une erreur inattendue est survenue.');
 }
 
 String _messagePublication(PublicationRefusee erreur) => switch (erreur) {
@@ -114,8 +114,8 @@ class AuthService {
     try {
       final profil = await getCurrentUserModel();
       if (profil != null) return profil;
-      throw const AuthErreur(
-          "Ce compte n'a pas de profil UniTrack. Contactez la scolarité.");
+      throw AuthErreur(
+          t('Ce compte n\'a pas de profil UniTrack. Contactez la scolarité.'));
     } catch (_) {
       // Sans profil, la session est inutilisable : on ne la laisse pas ouverte.
       await _auth.signOut();

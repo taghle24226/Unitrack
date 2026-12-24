@@ -29,7 +29,7 @@ class _PredictionScreenState extends ConsumerState<PredictionScreen> {
   Widget build(BuildContext context) {
     final periode = ref.watch(periodeProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
+      extendBodyBehindAppBar: true,
       appBar: barreApp(t('Objectifs et simulation'),
           accueil: AppRoutes.dashboardEtudiant,
           actions: [
@@ -38,7 +38,8 @@ class _PredictionScreenState extends ConsumerState<PredictionScreen> {
               child: Text(t('Simulateur'),
                   style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
-          ]),
+          ],
+          verre: true),
       body: VueAsync(
         valeur: ref.watch(releveProvider(periode)),
         reessayer: () => ref.invalidate(mesNotesProvider),
@@ -49,7 +50,7 @@ class _PredictionScreenState extends ConsumerState<PredictionScreen> {
           final vide = moyenne == null;
           final objectif = _objectif ?? config.seuilMatiere;
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               const SelecteurPeriode(),
               if (vide)
@@ -180,10 +181,10 @@ class _Analyse extends StatelessWidget {
           '{objectif} est déjà atteint, quelle que soit la note d\'examen.',
           cible),
       EtatObjectif.atteignable => t(
-            'Il faut {note}/20 à l\'examen pour atteindre {objectif} '
+            'Il faut {note} à l\'examen pour atteindre {objectif} '
             '(moyenne obtenue : {moyenne}).',
             {
-              'note': examen.note!.toStringAsFixed(1),
+              'note': valeurLtr('${examen.note!.toStringAsFixed(1)}/20'),
               'moyenne': moyenneTexte(examen.moyenneObtenue!, seuil: objectif),
               ...cible,
             }),

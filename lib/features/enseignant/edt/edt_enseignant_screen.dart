@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
+import '../../../core/widgets/agenda_widgets.dart';
 import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/seance.dart';
@@ -24,8 +26,11 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
     final matieres = ref.watch(matieresEnseignantProvider);
     final edts = ref.watch(tousLesEdtProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Mon planning', accueil: AppRoutes.dashboardEnseignant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Mon planning'),
+          accueil: AppRoutes.dashboardEnseignant,
+          actions: const [BoutonExportCalendrier.enseignant()],
+          verre: true),
       body: VueAsync(
         valeur: combiner(
           [matieres, edts],
@@ -39,7 +44,7 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
         contenu: (semaine) {
           final seances = semaine[_jour]!;
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               SelecteurJours(
                 jour: _jour,
@@ -50,14 +55,14 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
               TitreJour(jour: _jour, nombre: seances.length),
               const SizedBox(height: 12),
               if (seances.isEmpty)
-                const EtatVide(
+                EtatVide(
                     icone: Icons.event_available_rounded,
-                    titre: 'Pas de séance ce jour'),
+                    titre: t('Pas de séance ce jour')),
               for (final s in seances)
                 CarteSeance(
                   seance: s,
                   action: PopupMenuButton<String>(
-                    tooltip: 'Actions',
+                    tooltip: t('Actions'),
                     icon: Icon(Icons.more_vert_rounded,
                         color: context.textSecondaryColor),
                     onSelected: (route) => context.ouvrir(route),
@@ -65,11 +70,11 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
                       if (s.estTdOuTp)
                         PopupMenuItem(
                           value: '/enseignant/absences/${s.matiereId}',
-                          child: const Text('Saisir les absences'),
+                          child: Text(t('Saisir les absences')),
                         ),
                       PopupMenuItem(
                         value: '/enseignant/notes/${s.matiereId}',
-                        child: const Text('Saisir les notes'),
+                        child: Text(t('Saisir les notes')),
                       ),
                     ],
                   ),

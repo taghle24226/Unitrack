@@ -28,7 +28,6 @@ class _SimulateurScreenState extends ConsumerState<SimulateurScreen> {
   Widget build(BuildContext context) {
     final periode = ref.watch(periodeProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar:
           barreApp(t('Simulateur'), accueil: AppRoutes.prediction, actions: [
         TextButton(

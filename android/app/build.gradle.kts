@@ -17,12 +17,15 @@ val cle = Properties().apply {
 
 android {
     namespace = "com.example.uni_track"
-    compileSdk = flutter.compileSdkVersion
+    // Exigé par flutter_local_notifications.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Rappels programmés sur les anciennes versions d'Android.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -65,4 +68,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

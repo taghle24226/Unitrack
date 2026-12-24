@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../services/auth_service.dart';
 import '../../services/unitrack_repository.dart';
 import '../constants/app_colors.dart';
+import '../l10n/langue.dart';
+import 'verre.dart';
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 
@@ -37,20 +39,52 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Retour',
+        tooltip: t('Retour'),
         icon: Icon(Icons.arrow_back_ios_new_rounded,
             size: 20, color: color ?? context.textPrimaryColor),
         onPressed: () => context.retour(accueil),
       );
 }
 
+/// Barre de titre. [verre] : le contenu défile dessous, la page utilise alors
+/// `extendBodyBehindAppBar` et `margesPage(context, sousBarre: true)`.
 AppBar barreApp(String titre,
-        {required String accueil, List<Widget>? actions}) =>
+        {required String accueil, List<Widget>? actions, bool verre = false}) =>
     AppBar(
       title: Text(titre),
       leading: AppBackButton(accueil: accueil),
       actions: actions,
+      flexibleSpace: verre ? const FondBarre() : null,
     );
+
+/// Page faite d'une seule liste, qui défile sous une barre de titre de verre.
+/// Ses marges sont `margesPage(context, sousBarre: true)`, avec le contexte de
+/// l'écran.
+class PageListe extends StatelessWidget {
+  final String titre, accueil;
+  final List<Widget>? actions;
+  final Widget body;
+  final Widget? boutonFlottant;
+
+  const PageListe({
+    super.key,
+    required this.titre,
+    required this.accueil,
+    required this.body,
+    this.actions,
+    this.boutonFlottant,
+  });
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBodyBehindAppBar: true,
+        appBar:
+            barreApp(titre, accueil: accueil, actions: actions, verre: true),
+        floatingActionButton: boutonFlottant,
+        body: body,
+      );
+}
 
 /// Demande confirmation avant de quitter un écran contenant une saisie non
 /// enregistrée, quel que soit le moyen utilisé (bouton, geste, touche retour).
@@ -67,9 +101,9 @@ class GardeSaisie extends StatelessWidget {
           final navigateur = Navigator.of(context);
           if (await confirmer(
             context,
-            titre: 'Quitter sans enregistrer ?',
-            message: 'Vos modifications seront perdues.',
-            action: 'Quitter',
+            titre: t('Quitter sans enregistrer ?'),
+            message: t('Vos modifications seront perdues.'),
+            action: t('Quitter'),
             danger: true,
           )) {
             navigateur.pop();
@@ -81,13 +115,22 @@ class GardeSaisie extends StatelessWidget {
 
 /// Marges d'une page : encoche, barre d'accueil iOS, et colonne centrée sur
 /// tablette.
-EdgeInsets margesPage(BuildContext context, {double haut = 8}) {
-  final ecran = MediaQuery.sizeOf(context).width;
+EdgeInsets margesPage(BuildContext context,
+    {double haut = 8, bool sousBarre = false}) {
+  final largeur = MediaQuery.sizeOf(context).width;
+  // La navigation latérale occupe déjà une partie de l'écran.
+  final ecran =
+      largeur - switch (largeur) { < 600 => 0, < 1100 => 88, _ => 264 };
   final zone = MediaQuery.paddingOf(context);
-  double cote(double encoche) =>
-      [16 + encoche, (ecran - 760) / 2].reduce((a, b) => a > b ? a : b);
+  double cote(double encoche) => [
+        (ecran < 600 ? 16 : 24) + encoche,
+        (ecran - 760) / 2
+      ].reduce((a, b) => a > b ? a : b);
   return EdgeInsets.fromLTRB(
-      cote(zone.left), haut, cote(zone.right), 16 + zone.bottom);
+      cote(zone.left),
+      haut + (sousBarre ? zone.top + kToolbarHeight : 0),
+      cote(zone.right),
+      16 + zone.bottom);
 }
 
 // ── Messages ──────────────────────────────────────────────────────────────────
@@ -138,7 +181,7 @@ mixin SoumissionMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           context,
           resultat == Ecriture.confirmee
               ? succes
-              : 'Hors connexion : l\'envoi se fera au retour du réseau.',
+              : t('Hors connexion : l\'envoi se fera au retour du réseau.'),
         );
       }
       return true;
@@ -166,7 +209,7 @@ Future<bool> confirmer(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(t('Annuler')),
           ),
           FilledButton(
             style: danger
@@ -206,10 +249,10 @@ class EtatVide extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withAlpha(context.isDark ? 45 : 20),
-                  borderRadius: BorderRadius.circular(20),
+                  color: context.accent.withAlpha(context.isDark ? 40 : 20),
+                  borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(icone, color: AppColors.primary, size: 34),
+                child: Icon(icone, color: context.accent, size: 34),
               ),
               const SizedBox(height: 16),
               Text(titre,
@@ -251,22 +294,22 @@ class VueAsync<T> extends StatelessWidget {
   Widget build(BuildContext context) => valeur.when(
         skipLoadingOnReload: true,
         data: contenu,
-        loading: () => const Center(
+        loading: () => Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
-            child: CircularProgressIndicator(semanticsLabel: 'Chargement'),
+            padding: const EdgeInsets.all(32),
+            child: CircularProgressIndicator(semanticsLabel: t('Chargement')),
           ),
         ),
         error: (e, _) => EtatVide(
           icone: Icons.cloud_off_rounded,
-          titre: 'Chargement impossible',
+          titre: t('Chargement impossible'),
           message: messageErreur(e),
           action: reessayer == null
               ? null
               : OutlinedButton.icon(
                   onPressed: reessayer,
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Réessayer'),
+                  label: Text(t('Réessayer')),
                 ),
         ),
       );
@@ -307,38 +350,43 @@ class BandeauErreur extends StatelessWidget {
 class BandeauInfo extends StatelessWidget {
   final String message;
   final IconData icone;
-  final Color couleur;
+
+  /// Accent de l'espace si non précisé.
+  final Color? couleur;
 
   const BandeauInfo(
     this.message, {
     super.key,
     this.icone = Icons.info_outline_rounded,
-    this.couleur = AppColors.primary,
+    this.couleur,
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: couleur.withAlpha(context.isDark ? 40 : 20),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: couleur.withAlpha(60)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icone, color: couleur, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(message,
-                  style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: context.textPrimaryColor)),
-            ),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final couleur = this.couleur ?? context.accent;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: couleur.withAlpha(context.isDark ? 40 : 20),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: couleur.withAlpha(60)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icone, color: couleur, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(message,
+                style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: context.textPrimaryColor)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ── Composants ────────────────────────────────────────────────────────────────
@@ -348,7 +396,9 @@ class GradientButton extends StatelessWidget {
   final IconData? icone;
   final bool chargement;
   final VoidCallback? onPressed;
-  final LinearGradient gradient;
+
+  /// Par défaut, l'accent de l'espace.
+  final LinearGradient? gradient;
 
   const GradientButton({
     super.key,
@@ -356,20 +406,21 @@ class GradientButton extends StatelessWidget {
     required this.onPressed,
     this.icone,
     this.chargement = false,
-    this.gradient = AppColors.primaryGradient,
+    this.gradient,
   });
 
   @override
   Widget build(BuildContext context) {
+    final gradient = this.gradient ?? context.accentDegrade;
     final actif = onPressed != null && !chargement;
     return ConstrainedBox(
       constraints:
-          const BoxConstraints(minHeight: 50, minWidth: double.infinity),
+          const BoxConstraints(minHeight: 52, minWidth: double.infinity),
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: actif ? gradient : null,
           color: actif ? null : context.borderColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             if (actif)
               BoxShadow(
@@ -395,7 +446,7 @@ class GradientButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: context.textSecondaryColor,
-                    semanticsLabel: 'Envoi en cours',
+                    semanticsLabel: t('Envoi en cours'),
                   ),
                 )
               : Row(
@@ -426,6 +477,7 @@ class Carte extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final Color? bordure;
+  final double rayon;
 
   const Carte({
     super.key,
@@ -434,6 +486,7 @@ class Carte extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
     this.bordure,
+    this.rayon = 20,
   });
 
   @override
@@ -441,8 +494,11 @@ class Carte extends StatelessWidget {
         padding: margin,
         child: Material(
           color: context.surfaceColor,
+          elevation: context.isDark ? 0 : 6,
+          shadowColor: const Color(0xFF1B2B57).withAlpha(28),
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(rayon),
             side: BorderSide(color: bordure ?? context.borderColor),
           ),
           clipBehavior: Clip.antiAlias,
@@ -481,7 +537,7 @@ class Etiquette extends StatelessWidget {
             child: Text(texte,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w700, color: encre)),
+                    fontSize: 12, fontWeight: FontWeight.w700, color: encre)),
           ),
         ],
       ),
@@ -491,28 +547,13 @@ class Etiquette extends StatelessWidget {
 
 class TitreSection extends StatelessWidget {
   final String titre;
-  final LinearGradient gradient;
   final Widget? action;
 
-  const TitreSection(
-    this.titre, {
-    super.key,
-    this.gradient = AppColors.primaryGradient,
-    this.action,
-  });
+  const TitreSection(this.titre, {super.key, this.action});
 
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Container(
-            width: 4,
-            height: 20,
-            decoration: BoxDecoration(
-              gradient: gradient,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 8),
           Expanded(
             child: Semantics(
               header: true,
@@ -527,4 +568,28 @@ class TitreSection extends StatelessWidget {
           if (action != null) action!,
         ],
       );
+}
+
+/// Texte écrit par une personne : son sens de lecture suit sa langue, pas celle
+/// de l'interface.
+class TexteLibre extends StatelessWidget {
+  final String texte;
+  final TextStyle? style;
+  const TexteLibre(this.texte, {super.key, this.style});
+
+  static final _lettre = RegExp(r'[A-Za-zÀ-ɏ\u0590-\u08FF]');
+  static final _droiteAGauche = RegExp(r'[\u0590-\u08FF]');
+
+  /// Sens donné par la première lettre, `null` sans lettre.
+  static TextDirection? sens(String texte) {
+    final lettre = _lettre.firstMatch(texte)?.group(0);
+    if (lettre == null) return null;
+    return _droiteAGauche.hasMatch(lettre)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(texte, textDirection: sens(texte), style: style);
 }

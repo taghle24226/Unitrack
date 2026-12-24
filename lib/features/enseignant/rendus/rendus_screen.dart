@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -23,8 +24,9 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: context.bgColor,
-        appBar: barreApp('Rendus', accueil: AppRoutes.dashboardEnseignant),
+        extendBodyBehindAppBar: true,
+        appBar: barreApp(t('Rendus'),
+            accueil: AppRoutes.dashboardEnseignant, verre: true),
         body: VueAsync(
           valeur: ref.watch(rendusEnseignantProvider),
           reessayer: () => ref.invalidate(rendusEnseignantProvider),
@@ -36,12 +38,19 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
             final liste = _corriges ? corriges : aCorriger;
             final echeances = ref.watch(echeancesProvider);
             return ListView(
-              padding: margesPage(context),
+              padding: margesPage(context, sousBarre: true),
               children: [
                 ChoixPastilles<bool>(
                   options: [
-                    (false, 'À corriger (${aCorriger.length})'),
-                    (true, 'Corrigés (${corriges.length})'),
+                    (
+                      false,
+                      t('À corriger ({aCorriger})',
+                          {'aCorriger': aCorriger.length})
+                    ),
+                    (
+                      true,
+                      t('Corrigés ({corriges})', {'corriges': corriges.length})
+                    ),
                   ],
                   valeur: _corriges,
                   onChange: (v) => setState(() => _corriges = v),
@@ -51,8 +60,8 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
                   EtatVide(
                     icone: Icons.task_alt_rounded,
                     titre: _corriges
-                        ? 'Aucun rendu corrigé'
-                        : 'Aucun rendu à corriger',
+                        ? t('Aucun rendu corrigé')
+                        : t('Aucun rendu à corriger'),
                   ),
                 for (final r in liste)
                   Carte(
@@ -88,7 +97,7 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
                           PastilleNote(r.note)
                         else
                           EtiquetteDepot(r, echeances[r.devoirId],
-                              sinon: 'À corriger'),
+                              sinon: t('À corriger')),
                       ],
                     ),
                   ),

@@ -107,6 +107,8 @@ class UniTrackRepository {
   Stream<List<MatiereModel>> matieresEnseignant(String uid) =>
       _matieres(_col('matieres').where('enseignantId', isEqualTo: uid));
 
+  Stream<List<MatiereModel>> toutesLesMatieres() => _matieres(_col('matieres'));
+
   Stream<List<MatiereModel>> _matieres(Query<Map<String, dynamic>> q) =>
       _liste(q, MatiereModel.fromMap).map((l) =>
           l.where((m) => m.estActive).toList()

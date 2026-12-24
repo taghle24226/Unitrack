@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/formulaire.dart';
@@ -10,7 +11,7 @@ import '../../../core/widgets/ui.dart';
 import '../../../models/promo.dart';
 import '../../../services/auth_service.dart';
 import '../providers/session_provider.dart';
-import 'login_screen.dart';
+import '../../../core/widgets/marque.dart';
 
 /// Affiché le temps de retrouver la session. Évite de montrer l'écran de
 /// connexion à un utilisateur déjà connecté.
@@ -44,10 +45,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final erreur = session.hasError
         ? messageErreur(session.error!)
         : _tropLong
-            ? 'Le serveur ne répond pas. Vérifiez votre connexion.'
+            ? t('Le serveur ne répond pas. Vérifiez votre connexion.')
             : null;
     return Scaffold(
-      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -57,18 +57,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 const LogoUniTrack(),
                 const SizedBox(height: 40),
                 if (erreur == null)
-                  const CircularProgressIndicator(semanticsLabel: 'Chargement')
+                  CircularProgressIndicator(semanticsLabel: t('Chargement'))
                 else ...[
                   BandeauErreur(erreur),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
                     onPressed: () => ref.invalidate(currentUserProvider),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Réessayer'),
+                    label: Text(t('Réessayer')),
                   ),
                   TextButton(
                     onPressed: () => ref.read(authServiceProvider).logout(),
-                    child: const Text('Se déconnecter'),
+                    child: Text(t('Se déconnecter')),
                   ),
                 ],
               ],
@@ -87,18 +87,16 @@ class CompteEnAttenteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        backgroundColor: context.bgColor,
         body: SafeArea(
           child: EtatVide(
             icone: Icons.hourglass_top_rounded,
-            titre: 'Compte en attente de validation',
-            message:
-                'La scolarité doit confirmer votre rôle avant de vous donner '
-                'accès à l\'application. Cette page s\'actualisera toute seule.',
+            titre: t('Compte en attente de validation'),
+            message: t(
+                'La scolarité doit confirmer votre rôle avant de vous donner accès à l\'application. Cette page s\'actualisera toute seule.'),
             action: OutlinedButton.icon(
               onPressed: () => ref.read(authServiceProvider).logout(),
               icon: const Icon(Icons.logout_rounded, size: 18),
-              label: const Text('Se déconnecter'),
+              label: Text(t('Se déconnecter')),
             ),
           ),
         ),
@@ -121,7 +119,6 @@ class _CompleterProfilScreenState extends ConsumerState<CompleterProfilScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: context.bgColor,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -131,15 +128,13 @@ class _CompleterProfilScreenState extends ConsumerState<CompleterProfilScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Votre promotion',
+                    Text(t('Votre promotion'),
                         style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: context.textPrimaryColor)),
                     const SizedBox(height: 6),
-                    Text(
-                        'Elle détermine vos matières, votre emploi du temps et vos '
-                        'devoirs.',
+                    Text(t('Elle détermine vos matières, votre emploi du temps et vos devoirs.'),
                         style: TextStyle(
                             fontSize: 14, color: context.textSecondaryColor)),
                     const SizedBox(height: 24),
@@ -153,7 +148,7 @@ class _CompleterProfilScreenState extends ConsumerState<CompleterProfilScreen>
                     ),
                     const SizedBox(height: 24),
                     GradientButton(
-                      label: 'Continuer',
+                      label: t('Continuer'),
                       chargement: envoi,
                       onPressed: () {
                         final uid =
@@ -163,14 +158,14 @@ class _CompleterProfilScreenState extends ConsumerState<CompleterProfilScreen>
                           () => ref
                               .read(repositoryProvider)
                               .completerPromo(uid, _filiere, _niveau),
-                          succes: 'Profil complété',
+                          succes: t('Profil complété'),
                         );
                       },
                     ),
                     Center(
                       child: TextButton(
                         onPressed: () => ref.read(authServiceProvider).logout(),
-                        child: const Text('Se déconnecter'),
+                        child: Text(t('Se déconnecter')),
                       ),
                     ),
                   ],

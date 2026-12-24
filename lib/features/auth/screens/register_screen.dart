@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/widgets/formulaire.dart';
@@ -60,7 +61,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: const AppBackButton(accueil: AppRoutes.login),
@@ -86,13 +86,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   List<Widget> _champs(BuildContext context) => [
-        Text('Créer un compte',
+        Text(t('Créer un compte'),
             style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: context.textPrimaryColor)),
         const SizedBox(height: 4),
-        Text('Remplissez vos informations pour commencer',
+        Text(t('Remplissez vos informations pour commencer'),
             style: TextStyle(fontSize: 14, color: context.textSecondaryColor)),
         const SizedBox(height: 24),
         Row(
@@ -104,7 +104,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.givenName],
-                decoration: const InputDecoration(labelText: 'Prénom'),
+                decoration: InputDecoration(labelText: t('Prénom')),
                 validator: Valider.requis,
               ),
             ),
@@ -115,7 +115,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.familyName],
-                decoration: const InputDecoration(labelText: 'Nom'),
+                decoration: InputDecoration(labelText: t('Nom')),
                 validator: Valider.requis,
               ),
             ),
@@ -130,35 +130,35 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         const SizedBox(height: 16),
         ChampMotDePasse(
           controller: _confirmCtrl,
-          label: 'Confirmer le mot de passe',
+          label: t('Confirmer le mot de passe'),
           autofill: const [AutofillHints.newPassword],
           onSubmitted: (_) => _register(),
           validator: (v) => v != _passwordCtrl.text
-              ? 'Les mots de passe ne correspondent pas'
+              ? t('Les mots de passe ne correspondent pas')
               : null,
         ),
         const SizedBox(height: 20),
-        Text('Rôle',
+        Text(t('Rôle'),
             style: TextStyle(fontSize: 13, color: context.textSecondaryColor)),
         const SizedBox(height: 8),
         Row(
           children: [
-            for (final (role, label, icone, couleur) in const [
+            for (final (role, label, icone, couleur) in [
               (
                 UserRole.etudiant,
-                'Étudiant',
+                t('Étudiant'),
                 Icons.school_outlined,
                 AppColors.primary
               ),
               (
                 UserRole.enseignant,
-                'Enseignant',
+                t('Enseignant'),
                 Icons.person_outlined,
                 AppColors.success
               ),
               (
                 UserRole.scolarite,
-                'Scolarité',
+                t('Scolarité'),
                 Icons.admin_panel_settings_outlined,
                 AppColors.purple
               ),
@@ -187,9 +187,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             }),
           )
         else
-          const BandeauInfo(
-            'Ce compte devra être validé par la scolarité avant de donner accès '
-            'à l\'application.',
+          BandeauInfo(
+            t('Ce compte devra être validé par la scolarité avant de donner accès à l\'application.'),
             icone: Icons.verified_user_outlined,
           ),
         const SizedBox(height: 20),
@@ -198,7 +197,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: 16),
         ],
         GradientButton(
-            label: 'Créer mon compte',
+            label: t('Créer mon compte'),
             chargement: _loading,
             onPressed: _register),
         const SizedBox(height: 12),
@@ -207,11 +206,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             onPressed: () => context.retour(AppRoutes.login),
             child: Text.rich(
               TextSpan(
-                text: 'Déjà un compte ? ',
+                text: t('Déjà un compte ? '),
                 style: TextStyle(color: context.textSecondaryColor),
                 children: [
                   TextSpan(
-                    text: 'Se connecter',
+                    text: t('Se connecter'),
                     style: TextStyle(
                         color: context.encre(AppColors.primary),
                         fontWeight: FontWeight.w600),

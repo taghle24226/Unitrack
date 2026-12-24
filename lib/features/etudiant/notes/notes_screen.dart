@@ -17,8 +17,9 @@ class NotesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final periode = ref.watch(periodeProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp(t('Mes notes'), accueil: AppRoutes.dashboardEtudiant),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Mes notes'),
+          accueil: AppRoutes.dashboardEtudiant, verre: true),
       body: VueAsync(
         valeur: ref.watch(releveProvider(periode)),
         reessayer: () => ref.invalidate(mesNotesProvider),
@@ -32,7 +33,7 @@ class NotesScreen extends ConsumerWidget {
             );
           }
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               const SelecteurPeriode(),
               _Moyenne(releve),

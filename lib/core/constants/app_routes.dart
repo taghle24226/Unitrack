@@ -12,6 +12,11 @@ class AppRoutes {
   static const dashboardEnseignant = '/enseignant/dashboard';
   static const dashboardScolarite = '/scolarite/dashboard';
 
+  static const aujourdhui = '/etudiant/aujourdhui';
+  static const recherche = '/etudiant/recherche';
+  static const assistant = '/etudiant/assistant';
+  static const rechercheEnseignant = '/enseignant/recherche';
+
   static const matieres = '/etudiant/matieres';
   static const matiereDetail = '/etudiant/matieres/:id';
 

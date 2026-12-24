@@ -61,18 +61,17 @@ class PastilleNote extends StatelessWidget {
 
 /// Bandeau coloré en tête de page.
 class BandeauPage extends StatelessWidget {
-  final LinearGradient gradient;
+  /// Dégradé de l'espace si non précisé.
+  final LinearGradient? gradient;
   final Widget child;
-  const BandeauPage(
-      {super.key,
-      this.gradient = AppColors.primaryGradient,
-      required this.child});
+  const BandeauPage({super.key, this.gradient, required this.child});
 
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-            gradient: gradient, borderRadius: BorderRadius.circular(16)),
+            gradient: gradient ?? context.accentDegrade,
+            borderRadius: BorderRadius.circular(20)),
         child: child,
       );
 }
@@ -130,10 +129,9 @@ class Compteur extends StatelessWidget {
 /// Initiales d'une personne.
 class Avatar extends StatelessWidget {
   final String nom;
-  final Color couleur;
+  final Color? couleur;
   final double rayon;
-  const Avatar(this.nom,
-      {super.key, this.couleur = AppColors.primary, this.rayon = 18});
+  const Avatar(this.nom, {super.key, this.couleur, this.rayon = 18});
 
   static String initiales(String nom) => nom
       .trim()
@@ -144,15 +142,18 @@ class Avatar extends StatelessWidget {
       .join();
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: CircleAvatar(
-          radius: rayon,
-          backgroundColor: couleur.withAlpha(context.isDark ? 60 : 30),
-          child: Text(initiales(nom),
-              style: TextStyle(
-                  fontSize: rayon * 0.62,
-                  fontWeight: FontWeight.w700,
-                  color: context.encre(couleur))),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final couleur = this.couleur ?? context.accent;
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: rayon,
+        backgroundColor: couleur.withAlpha(context.isDark ? 60 : 30),
+        child: Text(initiales(nom),
+            style: TextStyle(
+                fontSize: rayon * 0.62,
+                fontWeight: FontWeight.w700,
+                color: context.encre(couleur))),
+      ),
+    );
+  }
 }

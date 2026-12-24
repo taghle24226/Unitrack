@@ -10,6 +10,7 @@ import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../core/widgets/verre.dart';
 import '../../../models/promo.dart';
 import '../../../models/publication_model.dart';
 import '../../../models/resultat_model.dart';
@@ -103,7 +104,10 @@ final apercuResultatsProvider =
 });
 
 class PublierResultatsScreen extends ConsumerStatefulWidget {
-  const PublierResultatsScreen({super.key});
+  /// Sélection à l'ouverture, depuis l'accueil.
+  final Promo? promo;
+  final String? semestre;
+  const PublierResultatsScreen({super.key, this.promo, this.semestre});
 
   @override
   ConsumerState<PublierResultatsScreen> createState() =>
@@ -113,8 +117,12 @@ class PublierResultatsScreen extends ConsumerStatefulWidget {
 class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
     with SoumissionMixin {
   late CleApercu _cle = (
-    promo: Promo.toutes.first,
-    semestre: 'S1',
+    promo: Promo.toutes.contains(widget.promo)
+        ? widget.promo!
+        : Promo.toutes.first,
+    semestre: Semestre.tous.contains(widget.semestre)
+        ? widget.semestre!
+        : Semestre.enCours(ref.read(horlogeProvider)()),
     annee: ref.read(anneeEnCoursProvider),
   );
   double _avancement = 0;
@@ -199,7 +207,6 @@ class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
   Widget build(BuildContext context) {
     final annee = ref.watch(anneeEnCoursProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
       appBar: barreApp(t('Publier les résultats'),
           accueil: AppRoutes.dashboardScolarite),
       body: Column(
@@ -434,13 +441,8 @@ class _PublierResultatsScreenState extends ConsumerState<PublierResultatsScreen>
         ),
       );
 
-  void _historique(String id) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (_) => _Historique(id),
-      );
+  void _historique(String id) =>
+      ouvrirPanneau<void>(context, (_) => _Historique(id));
 }
 
 /// Où en est la publication : rien, version visible, ou envoi interrompu.
@@ -475,7 +477,7 @@ class _EtatPublication extends StatelessWidget {
         : visible == 0
             ? (
                 Icons.visibility_off_rounded,
-                AppColors.primary,
+                context.accentFond,
                 t('Rien n\'est encore publié pour ce semestre.')
               )
             : (

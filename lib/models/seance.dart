@@ -54,15 +54,6 @@ class Seance {
 typedef Semaine = Map<int, List<Seance>>;
 
 abstract final class SemaineType {
-  static const jours = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
-  static const joursComplets = [
-    'Lundi',
-    'Mardi',
-    'Mercredi',
-    'Jeudi',
-    'Vendredi',
-  ];
-
   /// Jour ouvré affiché par défaut : aujourd'hui, ou lundi le week-end.
   static int jourCourant(DateTime date) =>
       date.weekday > 5 ? 0 : date.weekday - 1;
@@ -126,8 +117,9 @@ class SeanceDatee {
             int.tryParse(hm.first) ?? 0,
             hm.length > 1 ? int.tryParse(hm[1]) ?? 0 : 0,
           );
-          if (!date.isAfter(maintenant))
+          if (!date.isAfter(maintenant)) {
             resultat.add(SeanceDatee(seance, date));
+          }
         }
       }
     }

@@ -29,6 +29,10 @@ String t(String francais, [Map<String, Object?> valeurs = const {}]) {
   return texte!;
 }
 
+/// Valeur à lire de gauche à droite, même en arabe : « 13.42/20 », « +1.4 ».
+String valeurLtr(String valeur) =>
+    Langue.arabe ? '\u2066$valeur\u2069' : valeur;
+
 /// Accord en nombre, `{n}` étant remplacé par [n].
 String tn(int n, String un, String plusieurs,
         [Map<String, Object?> valeurs = const {}]) =>

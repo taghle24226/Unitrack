@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/langue.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/providers/donnees_providers.dart';
@@ -18,8 +19,9 @@ class StatistiquesScreen extends ConsumerWidget {
     final personnel = ref.watch(personnelProvider);
     final edts = ref.watch(tousLesEdtProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
-      appBar: barreApp('Statistiques', accueil: AppRoutes.dashboardScolarite),
+      extendBodyBehindAppBar: true,
+      appBar: barreApp(t('Statistiques'),
+          accueil: AppRoutes.dashboardScolarite, verre: true),
       body: VueAsync(
         valeur: combiner(
             [etudiants, personnel, edts],
@@ -43,30 +45,30 @@ class StatistiquesScreen extends ConsumerWidget {
           }
           final maximum = parPromo.values.fold(1, (a, b) => a > b ? a : b);
           return ListView(
-            padding: margesPage(context),
+            padding: margesPage(context, sousBarre: true),
             children: [
               Row(children: [
                 Compteur(
-                    label: 'Étudiants',
+                    label: t('Étudiants'),
                     valeur: '${inscrits.length}',
-                    couleur: AppColors.primary,
+                    couleur: context.accentFond,
                     icone: Icons.school_rounded),
                 const SizedBox(width: 10),
                 Compteur(
-                    label: 'Enseignants',
+                    label: t('Enseignants'),
                     valeur:
                         '${staff.where((u) => u.role == UserRole.enseignant).length}',
                     couleur: AppColors.secondary,
                     icone: Icons.person_rounded),
                 const SizedBox(width: 10),
                 Compteur(
-                    label: 'À valider',
+                    label: t('À valider'),
                     valeur: '${staff.where((u) => !u.compteValide).length}',
                     couleur: AppColors.accent,
                     icone: Icons.pending_actions_rounded),
               ]),
               const SizedBox(height: 24),
-              const TitreSection('Étudiants par promotion'),
+              TitreSection(t('Étudiants par promotion')),
               const SizedBox(height: 12),
               for (final p in Promo.toutes)
                 _Ligne(
@@ -77,8 +79,10 @@ class StatistiquesScreen extends ConsumerWidget {
                 ),
               if (sansPromo > 0)
                 BandeauInfo(
-                  '$sansPromo étudiant${sansPromo > 1 ? 's n\'ont' : ' n\'a'} pas '
-                  'encore indiqué de promotion.',
+                  tn(
+                      sansPromo,
+                      '{n} étudiant n\'a pas encore indiqué de promotion.',
+                      '{n} étudiants n\'ont pas encore indiqué de promotion.'),
                   couleur: AppColors.amber,
                 ),
             ],
@@ -115,7 +119,7 @@ class _Ligne extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: context.textPrimaryColor)),
                 ),
-                Etiquette(edtPublie ? 'EDT publié' : 'EDT à publier',
+                Etiquette(edtPublie ? t('EDT publié') : t('EDT à publier'),
                     couleur: edtPublie ? AppColors.success : AppColors.amber),
                 const SizedBox(width: 12),
                 Text('$nombre',
@@ -130,8 +134,8 @@ class _Ligne extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: part,
                 minHeight: 6,
-                backgroundColor: AppColors.primary.withAlpha(30),
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                backgroundColor: context.accentFond.withAlpha(30),
+                valueColor: AlwaysStoppedAnimation(context.accent),
               ),
             ),
           ],

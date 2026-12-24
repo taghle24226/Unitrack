@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'l10n/langue.dart';
 import '../models/promo.dart';
 import '../models/user_model.dart';
 import 'constants/app_routes.dart';
 import '../features/auth/providers/session_provider.dart';
+import '../features/assistant/assistant_screen.dart';
+import '../features/aujourdhui/aujourdhui_screen.dart';
 import '../features/auth/screens/session_screens.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
@@ -43,7 +46,9 @@ import '../features/scolarite/utilisateurs/utilisateurs_screen.dart';
 import '../features/scolarite/statistiques/statistiques_screen.dart';
 import '../features/scolarite/profil/profil_scolarite_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/recherche/recherche_screen.dart';
 import '../features/settings/settings_screen.dart';
+import 'widgets/responsive_scaffold.dart';
 import 'widgets/ui.dart';
 
 String accueilDe(UserRole role) => switch (role) {
@@ -119,6 +124,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(notifier.dispose);
 
   final router = GoRouter(
+    observers: [ref.watch(suiviEcransProvider)],
     initialLocation: AppRoutes.splash,
     refreshListenable: notifier,
     redirect: (_, state) => redirection(
@@ -150,6 +156,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: AppRoutes.dashboardEtudiant,
           builder: (_, __) => const DashboardEtudiantScreen()),
+      GoRoute(
+          path: AppRoutes.aujourdhui,
+          builder: (_, __) => const AujourdhuiScreen()),
+      GoRoute(
+          path: AppRoutes.recherche,
+          builder: (_, __) => const RechercheScreen()),
+      GoRoute(
+          path: AppRoutes.assistant,
+          builder: (_, __) => const AssistantScreen()),
       GoRoute(
           path: AppRoutes.matieres, builder: (_, __) => const MatieresScreen()),
       GoRoute(
@@ -191,6 +206,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: AppRoutes.coursEnseignant,
           builder: (_, __) => const CoursEnseignantScreen()),
+      GoRoute(
+          path: AppRoutes.rechercheEnseignant,
+          builder: (_, __) => const RechercheScreen()),
       GoRoute(path: AppRoutes.rendus, builder: (_, __) => const RendusScreen()),
       GoRoute(
           path: AppRoutes.notesEnseignant,
@@ -237,13 +255,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: AppRoutes.credits, builder: (_, __) => const CreditsScreen()),
       GoRoute(
           path: AppRoutes.publierResultats,
-          builder: (_, __) => const PublierResultatsScreen()),
+          builder: (_, state) => PublierResultatsScreen(
+                promo: Promo.depuisId(state.uri.queryParameters['promo'] ?? ''),
+                semestre: state.uri.queryParameters['semestre'],
+              )),
       GoRoute(
           path: AppRoutes.publierEdt,
-          builder: (_, __) => const PublierEdtScreen()),
+          builder: (_, state) => PublierEdtScreen(
+                promo: Promo.depuisId(state.uri.queryParameters['promo'] ?? ''),
+                jour: int.tryParse(state.uri.queryParameters['jour'] ?? ''),
+              )),
       GoRoute(
           path: AppRoutes.utilisateurs,
-          builder: (_, __) => const UtilisateursScreen()),
+          builder: (_, state) => UtilisateursScreen(
+              enAttente: state.uri.queryParameters['filtre'] == 'attente')),
       GoRoute(
           path: AppRoutes.statistiques,
           builder: (_, __) => const StatistiquesScreen()),
@@ -263,10 +288,10 @@ class PageIntrouvable extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: EtatVide(
           icone: Icons.link_off_rounded,
-          titre: 'Page introuvable',
+          titre: t('Page introuvable'),
           action: OutlinedButton(
             onPressed: () => context.go(AppRoutes.splash),
-            child: const Text("Retour à l'accueil"),
+            child: Text(t('Retour à l\'accueil')),
           ),
         ),
       );

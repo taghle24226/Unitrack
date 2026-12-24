@@ -185,7 +185,7 @@ void main() {
     testWidgets('créer un cours en brouillon puis le publier', (tester) async {
       final app = await AppTest.lancer(tester, uid: 'prof');
       await app.ouvrir(AppRoutes.coursEnseignant);
-      await app.toucher(find.text('Cours').last);
+      await app.toucher(find.text('Créer un cours'));
       await app.toucher(find.text('Brouillon'));
       expect(find.text('Champ obligatoire'), findsWidgets);
       await _choisirListe(app, 'Matière', 'Mathématiques (RSS - L2)');

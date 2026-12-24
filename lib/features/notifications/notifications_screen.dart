@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n/langue.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/providers/donnees_providers.dart';
@@ -27,27 +28,29 @@ class NotificationsScreen extends ConsumerWidget {
     final notifications = ref.watch(notificationProvider);
     final nonLues = ref.watch(unreadCountProvider);
     return Scaffold(
-      backgroundColor: context.bgColor,
+      extendBodyBehindAppBar: true,
       appBar: barreApp(
-        nonLues > 0 ? 'Notifications ($nonLues)' : 'Notifications',
-        accueil: AppRoutes.splash,
-        actions: [
-          if (nonLues > 0)
-            TextButton(
-              onPressed: () => _marquerLues(ref, notifications),
-              child: const Text('Tout lire',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-            ),
-        ],
-      ),
+          nonLues > 0
+              ? t('Notifications ({nonLues})', {'nonLues': nonLues})
+              : t('Notifications'),
+          accueil: AppRoutes.splash,
+          actions: [
+            if (nonLues > 0)
+              TextButton(
+                onPressed: () => _marquerLues(ref, notifications),
+                child: Text(t('Tout lire'),
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+              ),
+          ],
+          verre: true),
       body: notifications.isEmpty
-          ? const EtatVide(
+          ? EtatVide(
               icone: Icons.notifications_none_rounded,
-              titre: 'Aucune notification',
-              message: 'Vous êtes à jour !',
+              titre: t('Aucune notification'),
+              message: t('Vous êtes à jour !'),
             )
           : ListView.builder(
-              padding: margesPage(context),
+              padding: margesPage(context, sousBarre: true),
               itemCount: notifications.length,
               itemBuilder: (_, i) => _CarteNotif(
                 notif: notifications[i],
@@ -68,7 +71,7 @@ class _CarteNotif extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: notif.isRead ? null : 'Non lue',
+        label: notif.isRead ? null : t('Non lue'),
         child: Carte(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
@@ -116,7 +119,7 @@ class _CarteNotif extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  margin: const EdgeInsets.only(left: 6, top: 6),
+                  margin: const EdgeInsetsDirectional.only(start: 6, top: 6),
                   decoration:
                       BoxDecoration(color: notif.color, shape: BoxShape.circle),
                 ),

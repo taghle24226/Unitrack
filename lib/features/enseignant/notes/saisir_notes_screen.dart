@@ -40,9 +40,9 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
       _saisies.isEmpty ||
       await confirmer(
         context,
-        titre: 'Abandonner les notes saisies ?',
-        message: 'Elles n\'ont pas encore été enregistrées.',
-        action: 'Abandonner',
+        titre: t('Abandonner les notes saisies ?'),
+        message: t('Elles n\'ont pas encore été enregistrées.'),
+        action: t('Abandonner'),
         danger: true,
       );
 
@@ -62,7 +62,7 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
       final note = Valider.note(texte);
       if (texte.trim().isNotEmpty && note == null) {
         afficherMessage(
-            context, 'Corrigez les notes en rouge : elles vont de 0 à 20.',
+            context, t('Corrigez les notes en rouge : elles vont de 0 à 20.'),
             erreur: true);
         return;
       }
@@ -72,7 +72,7 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
       () => ref.read(repositoryProvider).enregistrerNotes(
           _matiereId!, _type, notes,
           annee: _annee, reprises: _reprises),
-      succes: 'Notes enregistrées',
+      succes: t('Notes enregistrées'),
     );
     if (ok && mounted) setState(_saisies.clear);
   }
@@ -87,8 +87,7 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
   Widget build(BuildContext context) => GardeSaisie(
         modifie: _saisies.isNotEmpty,
         child: Scaffold(
-          backgroundColor: context.bgColor,
-          appBar: barreApp('Saisir les notes',
+          appBar: barreApp(t('Saisir les notes'),
               accueil: AppRoutes.dashboardEnseignant),
           body: VueAsync(
             valeur: ref.watch(matieresEnseignantProvider),
@@ -131,7 +130,7 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
                 options: [
                   ('td', 'TD'),
                   if (matiere.aTP) ('tp', 'TP'),
-                  ('examen', 'Examen'),
+                  ('examen', t('Examen')),
                 ],
                 valeur: _type,
                 onChange: envoi ? null : (v) => _changer(() => _type = v),
@@ -164,11 +163,11 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
             contenu: (donnees) {
               final (inscrits, existantes) = donnees;
               if (inscrits.isEmpty) {
-                return const EtatVide(
+                return EtatVide(
                   icone: Icons.groups_rounded,
-                  titre: 'Aucun étudiant inscrit',
+                  titre: t('Aucun étudiant inscrit'),
                   message:
-                      'Les étudiants apparaîtront ici dès leur inscription.',
+                      t('Les étudiants apparaîtront ici dès leur inscription.'),
                 );
               }
               final (:retenues, :ambigues) = notesDePeriode(existantes, _annee);
@@ -210,8 +209,9 @@ class _SaisirNotesScreenState extends ConsumerState<SaisirNotesScreen>
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                       child: GradientButton(
                         label: _saisies.isEmpty
-                            ? 'Enregistrer les notes'
-                            : 'Enregistrer ${_saisies.length} note${_saisies.length > 1 ? 's' : ''}',
+                            ? t('Enregistrer les notes')
+                            : tn(_saisies.length, 'Enregistrer {n} note',
+                                'Enregistrer {n} notes'),
                         icone: Icons.save_rounded,
                         chargement: envoi,
                         onPressed: _saisies.isEmpty ? null : _enregistrer,
@@ -310,7 +310,8 @@ class _LigneSaisieState extends State<_LigneSaisie> {
           SizedBox(
             width: 96,
             child: Semantics(
-              label: 'Note sur 20 de ${widget.etudiant.nomComplet}',
+              label: t('Note sur 20 de {nomComplet}',
+                  {'nomComplet': widget.etudiant.nomComplet}),
               child: TextField(
                 controller: _ctrl,
                 enabled: widget.actif,

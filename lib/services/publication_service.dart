@@ -72,6 +72,14 @@ class PublicationService {
       _dossier(id).snapshots().map((d) =>
           d.data() == null ? null : PublicationModel.fromMap(d.data()!, d.id));
 
+  Stream<List<PublicationModel>> publications(String anneeUniv) => _db
+      .collection('publications')
+      .where('anneeUniv', isEqualTo: anneeUniv)
+      .snapshots()
+      .map((s) => [
+            for (final d in s.docs) PublicationModel.fromMap(d.data(), d.id),
+          ]);
+
   Stream<List<VersionPublication>> historique(String id) =>
       _dossier(id).collection('versions').snapshots().map((s) => [
             for (final d in s.docs) VersionPublication.fromMap(d.data(), d.id),
