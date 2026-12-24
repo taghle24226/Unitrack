@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uni_track/models/calendrier_model.dart';
 import 'package:uni_track/models/note_model.dart';
 import 'package:uni_track/models/promo.dart';
 import 'package:uni_track/models/rendu_model.dart';
@@ -100,8 +101,9 @@ void main() {
   test('saisir une note reprend les autres composantes de l\'ancienne',
       () async {
     final db = FakeFirebaseFirestore();
-    final repo = UniTrackRepository(db, () => throw UnimplementedError());
-    await db.doc('notes/algo_lea').set({
+    final repo = UniTrackRepository(db, () => throw UnimplementedError(),
+        institutionId: 'uni-a');
+    await db.doc('institutions/uni-a/notes/algo_lea').set({
       'etudiantId': 'lea',
       'matiereId': 'algo',
       'td': 12,
@@ -109,23 +111,30 @@ void main() {
       'updatedAt': Timestamp.fromDate(DateTime(2026, 11)),
     });
     final ancienne = NoteModel.fromMap(
-        (await db.doc('notes/algo_lea').get()).data()!, 'algo_lea');
+        (await db.doc('institutions/uni-a/notes/algo_lea').get()).data()!,
+        'algo_lea');
     await repo.enregistrerNotes('algo', 'examen', {'lea': 9},
         annee: annee, reprises: {'lea': ancienne});
-    final nouvelle = (await db.doc('notes/algo_lea_$annee').get()).data()!;
+    final nouvelle =
+        (await db.doc('institutions/uni-a/notes/algo_lea_$annee').get())
+            .data()!;
     expect([nouvelle['td'], nouvelle['tp'], nouvelle['examen']], [12, 13, 9]);
     expect(nouvelle['anneeUniv'], annee);
     // L'ancien document reste intact : c'est le retour arrière.
-    expect((await db.doc('notes/algo_lea').get())['td'], 12);
+    expect((await db.doc('institutions/uni-a/notes/algo_lea').get())['td'], 12);
     // Effacer une composante reprise ne la laisse pas revenir.
     await repo.enregistrerNotes('algo', 'td', {'lea': null},
         annee: annee, reprises: {'lea': ancienne});
-    expect((await db.doc('notes/algo_lea_$annee').get()).data()!['td'], isNull);
+    expect(
+        (await db.doc('institutions/uni-a/notes/algo_lea_$annee').get())
+            .data()!['td'],
+        isNull);
   });
 
   test('semestre en cours', () {
     expect([
-      for (final m in [9, 12, 1, 2, 6, 8]) Semestre.enCours(DateTime(2026, m))
+      for (final m in [9, 12, 1, 2, 6, 8])
+        const CalendrierUniversitaire().semestre(DateTime(2026, m)).code
     ], [
       'S1', 'S1', 'S1', 'S2', 'S2', 'S2' //
     ]);

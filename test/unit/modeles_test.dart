@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:uni_track/core/utils/dates.dart';
 import 'package:uni_track/core/widgets/formulaire.dart';
 import 'package:uni_track/models/absence_model.dart';
+import 'package:uni_track/models/calendrier_model.dart';
 import 'package:uni_track/models/config_calcul_model.dart';
 import 'package:uni_track/models/cours_model.dart';
 import 'package:uni_track/models/devoir_model.dart';
 import 'package:uni_track/models/edt_model.dart';
+import 'package:uni_track/models/etablissement_model.dart';
 import 'package:uni_track/models/matiere_model.dart';
 import 'package:uni_track/models/message_model.dart';
 import 'package:uni_track/models/module_model.dart';
@@ -79,26 +81,36 @@ void main() {
     expect(copie.toMap(), r.toMap());
   });
 
-  test('un compte ancien sans « compteValide » reste valide', () {
-    expect(UserModel.fromMap({'role': 'enseignant'}).compteValide, isTrue);
-    expect(UserModel.fromMap({'compteValide': false}).compteValide, isFalse);
+  test('une fiche ancienne ou incomplète n\'ouvre aucun droit', () {
+    // Ancien format : aucun rôle ni aucune validation n'en est déduit.
+    final ancien = UserModel.fromMap({'role': 'scolarite', 'nom': 'X'});
+    expect(ancien.compteValide, isFalse);
+    expect(ancien.droits, isEmpty);
+    expect(UserModel.fromMap({'statut': 'actif'}).compteValide, isTrue);
   });
 
   group('Promotion', () {
     test('codes et identifiants', () {
       final u = UserModel.fromMap({
-        'role': 'etudiant',
+        'roles': ['etudiant'],
         'filiere': 'RSS - Réseau Système Sécurité',
         'niveau': 'L2'
       });
       expect(Promo.de(u)!.id, 'RSS_L2');
       expect(Promo.depuisId('RSS_L2'), Promo.de(u));
-      expect(Promo.de(UserModel.fromMap({'role': 'etudiant'})), isNull);
+      expect(
+          Promo.de(UserModel.fromMap({
+            'roles': ['etudiant']
+          })),
+          isNull);
       expect(Promo.depuisId('n\'importe quoi'), isNull);
     });
-    test('les 13 promotions ouvertes sont proposées', () {
-      expect(Promo.toutes, hasLength(13));
-      expect(Promo.toutes.toSet(), hasLength(13));
+    test('les promotions viennent des filières de l\'établissement', () {
+      final f = Filiere.fromMap({
+        'nom': 'Réseaux',
+        'niveaux': ['L1', 'L2']
+      }, 'RSS');
+      expect(f.promos.map((p) => p.id), ['RSS_L1', 'RSS_L2']);
     });
     test('l\'année universitaire commence en septembre', () {
       expect(Semestre.anneeUniversitaire(DateTime(2026, 8, 31)), '2025-2026');
@@ -143,8 +155,10 @@ void main() {
       ]);
     });
     test('le week-end affiche le lundi', () {
-      expect(SemaineType.jourCourant(DateTime(2026, 1, 17)), 0);
-      expect(SemaineType.jourCourant(DateTime(2026, 1, 16)), 4);
+      expect(const CalendrierUniversitaire().jourCourant(DateTime(2026, 1, 17)),
+          0);
+      expect(const CalendrierUniversitaire().jourCourant(DateTime(2026, 1, 16)),
+          4);
     });
   });
 

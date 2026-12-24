@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uni_track/core/constants/app_routes.dart';
 import 'package:uni_track/core/widgets/ui.dart';
-import 'package:uni_track/core/providers/donnees_providers.dart';
+import 'package:uni_track/features/scolarite/resultats/publier_resultats_screen.dart';
 
 import '../aide.dart';
 
@@ -73,7 +73,7 @@ void main() {
       (tester) async {
     final app = await AppTest.lancer(tester, uid: 'admin');
     await app.ouvrir(AppRoutes.publierResultats);
-    await app.toucher(find.text('RSS - L1'));
+    await app.toucher(find.text('DSI - L1'));
     await app.toucher(find.text('RSS - L2').last);
     Future<void> publier() async {
       await app.toucher(find.byType(GradientButton));
@@ -92,7 +92,7 @@ void main() {
     await publier();
     final premiere = await moyenne();
     await app.db.doc('notes/algo_etu').update({'td': 0, 'tp': 0});
-    app.container.invalidate(repositoryProvider);
+    app.container.invalidate(apercuResultatsProvider);
     await app.stabiliser();
     await publier();
     // Une rectification sans motif ne part pas.

@@ -48,7 +48,7 @@ void main() {
     List<ResultatModel> anciens = const [],
     Future<void> Function(int)? avantLot,
   }) =>
-      (PublicationService(db)..avantLot = avantLot).publier(
+      (PublicationService(db, 'uni-a')..avantLot = avantLot).publier(
         anneeUniv: annee,
         semestre: 'S1',
         promoId: 'RSS_L2',
@@ -61,7 +61,7 @@ void main() {
       );
   Future<List<ResultatModel>> visibles() async => [
         for (final d in (await db
-                .collection('resultats')
+                .collection('institutions/uni-a/resultats')
                 .where('publie', isEqualTo: true)
                 .get())
             .docs)
@@ -83,7 +83,7 @@ void main() {
     );
     expect(await visibles(), isEmpty);
     // Identifiable…
-    final p = (await PublicationService(db).publication(id).first)!;
+    final p = (await PublicationService(db, 'uni-a').publication(id).first)!;
     expect((p.interrompue, p.total, p.versionFinale), (true, 401, 0));
     // … non reprise par accident…
     await expectLater(
@@ -102,7 +102,8 @@ void main() {
     );
     await publier(resultats(10), reprendre: true);
     expect(await visibles(), hasLength(10));
-    expect(await PublicationService(db).resultatsVersion(id, 1), hasLength(10));
+    expect(await PublicationService(db, 'uni-a').resultatsVersion(id, 1),
+        hasLength(10));
   });
 
   test('double clic : une seule publication', () async {
@@ -124,7 +125,7 @@ void main() {
         vue: 1, motif: 'Note de TP oubliée', uid: 'marc');
     expect(p.version, 2);
     expect((await visibles()).map((r) => r.moyenneGenerale), [14, 14]);
-    final service = PublicationService(db);
+    final service = PublicationService(db, 'uni-a');
     expect((await service.resultatsVersion(id, 1)).first.moyenneGenerale, 12);
     final [v2, v1] = await service.historique(id).first;
     expect((v2.motif, v2.auteurNom), ('Note de TP oubliée', 'marc Agent'));
@@ -167,14 +168,16 @@ void main() {
       () async {
     final anciens = resultats(2, moyenne: 9);
     for (final r in anciens) {
-      await db.doc('resultats/${annee}_S1_${r.etudiantId}').set(r.toMap());
+      await db
+          .doc('institutions/uni-a/resultats/${annee}_S1_${r.etudiantId}')
+          .set(r.toMap());
     }
     await expectLater(publier(resultats(2), vue: 1, anciens: anciens),
         throwsA(isA<MotifRequis>()));
     final p = await publier(resultats(2),
         vue: 1, anciens: anciens, motif: 'Rattrapage saisi');
     expect(p.version, 2);
-    final service = PublicationService(db);
+    final service = PublicationService(db, 'uni-a');
     expect(
         (await service.resultatsVersion(id, 1)).map((r) => r.moyenneGenerale),
         [9, 9]);

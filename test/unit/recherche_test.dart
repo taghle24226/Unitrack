@@ -137,11 +137,12 @@ void main() {
 
   test('seuls les fichiers du stockage de l\'application sont lus', () {
     expect(
-        estFichierUniTrack(
-            'https://firebasestorage.googleapis.com/v0/b/x/o/cours%2Fa.pdf?alt=media'),
-        isTrue);
+        estFichierUniTrack('institutions/uni-a/cours/prof/176_a.pdf'), isTrue);
     for (final url in [
-      'https://exemple.com/v0/b/x/o/a.pdf',
+      'https://exemple.com/institutions/uni-a/cours/prof/a.pdf',
+      'https://firebasestorage.googleapis.com/v0/b/x/o/cours%2Fa.pdf?alt=media',
+      'institutions/uni-a/cours/../../plateforme/a.pdf',
+      'plateforme/justificatifs/f1/a.pdf',
       'http://firebasestorage.googleapis.com/v0/b/x/o/a.pdf',
       'https://firebasestorage.googleapis.com.pirate.net/v0/b/x/o/a.pdf',
       'http://127.0.0.1:9199/v0/b/x/o/a.pdf',

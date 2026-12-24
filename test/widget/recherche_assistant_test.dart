@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +13,7 @@ import 'package:uni_track/services/recherche/passage.dart';
 
 import '../aide.dart';
 
-const _base = 'https://firebasestorage.googleapis.com/v0/b/x/o/cours%2Falgo%2F';
+const _base = 'institutions/uni-a/cours/prof/';
 const _pdf = '${_base}arbres.pdf?alt=media';
 const _scan = '${_base}scan.pdf?alt=media';
 const _image = '${_base}schema.png?alt=media';
@@ -72,7 +71,7 @@ void main() {
         modeleE5Provider.overrideWithValue(modele),
       ];
 
-  Future<FakeFirebaseFirestore> base() async {
+  Future<BaseDemo> base() async {
     final db = await baseDemo();
     await db.doc('cours/c1').update({
       'fichiers': [_pdf, _scan, _image]
@@ -94,6 +93,7 @@ void main() {
       'enseignantId': 'prof2',
       'titre': 'Routage de troisième année',
       'contenu': 'Un arbre couvrant évite les boucles.',
+      'cible': 'RSS_L3',
       'fichiers': <String>[],
       'statut': 'publie',
       'createdAt': dans(-1),

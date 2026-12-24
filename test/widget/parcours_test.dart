@@ -28,39 +28,67 @@ void main() {
       expect(find.textContaining('Sara'), findsWidgets);
     });
 
-    testWidgets('inscription étudiant : accès direct', (tester) async {
+    testWidgets('une inscription ne donne aucun rôle', (tester) async {
       final app = await AppTest.lancer(tester, auth: MockFirebaseAuth());
       await app.ouvrir(AppRoutes.register);
+      expect(find.text('Scolarité'), findsNothing);
       await _inscrire(app);
-      expect(app.chemin, AppRoutes.dashboardEtudiant);
-    });
-
-    testWidgets('inscription enseignant : en attente de validation',
-        (tester) async {
-      final app = await AppTest.lancer(tester, auth: MockFirebaseAuth());
-      await app.ouvrir(AppRoutes.register);
-      await app.toucher(find.text('Enseignant'));
-      await _inscrire(app);
-      expect(app.chemin, AppRoutes.compteEnAttente);
-      final nouveau = (await app.db
-              .collection('utilisateurs')
+      expect(app.chemin, AppRoutes.etablissements);
+      expect(find.text('Aucun établissement'), findsOneWidget);
+      final nouveau = (await app.db.racine
+              .collection('users')
               .where('nom', isEqualTo: 'Nouveau')
               .get())
           .docs
           .single;
-      expect(nouveau['compteValide'], isFalse);
-      // La validation par la scolarité ouvre l'accès sans reconnexion.
-      await nouveau.reference.update({'compteValide': true});
-      await app.stabiliser();
-      expect(app.chemin, AppRoutes.dashboardEnseignant);
+      expect(nouveau.data().keys,
+          unorderedEquals(['prenom', 'nom', 'email', 'createdAt']));
     });
 
-    testWidgets('étudiant sans promotion : il la choisit', (tester) async {
-      final app = await AppTest.lancer(tester, uid: 'neuf');
-      expect(app.chemin, AppRoutes.completerProfil);
+    testWidgets('demander l\'accès avec le code de l\'établissement',
+        (tester) async {
+      final app = await AppTest.lancer(tester, uid: 'libre');
+      await app.toucher(find.text('Rejoindre un établissement'));
+      await tester.enterText(find.byType(TextField), 'DUNES234');
       await app.toucher(find.text('Continuer'));
+      expect(find.text('Université des Dunes'), findsOneWidget);
+      await app.toucher(find.text('Envoyer ma demande'));
+      final (action, donnees) = app.serveur.appels.last;
+      expect(action, 'adhesion.demander');
+      expect(donnees, {
+        'code': 'DUNES234',
+        'role': 'etudiant',
+        'filiere': 'RSS',
+        'niveau': 'L1'
+      });
+      expect(app.chemin, AppRoutes.etablissements);
+    });
+
+    testWidgets('accès en attente, puis ouvert sans reconnexion',
+        (tester) async {
+      final app = await AppTest.lancer(tester, uid: 'attente');
+      expect(app.chemin, AppRoutes.etablissements);
+      expect(find.text('En attente'), findsOneWidget);
+      await app.modifierMembre('attente', {'statut': 'actif'});
+      await app.toucher(find.text('Espace enseignant'));
+      expect(app.chemin, AppRoutes.dashboardEnseignant);
+      // Et refermé dès la suspension.
+      await app.modifierMembre('attente', {'statut': 'suspendu'});
+      expect(app.chemin, AppRoutes.etablissements);
+      expect(find.text('Suspendu'), findsOneWidget);
+    });
+
+    testWidgets('étudiant sans promotion : page d\'attente', (tester) async {
+      final app = await AppTest.lancer(tester, uid: 'neuf');
+      expect(app.chemin, AppRoutes.sansPromotion);
+      await app.modifierMembre('neuf', {
+        'filiere': 'RSS',
+        'niveau': 'L1',
+        'promoId': 'RSS_L1',
+        'cibles': ['RSS_L1'],
+      });
+      await app.stabiliser();
       expect(app.chemin, AppRoutes.dashboardEtudiant);
-      expect((await app.lire('utilisateurs/neuf'))!['niveau'], isNotEmpty);
     });
 
     testWidgets('déconnexion confirmée, puis autre compte', (tester) async {
@@ -301,7 +329,7 @@ void main() {
       await app.ouvrir(AppRoutes.utilisateurs);
       await app.toucher(find.widgetWithText(FilledButton, 'Valider'));
       await app.toucher(find.widgetWithText(FilledButton, 'Valider').last);
-      expect((await app.lire('utilisateurs/attente'))!['compteValide'], isTrue);
+      expect((await app.lire('members/attente'))!['statut'], 'actif');
     });
 
     testWidgets('créer un module puis une matière', (tester) async {
@@ -326,7 +354,7 @@ void main() {
           .docs
           .single;
       expect((m['enseignantId'], m['promoId'], m['credits']),
-          ('prof', 'RSS_L1', 4));
+          ('prof', 'DSI_L1', 4));
     });
 
     testWidgets('emploi du temps : horaires contrôlés, publication',
@@ -347,7 +375,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await app.stabiliser();
       await app.toucher(find.text("Publier l'emploi du temps"));
-      final edt = (await app.lire('edt/RSS_L1'))!;
+      final edt = (await app.lire('edt/DSI_L1'))!;
       expect((edt['creneaux'] as List).single['matiere'], 'Conférence');
     });
 

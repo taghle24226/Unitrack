@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -11,38 +12,150 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni_track/app.dart';
 import 'package:uni_track/core/providers/firebase_providers.dart';
 import 'package:uni_track/core/router.dart';
+import 'package:uni_track/features/auth/providers/session_provider.dart';
+import 'package:uni_track/services/backend.dart';
 
-const rss = 'RSS - Réseau Système Sécurité';
+/// Établissement ouvert dans les tests.
+const uniA = 'uni-a';
 
-/// Le 1er lundi de la semaine en cours, pour des séances toujours passées.
-Map<String, Object?> _compte(
+Map<String, Object?> _membre(
   String uid,
   String prenom,
   String nom,
-  String role, {
+  List<String> roles, {
   String filiere = '',
   String niveau = '',
-  bool valide = true,
+  String statut = 'actif',
+  String etablissement = 'Université des Dunes',
 }) =>
     {
       'uid': uid,
       'email': '$uid@unitrack.test',
+      'emailVerifie': true,
+      'etablissement': etablissement,
       'prenom': prenom,
       'nom': nom,
-      'role': role,
+      'roles': roles,
+      'droits': <String>[],
+      'campus': <String>[],
+      'classes': <String>[],
+      'statut': statut,
       'filiere': filiere,
       'niveau': niveau,
-      'matieres': <String>[],
-      'compteValide': valide,
+      'promoId': filiere.isEmpty ? '' : '${filiere}_$niveau',
+      'cibles': [if (filiere.isNotEmpty) '${filiere}_$niveau'],
+      'matricule': roles.contains('etudiant') ? 'A-$uid' : '',
       'createdAt': Timestamp.fromDate(DateTime(2025, 9)),
     };
+
+Map<String, Object?> etablissementDemo(String nom, String sigle) => {
+      'nom': nom,
+      'sigle': sigle,
+      'pays': 'Mauritanie',
+      'ville': 'Nouakchott',
+      'langue': 'fr',
+      'devise': 'MRU',
+      'etat': 'actif',
+      'acces': 'complet',
+      'contratId': 'k1',
+      'code': 'DUNES234',
+      'modules': <String>[],
+      'quotas': {'etudiants': 500, 'campus': 1},
+      'inscriptionEtudiants': 'validation',
+      'fraisActifs': false,
+      'calendrier': {
+        'fuseau': 'Africa/Nouakchott',
+        'joursOuvres': [0, 1, 2, 3, 4],
+        'debutAnnee': '09-01',
+        'semestres': [
+          {'code': 'S1', 'debut': '09-01', 'fin': '01-31'},
+          {'code': 'S2', 'debut': '02-01', 'fin': '06-30'},
+        ],
+        'feries': <Object>[],
+      },
+      'demonstration': true,
+    };
+
+/// Base en mémoire. [doc] et [collection] désignent les données de
+/// l'établissement ouvert ; [racine] donne accès à tout le reste.
+class BaseDemo {
+  final FakeFirebaseFirestore racine;
+  final String institution;
+  const BaseDemo(this.racine, [this.institution = uniA]);
+
+  DocumentReference<Map<String, dynamic>> doc(String chemin) =>
+      racine.doc('institutions/$institution/$chemin');
+  CollectionReference<Map<String, dynamic>> collection(String chemin) =>
+      racine.collection('institutions/$institution/$chemin');
+}
+
+/// Serveur simulé : note chaque appel. Les opérations réelles sont testées sur
+/// les émulateurs (firebase_tests/plateforme.test.mjs).
+class BackendTest implements Backend {
+  final BaseDemo base;
+  final appels = <(String, Map<String, Object?>)>[];
+
+  /// Réponse ou refus propre à un test.
+  Map<String, dynamic>? Function(String, Map<String, Object?>)? repondre;
+  BackendTest(this.base);
+
+  @override
+  Future<Map<String, dynamic>> appeler(String action,
+      [Map<String, Object?> donnees = const {}]) async {
+    appels.add((action, donnees));
+    final propre = repondre?.call(action, donnees);
+    if (propre != null) return propre;
+    switch (action) {
+      case 'membre.statut':
+        await base
+            .doc('members/${donnees['uid']}')
+            .update({'statut': donnees['statut']});
+      case 'public.etablissement':
+        return {
+          'nom': 'Université des Dunes',
+          'ville': 'Nouakchott',
+          'filieres': [
+            {
+              'code': 'RSS',
+              'nom': 'Réseaux',
+              'niveaux': ['L1', 'L2']
+            },
+          ],
+        };
+      case 'fichier.ouvrir':
+        return {'billet': 'b1'};
+    }
+    return {};
+  }
+
+  @override
+  Uri lien(String billet) =>
+      Uri.parse('https://exemple.test/fichier?billet=$billet');
+}
 
 Timestamp dans(int jours) =>
     Timestamp.fromDate(DateTime.now().add(Duration(days: jours)));
 
 /// Base en mémoire contenant une promotion fictive.
-Future<FakeFirebaseFirestore> baseDemo() async {
-  final db = FakeFirebaseFirestore();
+Future<BaseDemo> baseDemo() async {
+  final racine = FakeFirebaseFirestore();
+  final db = BaseDemo(racine);
+  await racine
+      .doc('institutions/$uniA')
+      .set(etablissementDemo('Université des Dunes', 'UDD'));
+  for (final (uid, prenom, nom) in [
+    ('etu', 'Sara', 'Benali'),
+    ('karim', 'Karim', 'Cherif'),
+    ('neuf', 'Lina', 'Djebbar'),
+    ('prof', 'Nadia', 'Morel'),
+    ('admin', 'Claire', 'Dubois'),
+    ('attente', 'Omar', 'Lefevre'),
+    ('libre', 'Yanis', 'Sans-Espace'),
+  ]) {
+    await racine
+        .doc('users/$uid')
+        .set({'prenom': prenom, 'nom': nom, 'email': '$uid@unitrack.test'});
+  }
   Map<String, Object?> matiere(
           String nom, String prof, int cr, int coef, bool tp) =>
       {
@@ -68,15 +181,27 @@ Future<FakeFirebaseFirestore> baseDemo() async {
         'colorIdx': 0,
       };
   final docs = <String, Map<String, Object?>>{
-    'utilisateurs/etu': _compte('etu', 'Sara', 'Benali', 'etudiant',
-        filiere: rss, niveau: 'L2'),
-    'utilisateurs/karim': _compte('karim', 'Karim', 'Cherif', 'etudiant',
-        filiere: rss, niveau: 'L2'),
-    'utilisateurs/neuf': _compte('neuf', 'Lina', 'Djebbar', 'etudiant'),
-    'utilisateurs/prof': _compte('prof', 'Nadia', 'Morel', 'enseignant'),
-    'utilisateurs/admin': _compte('admin', 'Claire', 'Dubois', 'scolarite'),
-    'utilisateurs/attente':
-        _compte('attente', 'Omar', 'Lefevre', 'enseignant', valide: false),
+    'members/etu': _membre('etu', 'Sara', 'Benali', ['etudiant'],
+        filiere: 'RSS', niveau: 'L2'),
+    'members/karim': _membre('karim', 'Karim', 'Cherif', ['etudiant'],
+        filiere: 'RSS', niveau: 'L2'),
+    'members/neuf': _membre('neuf', 'Lina', 'Djebbar', ['etudiant']),
+    'members/prof': _membre('prof', 'Nadia', 'Morel', ['enseignant']),
+    'members/admin':
+        _membre('admin', 'Claire', 'Dubois', ['administrateur', 'scolarite']),
+    'members/attente': _membre('attente', 'Omar', 'Lefevre', ['enseignant'],
+        statut: 'enAttente'),
+    for (final (code, nom, niveaux) in const [
+      ('DSI', 'Développement', ['L1', 'L2', 'L3']),
+      ('RSS', 'Réseaux', ['L1', 'L2', 'L3']),
+    ])
+      'filieres/$code': {
+        'code': code,
+        'nom': nom,
+        'niveaux': niveaux,
+        'active': true,
+        'campusId': '',
+      },
     'modules/info': {
       'nom': 'Informatique',
       'couleur': '#4F6EF7',
@@ -90,6 +215,8 @@ Future<FakeFirebaseFirestore> baseDemo() async {
     'cours/c1': {
       'matiereId': 'algo',
       'enseignantId': 'prof',
+      'cible': 'RSS_L2',
+      'classeId': '',
       'titre': 'Chapitre 1',
       'contenu': 'Notation O',
       'fichiers': <String>[],
@@ -99,6 +226,8 @@ Future<FakeFirebaseFirestore> baseDemo() async {
     'cours/c2': {
       'matiereId': 'algo',
       'enseignantId': 'prof',
+      'cible': 'RSS_L2',
+      'classeId': '',
       'titre': 'Chapitre 2 brouillon',
       'contenu': 'À finir',
       'fichiers': <String>[],
@@ -110,6 +239,8 @@ Future<FakeFirebaseFirestore> baseDemo() async {
       'coursId': '',
       'enseignantId': 'prof',
       'promoId': 'RSS_L2',
+      'cible': 'RSS_L2',
+      'classeId': '',
       'titre': 'TP Tri rapide',
       'consigne': 'Implémentez le tri rapide.',
       'deadline': dans(1),
@@ -201,12 +332,55 @@ Future<FakeFirebaseFirestore> baseDemo() async {
   return db;
 }
 
-MockFirebaseAuth session(String? uid, {bool connecte = true}) =>
+MockFirebaseAuth session(String? uid,
+        {bool connecte = true, bool secondFacteur = false}) =>
     MockFirebaseAuth(
       signedIn: uid != null && connecte,
-      mockUser:
-          MockUser(uid: uid ?? 'etu', email: '${uid ?? 'etu'}@unitrack.test'),
+      mockUser: MockUser(
+        uid: uid ?? 'etu',
+        email: '${uid ?? 'etu'}@unitrack.test',
+        customClaim: secondFacteur
+            ? {
+                'firebase': {'sign_in_second_factor': 'phone'}
+              }
+            : null,
+      ),
     );
+
+/// Deux universités fictives, telles que le serveur les a produites : fichier
+/// écrit par `FIGER=… node --test plateforme.test.mjs` sur les émulateurs.
+class Universites {
+  final String a, b, demande;
+  final BaseDemo base;
+  final Map<String, dynamic> reponses;
+  const Universites(this.a, this.b, this.demande, this.base, this.reponses);
+
+  static Future<Universites> charger() async {
+    final f = jsonDecode(
+        File('test/donnees/plateforme.json').readAsStringSync()) as Map;
+    Object? lire(Object? v) => switch (v) {
+          {r'$date': final int ms} => Timestamp.fromMillisecondsSinceEpoch(ms),
+          final Map m => {
+              for (final e in m.entries) e.key as String: lire(e.value),
+            },
+          final List l => [for (final x in l) lire(x)],
+          _ => v,
+        };
+    final racine = FakeFirebaseFirestore();
+    for (final e in (f['base'] as Map).entries) {
+      await racine
+          .doc(e.key as String)
+          .set(lire(e.value)! as Map<String, dynamic>);
+    }
+    final a = f['instA'] as String;
+    return Universites(a, f['instB'] as String, f['demande'] as String,
+        BaseDemo(racine, a), (f['reponses'] as Map).cast());
+  }
+
+  /// Identifiant du premier document d'une collection de A.
+  Future<String> premier(String collection) async =>
+      (await base.collection(collection).get()).docs.first.id;
+}
 
 bool _polices = false;
 
@@ -231,14 +405,15 @@ Future<void> chargerPolices() async {
 class AppTest {
   final WidgetTester tester;
   final ProviderContainer container;
-  final FakeFirebaseFirestore db;
-  AppTest(this.tester, this.container, this.db);
+  final BaseDemo db;
+  final BackendTest serveur;
+  AppTest(this.tester, this.container, this.db, this.serveur);
 
   static Future<AppTest> lancer(
     WidgetTester tester, {
     String? uid,
     MockFirebaseAuth? auth,
-    FakeFirebaseFirestore? db,
+    BaseDemo? db,
     Size taille = const Size(390, 844),
     double echelleTexte = 1,
     List<Override> overrides = const [],
@@ -252,9 +427,11 @@ class AppTest {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final base = db ?? await baseDemo();
+    final serveur = BackendTest(base);
     final container = ProviderContainer(overrides: [
       firebaseAuthProvider.overrideWithValue(auth ?? session(uid)),
-      firestoreProvider.overrideWithValue(base),
+      firestoreProvider.overrideWithValue(base.racine),
+      backendProvider.overrideWithValue(serveur),
       ...overrides,
     ]);
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -263,7 +440,7 @@ class AppTest {
     ));
     // Démonté avant le conteneur, pour fermer les flux proprement.
     addTearDown(container.dispose);
-    final app = AppTest(tester, container, base);
+    final app = AppTest(tester, container, base, serveur);
     if (attendre) await app.stabiliser();
     return app;
   }
@@ -297,6 +474,14 @@ class AppTest {
     await tester.ensureVisible(champ.first);
     await tester.enterText(champ.first, texte);
     await tester.pump();
+  }
+
+  /// Change une fiche de membre, comme le ferait le serveur. La base simulée ne
+  /// suit pas les requêtes de groupe en direct : on les relit.
+  Future<void> modifierMembre(String uid, Map<String, Object?> donnees) async {
+    await db.doc('members/$uid').update(donnees);
+    relireSession(tester.element(find.byType(UniTrackApp)) as WidgetRef);
+    await stabiliser();
   }
 
   Future<Map<String, dynamic>?> lire(String chemin) async =>

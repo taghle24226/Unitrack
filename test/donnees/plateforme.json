@@ -1,0 +1,5733 @@
+{
+ "instA": "eBLVP1YQjduydnENOPz6",
+ "instB": "gzDnqDQe20KiTpVcabNU",
+ "base": {
+  "plateforme/v1/equipe/assistant": {
+   "email": "assistant@unitrack.test",
+   "actif": true,
+   "permissions": [
+    "facturation"
+   ]
+  },
+  "plateforme/v1/equipe/comptable": {
+   "email": "comptable@unitrack.test",
+   "nom": "Comptable",
+   "permissions": [
+    "facturation"
+   ],
+   "actif": true,
+   "majLe": {
+    "$date": 1798092565962
+   }
+  },
+  "plateforme/v1/equipe/pdg": {
+   "email": "pdg@unitrack.test",
+   "nom": "Propriétaire",
+   "permissions": [
+    "proprietaire"
+   ],
+   "actif": true,
+   "majLe": {
+    "$date": 1798092552683
+   }
+  },
+  "plateforme/v1/offres/pro": {
+   "nom": "Pro",
+   "description": "",
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000
+   },
+   "tarif": {
+    "devise": "MRU",
+    "dureeMois": 12,
+    "tranches": [
+     {
+      "jusqua": null,
+      "prix": 99000000
+     }
+    ],
+    "optionsModules": {}
+   },
+   "essaiJours": 0,
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "version": 3,
+   "ordre": 0,
+   "modifieeLe": {
+    "$date": 1798092553881
+   },
+   "publiee": true
+  },
+  "plateforme/v1/demandes/0B12PbRmWGof4R72gKlA": {
+   "type": "devis",
+   "offreId": "pro",
+   "client": {
+    "etablissement": "Université Fictive E",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directione@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "etudiants": 300,
+   "campus": 1,
+   "message": "",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566005
+   },
+   "confirmeeLe": {
+    "$date": 1798092566032
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/demandes/EAaGCDcGrnvPIGUPBpsr": {
+   "type": "essai",
+   "offreId": "pro",
+   "client": {
+    "etablissement": "Université Fictive D",
+    "sigle": "",
+    "contact": "D",
+    "email": "directiond@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "etudiants": 50,
+   "campus": 1,
+   "message": "",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565289
+   },
+   "confirmeeLe": {
+    "$date": 1798092565304
+   },
+   "essaiContratId": "WnhhPt1lNP558Xgt5FvA",
+   "statut": "essai"
+  },
+  "plateforme/v1/demandes/EVyzrlg1ciNM3dzWgeMx": {
+   "type": "devis",
+   "offreId": "pro",
+   "client": {
+    "etablissement": "Université Fictive A",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directiona@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "etudiants": 300,
+   "campus": 1,
+   "message": "",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092553821
+   },
+   "confirmeeLe": {
+    "$date": 1798092553848
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/demandes/GDoPwCoVHV8eY2bNO1tj": {
+   "type": "devis",
+   "offreId": "pro",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "etudiants": 300,
+   "campus": 1,
+   "message": "",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563432
+   },
+   "confirmeeLe": {
+    "$date": 1798092563459
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/demandes/OwPMQxWwVZX0nu2yxrVQ": {
+   "type": "devis",
+   "offreId": "pro",
+   "client": {
+    "etablissement": "Université Fictive B",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionb@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "etudiants": 300,
+   "campus": 1,
+   "message": "",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559575
+   },
+   "confirmeeLe": {
+    "$date": 1798092559613
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/devis/5nQ9o0gnSZznq8gXHjyd": {
+   "numero": "D-2026-00004",
+   "demandeId": "0B12PbRmWGof4R72gKlA",
+   "client": {
+    "etablissement": "Université Fictive E",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directione@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "total": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "conditions": "",
+   "echeanceJours": 30,
+   "valableJusquau": {
+    "$date": 1800684566038
+   },
+   "creeLe": {
+    "$date": 1798092566038
+   },
+   "demonstration": true,
+   "factureId": "6lLdQLhdmONNVJHxFEWg",
+   "contratId": "yvgOR5ZFjGoa0UN5rTjr",
+   "reponduLe": {
+    "$date": 1798092566049
+   },
+   "signataire": "Direction",
+   "statut": "accepte"
+  },
+  "plateforme/v1/devis/9rDstfT6BSMxUsLRMmTp": {
+   "numero": "D-2026-00003",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "total": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "conditions": "",
+   "echeanceJours": 30,
+   "valableJusquau": {
+    "$date": 1800684563465
+   },
+   "creeLe": {
+    "$date": 1798092563465
+   },
+   "demonstration": true,
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "reponduLe": {
+    "$date": 1798092563477
+   },
+   "signataire": "Direction",
+   "statut": "accepte"
+  },
+  "plateforme/v1/devis/PfHmb9NWKR3H3rL168QP": {
+   "numero": "D-2026-00001",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "client": {
+    "etablissement": "Université Fictive A",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directiona@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 2
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 12000000,
+     "montant": 12000000
+    }
+   ],
+   "total": 12000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "conditions": "",
+   "echeanceJours": 30,
+   "valableJusquau": {
+    "$date": 1800684553855
+   },
+   "creeLe": {
+    "$date": 1798092553855
+   },
+   "demonstration": true,
+   "factureId": "30KwvVW1ieHrk3A0qFSt",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "reponduLe": {
+    "$date": 1798092553866
+   },
+   "signataire": "Direction",
+   "statut": "accepte"
+  },
+  "plateforme/v1/devis/yDD2MNLwMZuyUWPuTGSz": {
+   "numero": "D-2026-00002",
+   "demandeId": "OwPMQxWwVZX0nu2yxrVQ",
+   "client": {
+    "etablissement": "Université Fictive B",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionb@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "total": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "continuite",
+   "demarrage": "bonCommande",
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "conditions": "",
+   "echeanceJours": 30,
+   "valableJusquau": {
+    "$date": 1800684559620
+   },
+   "creeLe": {
+    "$date": 1798092559620
+   },
+   "demonstration": true,
+   "factureId": "aX79KkWmKBnUhksmZWw9",
+   "contratId": "gzDnqDQe20KiTpVcabNU",
+   "reponduLe": {
+    "$date": 1798092559633
+   },
+   "signataire": "Direction",
+   "statut": "accepte"
+  },
+  "plateforme/v1/contrats/WnhhPt1lNP558Xgt5FvA": {
+   "demandeId": "EAaGCDcGrnvPIGUPBpsr",
+   "devisId": "",
+   "client": {
+    "etablissement": "Université Fictive D",
+    "sigle": "",
+    "contact": "D",
+    "email": "directiond@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "montant": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 50
+   },
+   "depassementAutorise": false,
+   "graceJours": 10,
+   "retard": "lectureSeule",
+   "renouvellementAuto": false,
+   "echeanceJours": 30,
+   "conditions": "",
+   "debut": {
+    "$date": 1798092565318
+   },
+   "fin": {
+    "$date": 1799388565318
+   },
+   "facturesActivees": [],
+   "creeLe": {
+    "$date": 1798092565318
+   },
+   "demonstration": true,
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "motifFin": "Fin de l'essai",
+   "finGrace": null,
+   "resilieLe": {
+    "$date": 1798092565351
+   },
+   "statut": "resilie"
+  },
+  "plateforme/v1/contrats/eBLVP1YQjduydnENOPz6": {
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "devisId": "PfHmb9NWKR3H3rL168QP",
+   "client": {
+    "etablissement": "Université Fictive A",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directiona@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 2
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 12000000,
+     "montant": 12000000
+    }
+   ],
+   "montant": 12000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "bonCommande": null,
+   "factureInitiale": "30KwvVW1ieHrk3A0qFSt",
+   "echeanceJours": 30,
+   "conditions": "",
+   "signataire": "Direction",
+   "accepteLe": {
+    "$date": 1798092553866
+   },
+   "creeLe": {
+    "$date": 1798092553866
+   },
+   "demonstration": true,
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "active": true,
+   "finGrace": null,
+   "debut": {
+    "$date": 1830924565084
+   },
+   "facturesActivees": [
+    "30KwvVW1ieHrk3A0qFSt",
+    "Qc0TI5kCjpj2rvjwZOjL"
+   ],
+   "rappelPour": null,
+   "fin": {
+    "$date": 1862546965084
+   },
+   "statut": "actif"
+  },
+  "plateforme/v1/contrats/gzDnqDQe20KiTpVcabNU": {
+   "demandeId": "OwPMQxWwVZX0nu2yxrVQ",
+   "devisId": "yDD2MNLwMZuyUWPuTGSz",
+   "client": {
+    "etablissement": "Université Fictive B",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionb@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "montant": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "continuite",
+   "demarrage": "bonCommande",
+   "factureInitiale": "aX79KkWmKBnUhksmZWw9",
+   "echeanceJours": 30,
+   "conditions": "",
+   "signataire": "Direction",
+   "accepteLe": {
+    "$date": 1798092559633
+   },
+   "creeLe": {
+    "$date": 1798092559633
+   },
+   "demonstration": true,
+   "bonCommande": {
+    "numero": "BC-77",
+    "date": {
+     "$date": 1790812800000
+    },
+    "fichier": "plateforme/bons/gzDnqDQe20KiTpVcabNU/csNc4FHBKPXqOFKF32Dd",
+    "statut": "valide",
+    "transmisLe": {
+     "$date": 1798092559705
+    },
+    "motif": "",
+    "traiteLe": {
+     "$date": 1798092559720
+    },
+    "traitePar": "pdg"
+   },
+   "debut": {
+    "$date": 1798092559720
+   },
+   "facturesActivees": [
+    "aX79KkWmKBnUhksmZWw9"
+   ],
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "active": true,
+   "fin": {
+    "$date": 1829628559720
+   },
+   "rappelPour": {
+    "$date": 1829628559720
+   },
+   "finGrace": {
+    "$date": 1830492559720
+   },
+   "statut": "grace"
+  },
+  "plateforme/v1/contrats/yvgOR5ZFjGoa0UN5rTjr": {
+   "demandeId": "0B12PbRmWGof4R72gKlA",
+   "devisId": "5nQ9o0gnSZznq8gXHjyd",
+   "institutionId": null,
+   "client": {
+    "etablissement": "Université Fictive E",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directione@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "montant": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "bonCommande": null,
+   "factureInitiale": "6lLdQLhdmONNVJHxFEWg",
+   "echeanceJours": 30,
+   "conditions": "",
+   "statut": "enAttente",
+   "debut": null,
+   "fin": null,
+   "facturesActivees": [],
+   "signataire": "Direction",
+   "accepteLe": {
+    "$date": 1798092566049
+   },
+   "creeLe": {
+    "$date": 1798092566049
+   },
+   "demonstration": true
+  },
+  "plateforme/v1/contrats/zDPKdBP5aFUhrX1b2Ss7": {
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "devisId": "9rDstfT6BSMxUsLRMmTp",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "offre": {
+    "id": "pro",
+    "nom": "Pro",
+    "version": 3
+   },
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "montant": 99000000,
+   "devise": "MRU",
+   "dureeMois": 12,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "graceJours": 10,
+   "renouvellementAuto": false,
+   "retard": "lectureSeule",
+   "demarrage": "paiement",
+   "bonCommande": null,
+   "factureInitiale": "Rh8Fox5SEDOqWwU2fGu2",
+   "echeanceJours": 30,
+   "conditions": "",
+   "signataire": "Direction",
+   "accepteLe": {
+    "$date": 1798092563477
+   },
+   "creeLe": {
+    "$date": 1798092563477
+   },
+   "demonstration": true,
+   "debut": {
+    "$date": 1798092563967
+   },
+   "facturesActivees": [
+    "Rh8Fox5SEDOqWwU2fGu2"
+   ],
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "active": true,
+   "fin": {
+    "$date": 1829628563967
+   },
+   "rappelPour": {
+    "$date": 1829628563967
+   },
+   "finGrace": null,
+   "statut": "expire"
+  },
+  "plateforme/v1/factures/30KwvVW1ieHrk3A0qFSt": {
+   "numero": "F-2026-00001",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "institutionId": "",
+   "client": {
+    "etablissement": "Université Fictive A",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directiona@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "initiale",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 12000000,
+     "montant": 12000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 12000000,
+   "credite": 0,
+   "rembourse": 0,
+   "emiseLe": {
+    "$date": 1798092553866
+   },
+   "echeance": {
+    "$date": 1800684553866
+   },
+   "relances": 0,
+   "demonstration": true,
+   "paye": 12000000,
+   "payeeLe": {
+    "$date": 1798092553950
+   },
+   "solde": 0,
+   "statut": "payee"
+  },
+  "plateforme/v1/factures/6lLdQLhdmONNVJHxFEWg": {
+   "numero": "F-2026-00007",
+   "contratId": "yvgOR5ZFjGoa0UN5rTjr",
+   "demandeId": "0B12PbRmWGof4R72gKlA",
+   "institutionId": "",
+   "client": {
+    "etablissement": "Université Fictive E",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directione@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {
+    "nom": "UniTrack (démonstration)",
+    "adresse": "Nouakchott",
+    "pays": "Mauritanie",
+    "email": "facturation@unitrack.test",
+    "telephone": "",
+    "identifiant": "",
+    "banque": "Banque fictive",
+    "compte": "DEMO-0001",
+    "mentions": ""
+   },
+   "objet": "initiale",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 99000000,
+   "credite": 0,
+   "paye": 0,
+   "rembourse": 0,
+   "solde": 99000000,
+   "statut": "emise",
+   "emiseLe": {
+    "$date": 1798092566049
+   },
+   "echeance": {
+    "$date": 1800684566049
+   },
+   "demonstration": true,
+   "relanceLe": {
+    "$date": 1798092566060
+   },
+   "relances": 1
+  },
+  "plateforme/v1/factures/8u9YkkfuOAF45wGYzf8A": {
+   "numero": "F-2026-00005",
+   "contratId": "gzDnqDQe20KiTpVcabNU",
+   "demandeId": "OwPMQxWwVZX0nu2yxrVQ",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "client": {
+    "etablissement": "Université Fictive B",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionb@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "renouvellement",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 99000000,
+   "credite": 0,
+   "paye": 0,
+   "rembourse": 0,
+   "solde": 99000000,
+   "statut": "emise",
+   "emiseLe": {
+    "$date": 1798092564538
+   },
+   "echeance": {
+    "$date": 1800684564538
+   },
+   "relances": 0,
+   "demonstration": true
+  },
+  "plateforme/v1/factures/MPSZlKBa7c13XcbQQi96": {
+   "numero": "F-2026-00006",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "renouvellement",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 99000000,
+   "credite": 0,
+   "paye": 0,
+   "rembourse": 0,
+   "solde": 99000000,
+   "statut": "emise",
+   "emiseLe": {
+    "$date": 1798092564847
+   },
+   "echeance": {
+    "$date": 1800684564847
+   },
+   "relances": 0,
+   "demonstration": true
+  },
+  "plateforme/v1/factures/Qc0TI5kCjpj2rvjwZOjL": {
+   "numero": "F-2026-00004",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "client": {
+    "etablissement": "Université Fictive A",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directiona@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "renouvellement",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 12000000,
+     "montant": 12000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 12000000,
+   "credite": 0,
+   "rembourse": 0,
+   "emiseLe": {
+    "$date": 1798092564537
+   },
+   "echeance": {
+    "$date": 1800684564537
+   },
+   "relances": 0,
+   "demonstration": true,
+   "paye": 12000000,
+   "payeeLe": {
+    "$date": 1830924565084
+   },
+   "solde": 0,
+   "statut": "payee"
+  },
+  "plateforme/v1/factures/Rh8Fox5SEDOqWwU2fGu2": {
+   "numero": "F-2026-00003",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "institutionId": "",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "initiale",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 99000000,
+   "emiseLe": {
+    "$date": 1798092563477
+   },
+   "echeance": {
+    "$date": 1800684563477
+   },
+   "relances": 0,
+   "demonstration": true,
+   "paye": 99000000,
+   "payeeLe": {
+    "$date": 1798092563967
+   },
+   "statut": "payee",
+   "credite": 9000000,
+   "rembourse": 9000000,
+   "solde": 0
+  },
+  "plateforme/v1/factures/aX79KkWmKBnUhksmZWw9": {
+   "numero": "F-2026-00002",
+   "contratId": "gzDnqDQe20KiTpVcabNU",
+   "demandeId": "OwPMQxWwVZX0nu2yxrVQ",
+   "institutionId": "",
+   "client": {
+    "etablissement": "Université Fictive B",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionb@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "emetteur": {},
+   "objet": "initiale",
+   "lignes": [
+    {
+     "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+     "quantite": 1,
+     "prixUnitaire": 99000000,
+     "montant": 99000000
+    }
+   ],
+   "devise": "MRU",
+   "dureeMois": 12,
+   "total": 99000000,
+   "credite": 0,
+   "rembourse": 0,
+   "emiseLe": {
+    "$date": 1798092559633
+   },
+   "echeance": {
+    "$date": 1800684559633
+   },
+   "relances": 0,
+   "demonstration": true,
+   "bonCommande": "BC-77",
+   "paye": 99000000,
+   "payeeLe": {
+    "$date": 1798092559748
+   },
+   "solde": 0,
+   "statut": "payee"
+  },
+  "plateforme/v1/paiements/3l7lsMGURlvVaUSmFrVw": {
+   "factureId": "aX79KkWmKBnUhksmZWw9",
+   "contratId": "gzDnqDQe20KiTpVcabNU",
+   "demandeId": "OwPMQxWwVZX0nu2yxrVQ",
+   "institutionId": "",
+   "client": "Université Fictive B",
+   "montant": 99000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "VIR B1",
+   "justificatif": "plateforme/justificatifs/aX79KkWmKBnUhksmZWw9/3l7lsMGURlvVaUSmFrVw",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1798092559733
+   },
+   "declarePar": "directionb@unitrack.test",
+   "demonstration": true,
+   "recu": "R-2026-00003",
+   "validePar": "pdg",
+   "valideLe": {
+    "$date": 1798092559748
+   },
+   "statut": "valide"
+  },
+  "plateforme/v1/paiements/9AaSGagA8pWhDXALONy2": {
+   "factureId": "Qc0TI5kCjpj2rvjwZOjL",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "client": "Université Fictive A",
+   "montant": 12000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "VIR A3",
+   "justificatif": "",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1830924565071
+   },
+   "declarePar": "directiona@unitrack.test",
+   "demonstration": true,
+   "recu": "R-2028-00001",
+   "validePar": "pdg",
+   "valideLe": {
+    "$date": 1830924565084
+   },
+   "statut": "valide"
+  },
+  "plateforme/v1/paiements/FeXhqUPAbjuePdy2mG45": {
+   "factureId": "30KwvVW1ieHrk3A0qFSt",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "institutionId": "",
+   "client": "Université Fictive A",
+   "montant": 5000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "VIR 001",
+   "justificatif": "plateforme/justificatifs/30KwvVW1ieHrk3A0qFSt/FeXhqUPAbjuePdy2mG45",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1798092553892
+   },
+   "declarePar": "directiona@unitrack.test",
+   "demonstration": true,
+   "recu": "R-2026-00001",
+   "validePar": "pdg",
+   "valideLe": {
+    "$date": 1798092553921
+   },
+   "statut": "valide"
+  },
+  "plateforme/v1/paiements/KkdmHS6ctJsJxoCUROuz": {
+   "factureId": "6lLdQLhdmONNVJHxFEWg",
+   "contratId": "yvgOR5ZFjGoa0UN5rTjr",
+   "demandeId": "0B12PbRmWGof4R72gKlA",
+   "institutionId": "",
+   "client": "Université Fictive E",
+   "montant": 1000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "GUICHET 1",
+   "justificatif": "",
+   "statut": "declare",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1798092566070
+   },
+   "declarePar": "pdg@unitrack.test",
+   "demonstration": true
+  },
+  "plateforme/v1/paiements/simulateur_512f26ada3c3d634ac3c6b12b7b33cb50bb0963c3f6d9924241619c84ec78ff2": {
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "institutionId": "",
+   "client": "Université Fictive C",
+   "montant": 99000000,
+   "devise": "MRU",
+   "moyen": "simulateur",
+   "reference": "t0",
+   "statut": "annule",
+   "rembourse": 99000000,
+   "declareLe": {
+    "$date": 1798092563950
+   },
+   "demonstration": true
+  },
+  "plateforme/v1/paiements/simulateur_628b49d96dcde97a430dd4f597705899e09a968f793491e4b704cae33a40dc02": {
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "institutionId": "",
+   "client": "Université Fictive C",
+   "montant": 99000000,
+   "devise": "MRU",
+   "moyen": "simulateur",
+   "reference": "t1",
+   "statut": "valide",
+   "recu": "R-2026-00004",
+   "declareLe": {
+    "$date": 1798092563967
+   },
+   "valideLe": {
+    "$date": 1798092563967
+   },
+   "demonstration": true,
+   "rembourse": 9000000
+  },
+  "plateforme/v1/paiements/xHaT664DdaCrQJKYxH26": {
+   "factureId": "30KwvVW1ieHrk3A0qFSt",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+   "institutionId": "",
+   "client": "Université Fictive A",
+   "montant": 7000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "VIR 002",
+   "justificatif": "plateforme/justificatifs/30KwvVW1ieHrk3A0qFSt/xHaT664DdaCrQJKYxH26",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1798092553934
+   },
+   "declarePar": "directiona@unitrack.test",
+   "demonstration": true,
+   "recu": "R-2026-00002",
+   "validePar": "pdg",
+   "valideLe": {
+    "$date": 1798092553950
+   },
+   "statut": "valide"
+  },
+  "plateforme/v1/paiements/xUQ4JMZkkvlzPaCAp4kd": {
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "demandeId": "GDoPwCoVHV8eY2bNO1tj",
+   "institutionId": "",
+   "client": "Université Fictive C",
+   "montant": 99000000,
+   "devise": "MRU",
+   "moyen": "virement",
+   "reference": "VIR C1",
+   "justificatif": "plateforme/justificatifs/Rh8Fox5SEDOqWwU2fGu2/xUQ4JMZkkvlzPaCAp4kd",
+   "rembourse": 0,
+   "declareLe": {
+    "$date": 1798092563515
+   },
+   "declarePar": "directionc@unitrack.test",
+   "demonstration": true,
+   "rejeteLe": {
+    "$date": 1798092563536
+   },
+   "rejetePar": "pdg",
+   "motifRejet": "Virement introuvable",
+   "statut": "rejete"
+  },
+  "plateforme/v1/avoirs/av1": {
+   "numero": "A-2026-00001",
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "factureNumero": "F-2026-00003",
+   "client": {
+    "etablissement": "Université Fictive C",
+    "sigle": "",
+    "contact": "Direction",
+    "email": "directionc@unitrack.test",
+    "telephone": "",
+    "pays": "Mauritanie",
+    "ville": "",
+    "langue": "fr",
+    "fuseau": "Africa/Nouakchott",
+    "statutJuridique": "public"
+   },
+   "montant": 9000000,
+   "devise": "MRU",
+   "motif": "Remise",
+   "creeLe": {
+    "$date": 1798092564451
+   },
+   "creePar": "pdg",
+   "demonstration": true
+  },
+  "plateforme/v1/remboursements/r3": {
+   "paiementId": "simulateur_628b49d96dcde97a430dd4f597705899e09a968f793491e4b704cae33a40dc02",
+   "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+   "factureNumero": "F-2026-00003",
+   "institutionId": "",
+   "montant": 9000000,
+   "devise": "MRU",
+   "motif": "Erreur",
+   "reference": "R1",
+   "creeLe": {
+    "$date": 1798092564483
+   },
+   "creePar": "pdg",
+   "demonstration": true
+  },
+  "plateforme/v1/courriels/08uuEFwmPF8aBlqdyioJ": {
+   "a": "lina@unitrack.test",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "sujet": "Votre accès à Université Fictive B sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive B. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/r-lFPguw43E69UiA62MfnaCSJ6nbQGdr",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092560046
+   }
+  },
+  "plateforme/v1/courriels/2quePfCBmAKt64kD0SVG": {
+   "a": "agentnord@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/Xw797t6iRG06CiuVOxcVl3zgVbGu_YyZ",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563391
+   }
+  },
+  "plateforme/v1/courriels/3bqPYDUeBiqDb6xaTr3e": {
+   "a": "directionb@unitrack.test",
+   "sujet": "Facture F-2026-00002",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559633
+   }
+  },
+  "plateforme/v1/courriels/3l3TI795Df5TAsuVXn9z": {
+   "a": "directiona@unitrack.test",
+   "sujet": "Facture F-2026-00001",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092553866
+   }
+  },
+  "plateforme/v1/courriels/5RmigrqlH9KbjYOJD4GC": {
+   "a": "directione@unitrack.test",
+   "sujet": "Devis D-2026-00004",
+   "corps": "Votre devis est disponible dans votre espace de suivi.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566038
+   }
+  },
+  "plateforme/v1/courriels/6XirIyTLacEFQBmTc4XR": {
+   "a": "directionb@unitrack.test",
+   "sujet": "Confirmez votre demande UniTrack",
+   "corps": "Votre code de confirmation : 835606. Ce lien personnel ouvre le suivi de votre dossier.",
+   "code": "835606",
+   "lien": "/offres/suivi?dossier=OwPMQxWwVZX0nu2yxrVQ&cle=yLVMfIxl7VFivUMrGqI9CGe3m-2Irjcu",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559575
+   }
+  },
+  "plateforme/v1/courriels/7qOssYu4EcnV0S2lSueZ": {
+   "a": "prof2@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/fu37SBgacjIrTtw0-AWvifgPsnTEICve",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565439
+   }
+  },
+  "plateforme/v1/courriels/8SA5aMSZaMH7YVvCJ5D3": {
+   "a": "directionc@unitrack.test",
+   "sujet": "Devis D-2026-00003",
+   "corps": "Votre devis est disponible dans votre espace de suivi.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563465
+   }
+  },
+  "plateforme/v1/courriels/8vkY7i0oxWBNUGerVxUq": {
+   "a": "directionc@unitrack.test",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "sujet": "Votre abonnement est arrivé à échéance",
+   "corps": "Votre accès reste complet, selon les conditions de votre contrat. Seuls les responsables reçoivent ce message.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1829801364940
+   }
+  },
+  "plateforme/v1/courriels/9MzCnrQojYz1uQfLEUTW": {
+   "a": "directiona@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/d0iOBWiZyHLLGCzQqw5aSVYj1xQuOMpD",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092553950
+   }
+  },
+  "plateforme/v1/courriels/FxtC9aTrIIz93stvqTfj": {
+   "a": "directiona@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre abonnement est arrivé à échéance",
+   "corps": "Votre accès reste complet, selon les conditions de votre contrat. Seuls les responsables reçoivent ce message.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1829801364940
+   }
+  },
+  "plateforme/v1/courriels/GYuxzFTtKBsZx6q6TouX": {
+   "a": "directione@unitrack.test",
+   "sujet": "Rappel : facture F-2026-00007",
+   "corps": "Cette facture reste à régler.",
+   "institutionId": "",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566060
+   }
+  },
+  "plateforme/v1/courriels/GcQUiO038rD1N63FmBE0": {
+   "a": "mariem@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/fVfEo-6Ru26PhAje6fjdoIJzlEPR3lF5",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565637
+   }
+  },
+  "plateforme/v1/courriels/HY8JDx0f8ig5JPjoDjHf": {
+   "a": "directiond@unitrack.test",
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "sujet": "Fin de votre contrat UniTrack",
+   "corps": "Votre espace reste consultable et vos données exportables.",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565351
+   },
+   "transmisLe": {
+    "$date": 1798092565374
+   },
+   "transmisPar": "pdg",
+   "statut": "transmis"
+  },
+  "plateforme/v1/courriels/ILn9tV5L9Osu9I00EBr7": {
+   "a": "directionb@unitrack.test",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "sujet": "Votre abonnement arrive à échéance",
+   "corps": "Échéance le 2027-12-24.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1827468564882
+   }
+  },
+  "plateforme/v1/courriels/JFkjjPQXgYo4c79hf3UC": {
+   "a": "scola@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/NKVM1pWFVgskzbRaW-i8zq5N7v0QBYz0",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559915
+   }
+  },
+  "plateforme/v1/courriels/LSWLIhEaBSwOuVXgQzwa": {
+   "a": "directiona@unitrack.test",
+   "sujet": "Confirmez votre demande UniTrack",
+   "corps": "Votre code de confirmation : 749633. Ce lien personnel ouvre le suivi de votre dossier.",
+   "code": "749633",
+   "lien": "/offres/suivi?dossier=EVyzrlg1ciNM3dzWgeMx&cle=sjhRLpcIze34LzOxczJ3gWtxyki24TwU",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092553821
+   }
+  },
+  "plateforme/v1/courriels/P30wh6DtOy9yjQEY2aM0": {
+   "a": "caisse@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/MQJL7AQw15R1wkBuJ32lkP-DkMfuAXN-",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565169
+   }
+  },
+  "plateforme/v1/courriels/Pj16DyArGn0XidtoigT9": {
+   "a": "directionb@unitrack.test",
+   "sujet": "Devis D-2026-00002",
+   "corps": "Votre devis est disponible dans votre espace de suivi.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559620
+   }
+  },
+  "plateforme/v1/courriels/PuHPxTlcxZt6FxzgqS6B": {
+   "a": "karim@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/9Jf6oenmn7GwJBfldlZ-aau6An6jIaws",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559808
+   }
+  },
+  "plateforme/v1/courriels/QWf6O3KsH6nbrbocqK5b": {
+   "a": "directiond@unitrack.test",
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "sujet": "Votre accès à Université Fictive D sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive D. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/HrxU5n2vedfN3BbP1JR0k1tQoAe4kUxz",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565318
+   }
+  },
+  "plateforme/v1/courriels/RElWP5HyGyMKttCBu6Zv": {
+   "a": "directionc@unitrack.test",
+   "sujet": "Facture F-2026-00006",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092564847
+   }
+  },
+  "plateforme/v1/courriels/Ra2RAFprdi6f1q2EQuOM": {
+   "a": "directiona@unitrack.test",
+   "sujet": "Devis D-2026-00001",
+   "corps": "Votre devis est disponible dans votre espace de suivi.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092553855
+   }
+  },
+  "plateforme/v1/courriels/RoVmnomwZYS6OixaQguX": {
+   "a": "directione@unitrack.test",
+   "sujet": "Confirmez votre demande UniTrack",
+   "corps": "Votre code de confirmation : 634795. Ce lien personnel ouvre le suivi de votre dossier.",
+   "code": "634795",
+   "lien": "/offres/suivi?dossier=0B12PbRmWGof4R72gKlA&cle=CaUJBrmTLkdIDGNYpPiWNN88Gq1H6MeH",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566005
+   }
+  },
+  "plateforme/v1/courriels/XtGM4cx5iqlTHV0QvXSO": {
+   "a": "directionc@unitrack.test",
+   "sujet": "Facture F-2026-00003",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563477
+   }
+  },
+  "plateforme/v1/courriels/YDxlnGMKCyj4ElW3WkYQ": {
+   "a": "directionc@unitrack.test",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "sujet": "Votre abonnement arrive à échéance",
+   "corps": "Échéance le 2027-12-24.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1827468564882
+   }
+  },
+  "plateforme/v1/courriels/bYGajUPIpBJCZgdcfRui": {
+   "a": "directiona@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre abonnement arrive à échéance",
+   "corps": "Échéance le 2027-12-24.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1827468564882
+   }
+  },
+  "plateforme/v1/courriels/cctR2G27VxGpt3pvN7SD": {
+   "a": "directionb@unitrack.test",
+   "sujet": "Facture F-2026-00005",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092564538
+   }
+  },
+  "plateforme/v1/courriels/ecsSakAViRu4JXN0tRya": {
+   "a": "directionc@unitrack.test",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "sujet": "Votre espace est en lecture seule",
+   "corps": "Vos données sont conservées. Consultation et export restent possibles.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1830924564975
+   }
+  },
+  "plateforme/v1/courriels/fc0QExyHd301AH6RQrOo": {
+   "a": "directionc@unitrack.test",
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "sujet": "Votre accès à Université Fictive C sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive C. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/YPFqF_kt72Kvgq0iIODtVZgddllvtT1_",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563967
+   }
+  },
+  "plateforme/v1/courriels/g5WuPR2tWJVFBYmD6QHB": {
+   "a": "directionb@unitrack.test",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "sujet": "Votre abonnement est arrivé à échéance",
+   "corps": "Votre accès reste complet, selon les conditions de votre contrat. Seuls les responsables reçoivent ce message.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1829801364940
+   }
+  },
+  "plateforme/v1/courriels/gKVrxb08eNxhD6zcFZbd": {
+   "a": "directionc@unitrack.test",
+   "sujet": "Confirmez votre demande UniTrack",
+   "corps": "Votre code de confirmation : 963325. Ce lien personnel ouvre le suivi de votre dossier.",
+   "code": "963325",
+   "lien": "/offres/suivi?dossier=GDoPwCoVHV8eY2bNO1tj&cle=c6JBeyPYKJZudh6vCmMJkckJ0oXYI3U1",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092563432
+   }
+  },
+  "plateforme/v1/courriels/gaywkPf7VHjsaKve1rvo": {
+   "a": "directione@unitrack.test",
+   "sujet": "Facture F-2026-00007",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566049
+   }
+  },
+  "plateforme/v1/courriels/oQidShMrGgBpibnjRHqE": {
+   "a": "directiona@unitrack.test",
+   "sujet": "Facture F-2026-00004",
+   "corps": "Votre facture est disponible.",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092564537
+   }
+  },
+  "plateforme/v1/courriels/oTYm7X3jX2QGa6kdJLlp": {
+   "a": "directiona@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre espace est en lecture seule",
+   "corps": "Vos données sont conservées. Consultation et export restent possibles.",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1830924564975
+   }
+  },
+  "plateforme/v1/courriels/sK0H903ScNFAuFC2Iatj": {
+   "a": "prof@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/-kAVCnCBLuZxScnsSqOW5n1pD9N1IxGG",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559893
+   }
+  },
+  "plateforme/v1/courriels/u1u7YQbN3fiNomZAKY9G": {
+   "a": "directionb@unitrack.test",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "sujet": "Votre accès à Université Fictive B sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive B. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/_hE-w-SkiqcMAi_ywnJAggYeY-SX5evy",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559720
+   }
+  },
+  "plateforme/v1/courriels/ugGnuXtqnExklyHXRQxm": {
+   "a": "autred@unitrack.test",
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "sujet": "Votre accès à Université Fictive D sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive D. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/uOdSuwDljC4_N2H0UmjacCMNmaJGxIFn",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092566125
+   }
+  },
+  "plateforme/v1/courriels/xrEVFw4mKMltafHibMV8": {
+   "a": "sara@unitrack.test",
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "sujet": "Votre accès à Université Fictive A sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive A. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/bNkuXjxpXR0jw7lLdr43017XeABBwu-u",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559808
+   }
+  },
+  "plateforme/v1/courriels/y7OxyhrUmOB58IFZjlWR": {
+   "a": "prof@unitrack.test",
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "sujet": "Votre accès à Université Fictive B sur UniTrack",
+   "corps": "Vous êtes invité à rejoindre Université Fictive B. Ce lien est personnel et valable 14 jours.",
+   "lien": "/invitation/gE5Y-phFrBlR7gEWpwGZ-76G7T6DP0iW",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092559935
+   }
+  },
+  "plateforme/v1/courriels/zL97tz6pr33l4MMaGA1J": {
+   "a": "directiond@unitrack.test",
+   "sujet": "Confirmez votre demande UniTrack",
+   "corps": "Votre code de confirmation : 754922. Ce lien personnel ouvre le suivi de votre dossier.",
+   "code": "754922",
+   "lien": "/offres/suivi?dossier=EAaGCDcGrnvPIGUPBpsr&cle=MeKu0wjm2j032sjiAY69Iu3iTz4Yfb0T",
+   "statut": "simule",
+   "demonstration": true,
+   "creeLe": {
+    "$date": 1798092565289
+   }
+  },
+  "plateforme/v1/invitations/12c5d97564b5eb744f80ccd920958c460597d72ef6b8d004615f68ccdce41dc2": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092559808
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302159808
+   },
+   "email": "karim@unitrack.test",
+   "roles": [
+    "etudiant"
+   ],
+   "prenom": "Karim",
+   "nom": "Fictif",
+   "inscriptionId": "E-2026-00001",
+   "promotion": {
+    "filiere": "RSS",
+    "niveau": "L2",
+    "groupe": "",
+    "campusId": ""
+   },
+   "uid": "karim",
+   "accepteeLe": {
+    "$date": 1798092559878
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/1819a6f4e1afba17541d93963922e80d78fa8833e6721f6314740bdd8ae09317": {
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "etablissement": "Université Fictive B",
+   "creeLe": {
+    "$date": 1798092559720
+   },
+   "creePar": "pdg",
+   "expireLe": {
+    "$date": 1799302159720
+   },
+   "email": "directionb@unitrack.test",
+   "roles": [
+    "administrateur"
+   ],
+   "nom": "Direction",
+   "prenom": "",
+   "uid": "directionB",
+   "accepteeLe": {
+    "$date": 1798092559770
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/1a3cafa1db1dd3dc4ffa2e630ccee12db0507f4fec03b78a24fdca913d9b98a9": {
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "etablissement": "Université Fictive B",
+   "creeLe": {
+    "$date": 1798092559935
+   },
+   "creePar": "directionB",
+   "expireLe": {
+    "$date": 1799302159935
+   },
+   "email": "prof@unitrack.test",
+   "roles": [
+    "enseignant"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [],
+   "droits": [],
+   "uid": "prof",
+   "accepteeLe": {
+    "$date": 1798092559944
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/1d5127c7fb2d12456b1b023951cb26f8f73fcf530752fa4f8a614369b85d21ba": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092559808
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302159808
+   },
+   "email": "sara@unitrack.test",
+   "roles": [
+    "etudiant"
+   ],
+   "prenom": "Sara",
+   "nom": "Fictive",
+   "inscriptionId": "M1",
+   "promotion": {
+    "filiere": "RSS",
+    "niveau": "L2",
+    "groupe": "",
+    "campusId": ""
+   },
+   "uid": "sara",
+   "accepteeLe": {
+    "$date": 1798092559864
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/243bffb907255c3014be564a9edeaf36790c1663a06fcc28e0286fe7be9f36f5": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092563391
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302163391
+   },
+   "email": "agentnord@unitrack.test",
+   "roles": [
+    "scolarite"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [
+    "nord"
+   ],
+   "droits": [],
+   "uid": "agentNord",
+   "accepteeLe": {
+    "$date": 1798092563400
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/293d0197ea03e570818617152f79af3e978ff385df44d256513970cc82b9ff11": {
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "etablissement": "Université Fictive B",
+   "creeLe": {
+    "$date": 1798092560046
+   },
+   "creePar": "directionB",
+   "expireLe": {
+    "$date": 1799302160046
+   },
+   "email": "lina@unitrack.test",
+   "roles": [
+    "etudiant"
+   ],
+   "prenom": "Lina",
+   "nom": "B",
+   "inscriptionId": "E-2026-00001",
+   "promotion": {
+    "filiere": "RSS",
+    "niveau": "L2",
+    "groupe": "",
+    "campusId": ""
+   },
+   "uid": "lina",
+   "accepteeLe": {
+    "$date": 1798092560068
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/6de7caf9c67d1d8f0a60424d2b6c6f321397086d7b41547755e17fdcb75032dc": {
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "etablissement": "Université Fictive D",
+   "creeLe": {
+    "$date": 1798092565318
+   },
+   "creePar": "pdg",
+   "expireLe": {
+    "$date": 1799302165318
+   },
+   "email": "directiond@unitrack.test",
+   "roles": [
+    "administrateur"
+   ],
+   "nom": "D",
+   "prenom": "",
+   "statut": "revoquee"
+  },
+  "plateforme/v1/invitations/737071abe1623520bfc3e2b19188e8c1002bce990099fd5b124f65cb27042c7b": {
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "etablissement": "Université Fictive D",
+   "statut": "enAttente",
+   "creeLe": {
+    "$date": 1798092566125
+   },
+   "creePar": "pdg",
+   "expireLe": {
+    "$date": 1799302166125
+   },
+   "email": "autred@unitrack.test",
+   "roles": [
+    "administrateur"
+   ],
+   "nom": "Autre",
+   "prenom": ""
+  },
+  "plateforme/v1/invitations/786e86626ebf9ccd9fff90c7af198bef924e6cf1ca395186c34ba2d38af464d8": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "statut": "enAttente",
+   "creeLe": {
+    "$date": 1798092565637
+   },
+   "creePar": "scolA",
+   "expireLe": {
+    "$date": 1799302165637
+   },
+   "email": "mariem@unitrack.test",
+   "roles": [
+    "etudiant"
+   ],
+   "prenom": "mariem",
+   "nom": "Candidate",
+   "inscriptionId": "E-2026-00002",
+   "promotion": {
+    "filiere": "RSS",
+    "niveau": "L2",
+    "groupe": "",
+    "campusId": ""
+   }
+  },
+  "plateforme/v1/invitations/9142e6eb8dec4dadad62c6220e649fb098d574ebc544699c9242fff0db060567": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092565169
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302165169
+   },
+   "email": "caisse@unitrack.test",
+   "roles": [
+    "finances"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [],
+   "droits": [],
+   "uid": "caisse",
+   "accepteeLe": {
+    "$date": 1798092565177
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/9338f429c99e8bd6e7469de246d1bbbc70811dd2db71c49a5ce9b807f44481ba": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092553950
+   },
+   "creePar": "pdg",
+   "expireLe": {
+    "$date": 1799302153950
+   },
+   "email": "directiona@unitrack.test",
+   "roles": [
+    "administrateur"
+   ],
+   "nom": "Direction",
+   "prenom": "",
+   "uid": "directionA",
+   "accepteeLe": {
+    "$date": 1798092559548
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/9e6273abb36b9f78185ec63c0942663161b06316273ed0ccecd833c142597927": {
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "etablissement": "Université Fictive C",
+   "statut": "enAttente",
+   "creeLe": {
+    "$date": 1798092563967
+   },
+   "creePar": "prestataire:simulateur",
+   "expireLe": {
+    "$date": 1799302163967
+   },
+   "email": "directionc@unitrack.test",
+   "roles": [
+    "administrateur"
+   ],
+   "nom": "Direction",
+   "prenom": ""
+  },
+  "plateforme/v1/invitations/cc247ba2736dc19bf15b29df03c993b70a82e1e0810ed2f5dbf3b4cc3af859ae": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092565439
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302165439
+   },
+   "email": "prof2@unitrack.test",
+   "roles": [
+    "enseignant"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [],
+   "droits": [],
+   "uid": "prof2",
+   "accepteeLe": {
+    "$date": 1798092565448
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/cd672208adfe342d831f9ec504c3720aa3a4ecb65ecbddaab4afb531cdfe263c": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092559915
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302159915
+   },
+   "email": "scola@unitrack.test",
+   "roles": [
+    "scolarite"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [],
+   "droits": [],
+   "uid": "scolA",
+   "accepteeLe": {
+    "$date": 1798092559925
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/invitations/ec25d619b16f758720bd84556eb728b8bbe0d28ac8bcaf1b0cd296ac774a9543": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "creeLe": {
+    "$date": 1798092559893
+   },
+   "creePar": "directionA",
+   "expireLe": {
+    "$date": 1799302159893
+   },
+   "email": "prof@unitrack.test",
+   "roles": [
+    "enseignant"
+   ],
+   "prenom": "",
+   "nom": "",
+   "campus": [],
+   "droits": [],
+   "uid": "prof",
+   "accepteeLe": {
+    "$date": 1798092559903
+   },
+   "statut": "acceptee"
+  },
+  "plateforme/v1/journal/0GyFvRH8UqnBIwAzQ8Yj": {
+   "action": "contrat.resiliation",
+   "cible": "WnhhPt1lNP558Xgt5FvA",
+   "detail": {
+    "motif": "Fin de l'essai"
+   },
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565351
+   },
+   "ecritLe": {
+    "$date": 1798092565359
+   }
+  },
+  "plateforme/v1/journal/2YNy1AGFMYzm1BfPuGVB": {
+   "action": "devis.envoi",
+   "cible": "yDD2MNLwMZuyUWPuTGSz",
+   "detail": {
+    "numero": "D-2026-00002",
+    "total": 99000000
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559620
+   },
+   "ecritLe": {
+    "$date": 1798092559630
+   }
+  },
+  "plateforme/v1/journal/5ZhSH5pbDee0mDZEdp6Z": {
+   "action": "facture.emission",
+   "cible": "aX79KkWmKBnUhksmZWw9",
+   "detail": {
+    "numero": "F-2026-00002",
+    "total": 99000000,
+    "devise": "MRU",
+    "objet": "initiale"
+   },
+   "institutionId": "",
+   "uid": "",
+   "email": "",
+   "le": {
+    "$date": 1798092559633
+   },
+   "ecritLe": {
+    "$date": 1798092559643
+   }
+  },
+  "plateforme/v1/journal/6g97bWoy9pAEOU75s1Td": {
+   "action": "offre.version",
+   "cible": "pro",
+   "detail": {
+    "version": 2
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553799
+   },
+   "ecritLe": {
+    "$date": 1798092553805
+   }
+  },
+  "plateforme/v1/journal/6jU6xqcIcBpCGeBVKXll": {
+   "action": "etablissement.actif",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "motif": "Régularisé",
+    "avant": "suspendu"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565148
+   },
+   "ecritLe": {
+    "$date": 1798092565156
+   }
+  },
+  "plateforme/v1/journal/8wew1LsilxH0VGKMJfts": {
+   "action": "facture.emission",
+   "cible": "30KwvVW1ieHrk3A0qFSt",
+   "detail": {
+    "numero": "F-2026-00001",
+    "total": 12000000,
+    "devise": "MRU",
+    "objet": "initiale"
+   },
+   "institutionId": "",
+   "uid": "",
+   "email": "",
+   "le": {
+    "$date": 1798092553866
+   },
+   "ecritLe": {
+    "$date": 1798092553875
+   }
+  },
+  "plateforme/v1/journal/92awaZwWbSNXBcd8us11": {
+   "action": "contrat.activation",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "factureId": "Qc0TI5kCjpj2rvjwZOjL",
+    "objet": "renouvellement"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1830924565084
+   },
+   "ecritLe": {
+    "$date": 1798092565098
+   }
+  },
+  "plateforme/v1/journal/AQ2OoDS3Xq8t9TUbw3Z8": {
+   "action": "paiement.validation",
+   "cible": "3l7lsMGURlvVaUSmFrVw",
+   "detail": {
+    "factureId": "aX79KkWmKBnUhksmZWw9",
+    "montant": 99000000,
+    "devise": "MRU",
+    "solde": 0
+   },
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559748
+   },
+   "ecritLe": {
+    "$date": 1798092559760
+   }
+  },
+  "plateforme/v1/journal/B0xkQ11pETVjqKkfVZfe": {
+   "action": "contrat.activation",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "factureId": "30KwvVW1ieHrk3A0qFSt",
+    "objet": "initiale"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553950
+   },
+   "ecritLe": {
+    "$date": 1798092557031
+   }
+  },
+  "plateforme/v1/journal/BkHexruBkXGqaph8tQGV": {
+   "action": "avoir.emission",
+   "cible": "av1",
+   "detail": {
+    "numero": "A-2026-00001",
+    "montant": 9000000,
+    "factureId": "Rh8Fox5SEDOqWwU2fGu2"
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092564451
+   },
+   "ecritLe": {
+    "$date": 1798092564461
+   }
+  },
+  "plateforme/v1/journal/CVDVLkMl0IPE2zLlLx96": {
+   "action": "contrat.activation",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {
+    "factureId": "aX79KkWmKBnUhksmZWw9",
+    "objet": "bonCommande"
+   },
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559720
+   },
+   "ecritLe": {
+    "$date": 1798092559726
+   }
+  },
+  "plateforme/v1/journal/DIbdatT1HH7QezIHphxc": {
+   "action": "offre.version",
+   "cible": "pro",
+   "detail": {
+    "version": 3
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553881
+   },
+   "ecritLe": {
+    "$date": 1798092553886
+   }
+  },
+  "plateforme/v1/journal/DQ6lcMBBQItnsvGxWkih": {
+   "action": "facture.emission",
+   "cible": "6lLdQLhdmONNVJHxFEWg",
+   "detail": {
+    "numero": "F-2026-00007",
+    "total": 99000000,
+    "devise": "MRU",
+    "objet": "initiale"
+   },
+   "institutionId": "",
+   "uid": "",
+   "email": "",
+   "le": {
+    "$date": 1798092566049
+   },
+   "ecritLe": {
+    "$date": 1798092566057
+   }
+  },
+  "plateforme/v1/journal/GHZPhmFN7IjCcwcJhbFf": {
+   "action": "offre.visibilite",
+   "cible": "pro",
+   "detail": {
+    "publiee": false
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566094
+   },
+   "ecritLe": {
+    "$date": 1798092566097
+   }
+  },
+  "plateforme/v1/journal/GJSqMq76EVMeYXz8L11D": {
+   "action": "contrat.activation",
+   "cible": "zDPKdBP5aFUhrX1b2Ss7",
+   "detail": {
+    "factureId": "Rh8Fox5SEDOqWwU2fGu2",
+    "objet": "initiale"
+   },
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "uid": "prestataire:simulateur",
+   "email": "",
+   "le": {
+    "$date": 1798092563967
+   },
+   "ecritLe": {
+    "$date": 1798092563976
+   }
+  },
+  "plateforme/v1/journal/GpPfK2H7veA7ZGR7kbIq": {
+   "action": "responsable.arrivee",
+   "cible": "directionA",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "directionA",
+   "email": "directiona@unitrack.test",
+   "le": {
+    "$date": 1798092559548
+   },
+   "ecritLe": {
+    "$date": 1798092559559
+   }
+  },
+  "plateforme/v1/journal/I3W3L6WIOeZtoZQu5vnn": {
+   "action": "acces.accord",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "directionA",
+   "email": "directiona@unitrack.test",
+   "le": {
+    "$date": 1798092562502
+   },
+   "ecritLe": {
+    "$date": 1798092562508
+   }
+  },
+  "plateforme/v1/journal/IKSRwL7SAoDBfWqAHPrA": {
+   "action": "paiement.rejet",
+   "cible": "xUQ4JMZkkvlzPaCAp4kd",
+   "detail": {
+    "motif": "Virement introuvable"
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092563536
+   },
+   "ecritLe": {
+    "$date": 1798092563541
+   }
+  },
+  "plateforme/v1/journal/IVlZgHXEJblLkr2FIP0M": {
+   "action": "courriel.transmis",
+   "cible": "HY8JDx0f8ig5JPjoDjHf",
+   "detail": {
+    "sujet": "Fin de votre contrat UniTrack"
+   },
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565374
+   },
+   "ecritLe": {
+    "$date": 1798092565379
+   }
+  },
+  "plateforme/v1/journal/KbhP05kGwtaHGiV6syYs": {
+   "action": "equipe.droits",
+   "cible": "comptable",
+   "detail": {
+    "avant": [],
+    "apres": [
+     "facturation"
+    ],
+    "actif": true
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565962
+   },
+   "ecritLe": {
+    "$date": 1798092565969
+   }
+  },
+  "plateforme/v1/journal/QL4iux2GQ3VlO1KEMbd5": {
+   "action": "offre.version",
+   "cible": "pro",
+   "detail": {
+    "version": 1
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553789
+   },
+   "ecritLe": {
+    "$date": 1798092553795
+   }
+  },
+  "plateforme/v1/journal/RxAbrPZ23saOHJONdBx2": {
+   "action": "responsable.arrivee",
+   "cible": "directionB",
+   "detail": {},
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "directionB",
+   "email": "directionb@unitrack.test",
+   "le": {
+    "$date": 1798092559770
+   },
+   "ecritLe": {
+    "$date": 1798092559777
+   }
+  },
+  "plateforme/v1/journal/SHGGWaWol3R6nwDMcUrT": {
+   "action": "contrat.expire",
+   "cible": "zDPKdBP5aFUhrX1b2Ss7",
+   "detail": {},
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1830924564975
+   },
+   "ecritLe": {
+    "$date": 1798092564996
+   }
+  },
+  "plateforme/v1/journal/TlraWQnvAKc8ywNYwjeN": {
+   "action": "etablissement.fiche",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "avant": {
+     "nom": "Université Fictive A",
+     "responsable": {
+      "nom": "Direction",
+      "email": "directiona@unitrack.test"
+     }
+    }
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565942
+   },
+   "ecritLe": {
+    "$date": 1798092565946
+   }
+  },
+  "plateforme/v1/journal/TzpP9DcaHcNepo7JGE9S": {
+   "action": "remboursement",
+   "cible": "r3",
+   "detail": {
+    "montant": 9000000,
+    "factureId": "Rh8Fox5SEDOqWwU2fGu2"
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092564483
+   },
+   "ecritLe": {
+    "$date": 1798092564489
+   }
+  },
+  "plateforme/v1/journal/VGyANJRVK2mrbdA3dO2e": {
+   "action": "facture.emission",
+   "cible": "MPSZlKBa7c13XcbQQi96",
+   "detail": {
+    "numero": "F-2026-00006",
+    "total": 99000000,
+    "devise": "MRU",
+    "objet": "renouvellement"
+   },
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092564847
+   },
+   "ecritLe": {
+    "$date": 1798092564858
+   }
+  },
+  "plateforme/v1/journal/W2NKzbdGXDXwmhwC2351": {
+   "action": "bon.rejet",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {
+    "numero": "BC-77",
+    "motif": "Signature manquante"
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559694
+   },
+   "ecritLe": {
+    "$date": 1798092559702
+   }
+  },
+  "plateforme/v1/journal/XwVD0eHUHIDihWuzu3LJ": {
+   "action": "etablissement.creation",
+   "cible": "WnhhPt1lNP558Xgt5FvA",
+   "detail": {
+    "contratId": "WnhhPt1lNP558Xgt5FvA"
+   },
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565318
+   },
+   "ecritLe": {
+    "$date": 1798092565326
+   }
+  },
+  "plateforme/v1/journal/ZdWglsffBE7FSOkNRqn3": {
+   "action": "acces.demande",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {
+    "motif": "Import bloqué"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092562487
+   },
+   "ecritLe": {
+    "$date": 1798092562491
+   }
+  },
+  "plateforme/v1/journal/ZqZYU0aO2R18RigPyhhy": {
+   "action": "contrat.grace",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1829801364940
+   },
+   "ecritLe": {
+    "$date": 1798092564947
+   }
+  },
+  "plateforme/v1/journal/aUsI74VXMYI85YVN0HK5": {
+   "action": "contrat.grace",
+   "cible": "zDPKdBP5aFUhrX1b2Ss7",
+   "detail": {},
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1829801364940
+   },
+   "ecritLe": {
+    "$date": 1798092564959
+   }
+  },
+  "plateforme/v1/journal/acvQK2WTPlwNi220EuC6": {
+   "action": "proprietaire.initialisation",
+   "cible": "pdg",
+   "detail": {},
+   "institutionId": "",
+   "uid": "commande",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092552683
+   }
+  },
+  "plateforme/v1/journal/ae2LP3yT4poWJVQK6yii": {
+   "action": "ticket.reponse",
+   "cible": "vx0ZKMTyOjWCFAWKAbpG",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565897
+   },
+   "ecritLe": {
+    "$date": 1798092565900
+   }
+  },
+  "plateforme/v1/journal/bohvqxvdK8G2YcdPqcl7": {
+   "action": "facture.relance",
+   "cible": "6lLdQLhdmONNVJHxFEWg",
+   "detail": {},
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566060
+   },
+   "ecritLe": {
+    "$date": 1798092566064
+   }
+  },
+  "plateforme/v1/journal/cRlOGUV4Q1ci7sERcEg5": {
+   "action": "contrat.grace",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {},
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1829801364940
+   },
+   "ecritLe": {
+    "$date": 1798092564953
+   }
+  },
+  "plateforme/v1/journal/cy1GvVVzO6YqbsfMgAXP": {
+   "action": "paiement.validation",
+   "cible": "FeXhqUPAbjuePdy2mG45",
+   "detail": {
+    "factureId": "30KwvVW1ieHrk3A0qFSt",
+    "montant": 5000000,
+    "devise": "MRU",
+    "solde": 7000000
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553921
+   },
+   "ecritLe": {
+    "$date": 1798092553931
+   }
+  },
+  "plateforme/v1/journal/d5YhZiGsqY65uKYiCWWf": {
+   "action": "facture.emission",
+   "cible": "8u9YkkfuOAF45wGYzf8A",
+   "detail": {
+    "numero": "F-2026-00005",
+    "total": 99000000,
+    "devise": "MRU",
+    "objet": "renouvellement"
+   },
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092564538
+   },
+   "ecritLe": {
+    "$date": 1798092564553
+   }
+  },
+  "plateforme/v1/journal/elBGe95R5fvIYY0dVOoG": {
+   "action": "facture.emission",
+   "cible": "Qc0TI5kCjpj2rvjwZOjL",
+   "detail": {
+    "numero": "F-2026-00004",
+    "total": 12000000,
+    "devise": "MRU",
+    "objet": "renouvellement"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092564537
+   },
+   "ecritLe": {
+    "$date": 1798092564548
+   }
+  },
+  "plateforme/v1/journal/gNX5Lf1rndaKazpehsXN": {
+   "action": "annonce.publication",
+   "cible": "YiIYZcEj4gQo2fJ4PYeW",
+   "detail": {
+    "destinataires": 1
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565916
+   },
+   "ecritLe": {
+    "$date": 1798092565921
+   }
+  },
+  "plateforme/v1/journal/h6WMktOTgfPEdudABNQq": {
+   "action": "facture.emission",
+   "cible": "Rh8Fox5SEDOqWwU2fGu2",
+   "detail": {
+    "numero": "F-2026-00003",
+    "total": 99000000,
+    "devise": "MRU",
+    "objet": "initiale"
+   },
+   "institutionId": "",
+   "uid": "",
+   "email": "",
+   "le": {
+    "$date": 1798092563477
+   },
+   "ecritLe": {
+    "$date": 1798092563486
+   }
+  },
+  "plateforme/v1/journal/kU8OhGS4sbhTIqdhhww2": {
+   "action": "acces.consultation",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {
+    "volumes": true
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092562510
+   },
+   "ecritLe": {
+    "$date": 1798092562522
+   }
+  },
+  "plateforme/v1/journal/ktCLuMZkoN5RMxmrVmeC": {
+   "action": "devis.envoi",
+   "cible": "PfHmb9NWKR3H3rL168QP",
+   "detail": {
+    "numero": "D-2026-00001",
+    "total": 12000000
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553855
+   },
+   "ecritLe": {
+    "$date": 1798092553864
+   }
+  },
+  "plateforme/v1/journal/lKgRn2c9QwSLwyBGDGiK": {
+   "action": "etablissement.suspendu",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "motif": "Demande de la direction",
+    "avant": "actif"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565113
+   },
+   "ecritLe": {
+    "$date": 1798092565122
+   }
+  },
+  "plateforme/v1/journal/nYpEKJA3fYO8W2yqqF0g": {
+   "action": "bon.validation",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {
+    "numero": "BC-77",
+    "motif": ""
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559720
+   },
+   "ecritLe": {
+    "$date": 1798092559726
+   }
+  },
+  "plateforme/v1/journal/oNY9gnGLlxjUh5izEuEE": {
+   "action": "devis.envoi",
+   "cible": "9rDstfT6BSMxUsLRMmTp",
+   "detail": {
+    "numero": "D-2026-00003",
+    "total": 99000000
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092563465
+   },
+   "ecritLe": {
+    "$date": 1798092563474
+   }
+  },
+  "plateforme/v1/journal/pPCQa4NRQbaks2JxTwNC": {
+   "action": "etablissement.creation",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {
+    "contratId": "gzDnqDQe20KiTpVcabNU"
+   },
+   "institutionId": "gzDnqDQe20KiTpVcabNU",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092559720
+   },
+   "ecritLe": {
+    "$date": 1798092559726
+   }
+  },
+  "plateforme/v1/journal/pU4ki7QbTa4N3GMrNTb2": {
+   "action": "acces.refus",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "directionA",
+   "email": "directiona@unitrack.test",
+   "le": {
+    "$date": 1798092562525
+   },
+   "ecritLe": {
+    "$date": 1798092562531
+   }
+  },
+  "plateforme/v1/journal/pqR0QIaqo2jaGdP4tVO8": {
+   "action": "societe.identite",
+   "cible": "societe",
+   "detail": {},
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566000
+   },
+   "ecritLe": {
+    "$date": 1798092566002
+   }
+  },
+  "plateforme/v1/journal/qUEjuQG4Rn5AFQxQF8HI": {
+   "action": "acces.demande",
+   "cible": "WvioH1iJtIHaoopWufim",
+   "detail": {
+    "motif": "Import refusé"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092565933
+   },
+   "ecritLe": {
+    "$date": 1798092565937
+   }
+  },
+  "plateforme/v1/journal/sw44p3HQXzK2jSLdt8tY": {
+   "action": "invitation.responsable",
+   "cible": "WnhhPt1lNP558Xgt5FvA",
+   "detail": {},
+   "institutionId": "WnhhPt1lNP558Xgt5FvA",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566125
+   },
+   "ecritLe": {
+    "$date": 1798092566133
+   }
+  },
+  "plateforme/v1/journal/te4CLBwpPaDjjIWM6Ywc": {
+   "action": "contrat.expire",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {},
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1830924564975
+   },
+   "ecritLe": {
+    "$date": 1798092564985
+   }
+  },
+  "plateforme/v1/journal/v4bkfxZR8O57Fa22GU3x": {
+   "action": "etablissement.creation",
+   "cible": "zDPKdBP5aFUhrX1b2Ss7",
+   "detail": {
+    "contratId": "zDPKdBP5aFUhrX1b2Ss7"
+   },
+   "institutionId": "zDPKdBP5aFUhrX1b2Ss7",
+   "uid": "prestataire:simulateur",
+   "email": "",
+   "le": {
+    "$date": 1798092563967
+   },
+   "ecritLe": {
+    "$date": 1798092563976
+   }
+  },
+  "plateforme/v1/journal/vcUpUyA0pm2onpdzx6gE": {
+   "action": "paiement.validation",
+   "cible": "xHaT664DdaCrQJKYxH26",
+   "detail": {
+    "factureId": "30KwvVW1ieHrk3A0qFSt",
+    "montant": 7000000,
+    "devise": "MRU",
+    "solde": 0
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553950
+   },
+   "ecritLe": {
+    "$date": 1798092557031
+   }
+  },
+  "plateforme/v1/journal/wRZgr910g5HOxG0oUwHb": {
+   "action": "offre.visibilite",
+   "cible": "pro",
+   "detail": {
+    "publiee": true
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566105
+   },
+   "ecritLe": {
+    "$date": 1798092566108
+   }
+  },
+  "plateforme/v1/journal/y510MOnNrSdRZLjOISjx": {
+   "action": "devis.envoi",
+   "cible": "5nQ9o0gnSZznq8gXHjyd",
+   "detail": {
+    "numero": "D-2026-00004",
+    "total": 99000000
+   },
+   "institutionId": "",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092566038
+   },
+   "ecritLe": {
+    "$date": 1798092566046
+   }
+  },
+  "plateforme/v1/journal/zfAJmlVEnauUcV5jFsBW": {
+   "action": "paiement.validation",
+   "cible": "9AaSGagA8pWhDXALONy2",
+   "detail": {
+    "factureId": "Qc0TI5kCjpj2rvjwZOjL",
+    "montant": 12000000,
+    "devise": "MRU",
+    "solde": 0
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1830924565084
+   },
+   "ecritLe": {
+    "$date": 1798092565098
+   }
+  },
+  "plateforme/v1/journal/zjppiATtqsLbN3Hfnd01": {
+   "action": "etablissement.creation",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "contratId": "eBLVP1YQjduydnENOPz6"
+   },
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "le": {
+    "$date": 1798092553950
+   },
+   "ecritLe": {
+    "$date": 1798092557031
+   }
+  },
+  "plateforme/v1/annonces/YiIYZcEj4gQo2fJ4PYeW": {
+   "titre": "Maintenance",
+   "texte": "Dimanche de 6 h à 7 h.",
+   "niveau": "maintenance",
+   "publieeLe": {
+    "$date": 1798092565916
+   },
+   "jusquau": {
+    "$date": 1800684565916
+   },
+   "institutions": [
+    "eBLVP1YQjduydnENOPz6"
+   ]
+  },
+  "plateforme/v1/parametres/societe": {
+   "nom": "UniTrack (démonstration)",
+   "adresse": "Nouakchott",
+   "pays": "Mauritanie",
+   "email": "facturation@unitrack.test",
+   "telephone": "",
+   "identifiant": "",
+   "banque": "Banque fictive",
+   "compte": "DEMO-0001",
+   "mentions": ""
+  },
+  "institutions/WnhhPt1lNP558Xgt5FvA": {
+   "nom": "Université Fictive D",
+   "sigle": "",
+   "pays": "Mauritanie",
+   "ville": "",
+   "langue": "fr",
+   "devise": "MRU",
+   "etat": "actif",
+   "contratId": "WnhhPt1lNP558Xgt5FvA",
+   "fraisActifs": false,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 50
+   },
+   "depassementAutorise": false,
+   "code": "7B87Q32J",
+   "inscriptionEtudiants": "validation",
+   "demarrage": {},
+   "creeLe": {
+    "$date": 1798092565318
+   },
+   "responsable": {
+    "nom": "D",
+    "email": "directiond@unitrack.test"
+   },
+   "demonstration": true,
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "01-31"
+     },
+     {
+      "code": "S2",
+      "debut": "02-01",
+      "fin": "06-30"
+     }
+    ]
+   },
+   "acces": "lectureSeule"
+  },
+  "institutions/WnhhPt1lNP558Xgt5FvA/compteurs/effectifs": {
+   "etudiants": 0
+  },
+  "institutions/eBLVP1YQjduydnENOPz6": {
+   "nom": "Université Fictive A",
+   "pays": "Mauritanie",
+   "langue": "fr",
+   "devise": "MRU",
+   "contratId": "eBLVP1YQjduydnENOPz6",
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "depassementAutorise": false,
+   "code": "79JJV2ET",
+   "inscriptionEtudiants": "validation",
+   "demarrage": {},
+   "creeLe": {
+    "$date": 1798092553950
+   },
+   "demonstration": true,
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "etatMotif": "Régularisé",
+   "acces": "complet",
+   "etatDepuis": {
+    "$date": 1798092565148
+   },
+   "etat": "actif",
+   "fraisActifs": true,
+   "ville": "Nouakchott",
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     5
+    ],
+    "debutAnnee": "09-01",
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "01-31"
+     },
+     {
+      "code": "S2",
+      "debut": "02-01",
+      "fin": "06-30"
+     }
+    ],
+    "feries": [
+     {
+      "date": "2026-11-28",
+      "nom": "Fête nationale"
+     }
+    ]
+   },
+   "responsable": {
+    "nom": "Direction A",
+    "email": "directiona@unitrack.test"
+   },
+   "sigle": "UFA"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/agentNord": {
+   "uid": "agentNord",
+   "email": "agentnord@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "agentNord",
+   "nom": "Test",
+   "roles": [
+    "scolarite"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [
+    "nord"
+   ],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092563400
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/caisse": {
+   "uid": "caisse",
+   "email": "caisse@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "caisse",
+   "nom": "Test",
+   "roles": [
+    "finances"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092565177
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/directionA": {
+   "uid": "directionA",
+   "email": "directiona@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "directionA",
+   "nom": "Test",
+   "roles": [
+    "administrateur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092559548
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/karim": {
+   "uid": "karim",
+   "email": "karim@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "karim",
+   "nom": "Test",
+   "roles": [
+    "etudiant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "promoId": "RSS_L2",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "E-2026-00001",
+   "createdAt": {
+    "$date": 1798092559878
+   },
+   "classes": [],
+   "cibles": [
+    "RSS_L2"
+   ]
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/postulant": {
+   "uid": "postulant",
+   "email": "postulant@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "postulant",
+   "nom": "Test",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "enAttente",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092563367
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/prof": {
+   "uid": "prof",
+   "email": "prof@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "prof",
+   "nom": "Test",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092559903
+   },
+   "classes": [
+    "7VbLjYAzSNRXBMa7Mnj8"
+   ],
+   "cibles": [
+    "classe_7VbLjYAzSNRXBMa7Mnj8"
+   ]
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/prof2": {
+   "uid": "prof2",
+   "email": "prof2@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "prof2",
+   "nom": "Test",
+   "roles": [
+    "enseignant"
+   ],
+   "droits": [],
+   "campus": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092565448
+   },
+   "classes": [
+    "7VbLjYAzSNRXBMa7Mnj8"
+   ],
+   "cibles": [
+    "classe_7VbLjYAzSNRXBMa7Mnj8"
+   ],
+   "statut": "parti"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/sara": {
+   "uid": "sara",
+   "email": "sara@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "sara",
+   "nom": "Test",
+   "roles": [
+    "etudiant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "filiere": "RSS",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "M1",
+   "createdAt": {
+    "$date": 1798092559864
+   },
+   "classes": [
+    "7VbLjYAzSNRXBMa7Mnj8"
+   ],
+   "cibles": [
+    "RSS_L2",
+    "classe_7VbLjYAzSNRXBMa7Mnj8"
+   ],
+   "promoId": "RSS_L2",
+   "niveau": "L2"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/members/scolA": {
+   "uid": "scolA",
+   "email": "scola@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive A",
+   "prenom": "scolA",
+   "nom": "Test",
+   "roles": [
+    "scolarite"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092559925
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/filieres/RSS": {
+   "code": "RSS",
+   "nom": "Réseaux",
+   "niveaux": [
+    "L2",
+    "L3"
+   ],
+   "campusId": "",
+   "departementId": "",
+   "active": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/structures/YxTxu9L8RWKTqIjPNKQE": {
+   "type": "salle",
+   "nom": "A101",
+   "parentId": "gaexhp0BLSArlZ6USmme",
+   "places": 40,
+   "active": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/structures/gaexhp0BLSArlZ6USmme": {
+   "type": "campus",
+   "nom": "Campus Nord",
+   "parentId": "",
+   "places": 0,
+   "active": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/matieres/algo": {
+   "nom": "Algorithmique",
+   "enseignantId": "prof",
+   "enseignantNom": "prof Test",
+   "promoId": "RSS_L2",
+   "moduleId": "m",
+   "semestre": "S1",
+   "credits": 4,
+   "coefficient": 2,
+   "aTP": true,
+   "statut": "active"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8": {
+   "nom": "Algo L2",
+   "matiereId": "algo",
+   "matiere": "Algorithmique",
+   "promoId": "RSS_L2",
+   "anneeUniv": "2026-2027",
+   "reservePromo": true,
+   "creeLe": {
+    "$date": 1798092559975
+   },
+   "participants": 1,
+   "enseignantsNoms": [
+    "prof Test",
+    "prof2 Test"
+   ],
+   "enseignants": [
+    "prof",
+    "prof2"
+   ],
+   "groupes": [
+    "TD1",
+    "TD2"
+   ],
+   "approbation": true,
+   "archivee": false,
+   "ouverte": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/devoirs/qcm1": {
+   "type": "qcm",
+   "titre": "Contrôle",
+   "consigne": "",
+   "chapitre": "Tris",
+   "typeNote": "td",
+   "deadline": {
+    "$date": 1798192560258
+   },
+   "coursId": "",
+   "matiereId": "algo",
+   "promoId": "RSS_L2",
+   "classeId": "7VbLjYAzSNRXBMa7Mnj8",
+   "cible": "classe_7VbLjYAzSNRXBMa7Mnj8",
+   "enseignantId": "prof",
+   "questions": [
+    {
+     "enonce": "1 + 1",
+     "choix": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "enonce": "Pair ?",
+     "choix": [
+      "3",
+      "4",
+      "5"
+     ]
+    }
+   ],
+   "createdAt": {
+    "$date": 1798092560272
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/devoirs/tp1": {
+   "matiereId": "algo",
+   "enseignantId": "prof",
+   "classeId": "7VbLjYAzSNRXBMa7Mnj8",
+   "cible": "classe_7VbLjYAzSNRXBMa7Mnj8",
+   "promoId": "RSS_L2",
+   "titre": "TP 1",
+   "consigne": "Trier",
+   "deadline": {
+    "$date": 1798192560110
+   },
+   "typeNote": "tp",
+   "createdAt": {
+    "$date": 1798092560110
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/rendus/qcm1_sara": {
+   "devoirId": "qcm1",
+   "etudiantId": "sara",
+   "etudiantNom": "sara Test",
+   "enseignantId": "prof",
+   "matiereId": "algo",
+   "devoirTitre": "Contrôle",
+   "reponses": [
+    1,
+    0
+   ],
+   "note": 10,
+   "feedback": "",
+   "statut": "corrige",
+   "rendusAt": {
+    "$date": 1798092560344
+   },
+   "corrigeAt": {
+    "$date": 1798092560344
+   },
+   "horodatage": "serveur"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/rendus/tp1_sara": {
+   "devoirId": "tp1",
+   "etudiantId": "sara",
+   "enseignantId": "prof",
+   "matiereId": "algo",
+   "etudiantNom": "sara Test",
+   "devoirTitre": "TP 1",
+   "texte": "v2",
+   "horodatage": "serveur",
+   "rendusAt": {
+    "$date": 1798092560190
+   },
+   "feedback": "Bien",
+   "note": 16,
+   "corrigeAt": {
+    "$date": 1798092560191
+   },
+   "statut": "corrige",
+   "fichier": "institutions/eBLVP1YQjduydnENOPz6/rendus/sara/1700000000001_tp.pdf"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/notes/algo_sara_2026-2027": {
+   "matiereId": "algo",
+   "source_tp": [
+    "tp1"
+   ],
+   "anneeUniv": "2026-2027",
+   "etudiantId": "sara",
+   "tp": 16,
+   "updatedAt": {
+    "$date": 1798092560216
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/absences/x1": {
+   "etudiantId": "sara",
+   "matiereId": "algo",
+   "date": {
+    "$date": 1798092560729
+   },
+   "justifiee": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/inscriptions/E-2026-00001": {
+   "prenom": "Karim",
+   "nom": "Fictif",
+   "email": "karim@unitrack.test",
+   "matricule": "E-2026-00001",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "groupe": "",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "statut": "active",
+   "annee": "2026-2027",
+   "creeLe": {
+    "$date": 1798092559808
+   },
+   "parcours": [
+    {
+     "annee": "2026-2027",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092559808
+     },
+     "motif": "inscription"
+    }
+   ],
+   "uid": "karim"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/inscriptions/E-2026-00002": {
+   "prenom": "mariem",
+   "nom": "Candidate",
+   "email": "mariem@unitrack.test",
+   "matricule": "E-2026-00002",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "groupe": "",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "statut": "active",
+   "uid": "",
+   "annee": "2026-2027",
+   "creeLe": {
+    "$date": 1798092565637
+   },
+   "parcours": [
+    {
+     "annee": "2026-2027",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092565637
+     },
+     "motif": "inscription"
+    }
+   ]
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/inscriptions/M1": {
+   "prenom": "Sara",
+   "nom": "Fictive",
+   "email": "sara@unitrack.test",
+   "matricule": "M1",
+   "filiere": "RSS",
+   "groupe": "",
+   "campusId": "",
+   "statut": "active",
+   "creeLe": {
+    "$date": 1798092559808
+   },
+   "uid": "sara",
+   "annee": "2026-2027",
+   "promoId": "RSS_L2",
+   "niveau": "L2",
+   "parcours": [
+    {
+     "annee": "2026-2027",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092559808
+     },
+     "motif": "inscription"
+    },
+    {
+     "annee": "2027-2028",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092565671
+     },
+     "motif": "redoublement"
+    },
+    {
+     "annee": "2027-2028",
+     "promoId": "RSS_L3",
+     "groupe": "",
+     "le": {
+      "$date": 1798092565685
+     },
+     "motif": "transfert"
+    },
+    {
+     "annee": "2026-2027",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092565712
+     },
+     "motif": "reinscription"
+    }
+   ]
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/candidatures/e2bcc6d3f285a544ca3036ba33b3294d": {
+   "prenom": "ahmed",
+   "nom": "Candidate",
+   "email": "ahmed@unitrack.test",
+   "telephone": "",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "message": "",
+   "statut": "deposee",
+   "deposeeLe": {
+    "$date": 1798092565596
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/candidatures/f9ca3d5e6fa31abfa3972288809dc6ca": {
+   "prenom": "mariem",
+   "nom": "Candidate",
+   "email": "mariem@unitrack.test",
+   "telephone": "",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "message": "",
+   "deposeeLe": {
+    "$date": 1798092565565
+   },
+   "decideePar": "scolA",
+   "matricule": "E-2026-00002",
+   "motif": "",
+   "decideeLe": {
+    "$date": 1798092565637
+   },
+   "statut": "admise"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/documents/KdAUFFZANydRPNH4LskD": {
+   "type": "certificat",
+   "numero": "CS-2026-00001",
+   "matricule": "M1",
+   "etudiantId": "sara",
+   "prenom": "Sara",
+   "nom": "Fictive",
+   "promoId": "RSS_L2",
+   "annee": "2026-2027",
+   "etablissement": "Université Fictive A",
+   "emisLe": {
+    "$date": 1798092560839
+   },
+   "emisPar": "scolA",
+   "verification": "XQUKYCSWKSTM",
+   "motif": "Erreur",
+   "statut": "annule"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/reclamations/C79GTePWXziWMA1yLwJj": {
+   "etudiantId": "sara",
+   "etudiantNom": "sara Test",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "objet": "absence",
+   "reference": "",
+   "texte": "J'étais présente.",
+   "statut": "ouverte",
+   "reponse": "",
+   "deposeeLe": {
+    "$date": 1798092565733
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/reclamations/nFpxy4KyIIaIHXv7MNGz": {
+   "etudiantId": "sara",
+   "etudiantNom": "sara Test",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "objet": "note",
+   "reference": "Algorithmique",
+   "texte": "Vérifiez ma note de TP.",
+   "deposeeLe": {
+    "$date": 1798092565725
+   },
+   "reponse": "Transmis à l'enseignant.",
+   "traiteePar": "scolA",
+   "traiteeLe": {
+    "$date": 1798092565797
+   },
+   "statut": "acceptee"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/frais/inscription_M1": {
+   "matricule": "M1",
+   "etudiantId": "sara",
+   "nom": "Sara Fictive",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "annee": "2026-2027",
+   "libelle": "Inscription",
+   "devise": "MRU",
+   "echeances": [
+    {
+     "date": {
+      "$date": 1790812800000
+     },
+     "montant": 300000
+    },
+    {
+     "date": {
+      "$date": 1798761600000
+     },
+     "montant": 200000
+    }
+   ],
+   "total": 500000,
+   "creeLe": {
+    "$date": 1798092565204
+   },
+   "statut": "partiel",
+   "remise": 100000,
+   "remises": [
+    {
+     "nature": "bourse",
+     "motif": "Mérite",
+     "montant": 100000,
+     "par": "caisse",
+     "le": {
+      "$date": 1798092565242
+     }
+    }
+   ],
+   "paye": 200000,
+   "solde": 200000
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/encaissements/e1": {
+   "fraisId": "inscription_M1",
+   "matricule": "M1",
+   "etudiantId": "sara",
+   "nom": "Sara Fictive",
+   "campusId": "",
+   "libelle": "Inscription",
+   "montant": 200000,
+   "devise": "MRU",
+   "moyen": "especes",
+   "reference": "",
+   "recu": "RS-2026-00001",
+   "jour": "2026-12-24",
+   "statut": "valide",
+   "le": {
+    "$date": 1798092565223
+   },
+   "par": "caisse"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/encaissements/e3": {
+   "fraisId": "inscription_M1",
+   "matricule": "M1",
+   "etudiantId": "sara",
+   "nom": "Sara Fictive",
+   "campusId": "",
+   "libelle": "Inscription",
+   "montant": 50000,
+   "devise": "MRU",
+   "moyen": "especes",
+   "reference": "",
+   "recu": "RS-2026-00002",
+   "jour": "2026-12-24",
+   "le": {
+    "$date": 1798092565817
+   },
+   "par": "caisse",
+   "annulePar": "caisse",
+   "annuleLe": {
+    "$date": 1798092565831
+   },
+   "motif": "Erreur de saisie",
+   "statut": "annule"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/clotures/2026-12-24": {
+   "jour": "2026-12-24",
+   "total": 200000,
+   "nombre": 1,
+   "devise": "MRU",
+   "le": {
+    "$date": 1798092565855
+   },
+   "par": "caisse"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/compteurs/CS-2026": {
+   "dernier": 1
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/compteurs/E-2026": {
+   "dernier": 2
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/compteurs/RS-2026": {
+   "dernier": 2
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/compteurs/effectifs": {
+   "etudiants": 3
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/0OvgfHIFur73iGpiK6hh": {
+   "action": "membre.invitation",
+   "cible": "prof@unitrack.test",
+   "detail": {
+    "roles": [
+     "enseignant"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092559893
+   },
+   "ecritLe": {
+    "$date": 1798092559897
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/2BSeASZZCIcPl35cvhxA": {
+   "action": "frais.creation",
+   "cible": "inscription",
+   "detail": {
+    "crees": 1,
+    "total": 500000
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565204
+   },
+   "ecritLe": {
+    "$date": 1798092565211
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/3rg3Vzik2FQC3npNOw5T": {
+   "action": "classe.exclure",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {
+    "uid": "karim"
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560715
+   },
+   "ecritLe": {
+    "$date": 1798092560724
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/4EjwOdtrziUncVcMB5OP": {
+   "action": "frais.cloture",
+   "cible": "2026-12-24",
+   "detail": {
+    "total": 200000,
+    "nombre": 1
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565855
+   },
+   "ecritLe": {
+    "$date": 1798092565862
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/6NoH4e41oK76MHTwFtgR": {
+   "action": "frais.encaissement",
+   "cible": "e1",
+   "detail": {
+    "montant": 200000,
+    "recu": "RS-2026-00001"
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565223
+   },
+   "ecritLe": {
+    "$date": 1798092565234
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/CGZ1rhNOX62an75h2YwD": {
+   "action": "classe.coenseignant",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {
+    "uid": "prof2"
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092565465
+   },
+   "ecritLe": {
+    "$date": 1798092565476
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/CJ6g22iwWrq4pr5LAOTa": {
+   "action": "classe.qcm",
+   "cible": "qcm1",
+   "detail": {},
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560272
+   },
+   "ecritLe": {
+    "$date": 1798092560276
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/G1sS1JukUCxh6B8egolQ": {
+   "action": "membre.invitation",
+   "cible": "agentnord@unitrack.test",
+   "detail": {
+    "roles": [
+     "scolarite"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092563391
+   },
+   "ecritLe": {
+    "$date": 1798092563395
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/HxFH2uBTzRSN4BYGWkdk": {
+   "action": "membre.invitation",
+   "cible": "prof2@unitrack.test",
+   "detail": {
+    "roles": [
+     "enseignant"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092565439
+   },
+   "ecritLe": {
+    "$date": 1798092565443
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/JHaqDuOG5is0XzZFX6aR": {
+   "action": "etudiant.transfert",
+   "cible": "M1",
+   "detail": {
+    "avant": "RSS_L2",
+    "apres": "RSS_L3",
+    "annee": "2027-2028"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565685
+   },
+   "ecritLe": {
+    "$date": 1798092565694
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/KhpRYKfYzthLU9eFoexF": {
+   "action": "classe.reprise",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {},
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565530
+   },
+   "ecritLe": {
+    "$date": 1798092565537
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/LO5y31vcWHQMOL1lPfSW": {
+   "action": "frais.encaissement",
+   "cible": "e3",
+   "detail": {
+    "montant": 50000,
+    "recu": "RS-2026-00002"
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565817
+   },
+   "ecritLe": {
+    "$date": 1798092565828
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/LZgb56TbDqMLBFrlgu0r": {
+   "action": "structure.salle",
+   "cible": "YxTxu9L8RWKTqIjPNKQE",
+   "detail": {},
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565426
+   },
+   "ecritLe": {
+    "$date": 1798092565431
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/M7JCFAxQYB9rT7PP823I": {
+   "action": "frais.annulation",
+   "cible": "e3",
+   "detail": {
+    "motif": "Erreur de saisie"
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565831
+   },
+   "ecritLe": {
+    "$date": 1798092565840
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/Q1GupeBXbaRxzW7tgCLb": {
+   "action": "membre.invitation",
+   "cible": "caisse@unitrack.test",
+   "detail": {
+    "roles": [
+     "finances"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092565169
+   },
+   "ecritLe": {
+    "$date": 1798092565172
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/QhQVLlpFRrxcvpHSKcyy": {
+   "action": "parametres",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {},
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092565386
+   },
+   "ecritLe": {
+    "$date": 1798092565389
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/RhFKo58Qdn9TiYV01Fs8": {
+   "action": "classe.archivage",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {},
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565513
+   },
+   "ecritLe": {
+    "$date": 1798092565520
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/STKgFe2oHmA3qG5VNBQr": {
+   "action": "etudiant.reinscription",
+   "cible": "M1",
+   "detail": {
+    "avant": "RSS_L3",
+    "apres": "RSS_L2",
+    "annee": "2026-2027"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565712
+   },
+   "ecritLe": {
+    "$date": 1798092565721
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/SiwLjgIUQC99igsE0fUP": {
+   "action": "support.accord",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {
+    "motif": "Import bloqué",
+    "heures": 2
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092562502
+   },
+   "ecritLe": {
+    "$date": 1798092562508
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/Suk5xpd4KhXeRnz2OaWj": {
+   "action": "classe.creation",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {},
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092559975
+   },
+   "ecritLe": {
+    "$date": 1798092559981
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/TNis9CiBaFV0zUWATDsr": {
+   "action": "frais.bourse",
+   "cible": "inscription_M1",
+   "detail": {
+    "montant": 100000,
+    "motif": "Mérite"
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565242
+   },
+   "ecritLe": {
+    "$date": 1798092565248
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/TO6qP0mUICZcA7LI4rvr": {
+   "action": "document.emission",
+   "cible": "KdAUFFZANydRPNH4LskD",
+   "detail": {
+    "type": "certificat",
+    "numero": "CS-2026-00001"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092560839
+   },
+   "ecritLe": {
+    "$date": 1798092560853
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/TaXPhUJuls14MIjILkHa": {
+   "action": "support.refus",
+   "cible": "EI19LyPtJkl8xzcrFSiO",
+   "detail": {
+    "motif": "Import bloqué",
+    "heures": 2
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092562525
+   },
+   "ecritLe": {
+    "$date": 1798092562531
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/afn9W2g50nKTwes8Hb88": {
+   "action": "structure.campus",
+   "cible": "gaexhp0BLSArlZ6USmme",
+   "detail": {},
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565405
+   },
+   "ecritLe": {
+    "$date": 1798092565413
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/dwXtBdodG68x7BTAtaWT": {
+   "action": "reclamation.reponse",
+   "cible": "nFpxy4KyIIaIHXv7MNGz",
+   "detail": {},
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565797
+   },
+   "ecritLe": {
+    "$date": 1798092565803
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/fl3OV51jVabNbsX4tpZV": {
+   "action": "document.annulation",
+   "cible": "KdAUFFZANydRPNH4LskD",
+   "detail": {
+    "motif": "Erreur"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092560865
+   },
+   "ecritLe": {
+    "$date": 1798092560870
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/ivLyWkVYLQFg3uvSBALu": {
+   "action": "classe.ajouter",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {
+    "nombre": 0
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560702
+   },
+   "ecritLe": {
+    "$date": 1798092560710
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/jvhObAHLUZ6pTg1SQYnL": {
+   "action": "module.frais",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "actif": true
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092565191
+   },
+   "ecritLe": {
+    "$date": 1798092565193
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/kX3PuYPgCnDY6qzrzjro": {
+   "action": "carnet.report",
+   "cible": "algo",
+   "detail": {
+    "champ": "tp",
+    "devoirs": [
+     "tp1"
+    ],
+    "nombre": 1
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560216
+   },
+   "ecritLe": {
+    "$date": 1798092560222
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/kbDbGwmFFvmkc7mLuHwy": {
+   "action": "filiere",
+   "cible": "RSS",
+   "detail": {
+    "niveaux": [
+     "L2",
+     "L3"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092559781
+   },
+   "ecritLe": {
+    "$date": 1798092559784
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/kwQvPZPLcNgKmoxAXv8Q": {
+   "action": "candidature.admise",
+   "cible": "f9ca3d5e6fa31abfa3972288809dc6ca",
+   "detail": {
+    "motif": ""
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565637
+   },
+   "ecritLe": {
+    "$date": 1798092565649
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/mz5SG2UqxJpPL5zotpNv": {
+   "action": "carnet.report",
+   "cible": "algo",
+   "detail": {
+    "champ": "tp",
+    "devoirs": [
+     "tp1"
+    ],
+    "nombre": 1
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560207
+   },
+   "ecritLe": {
+    "$date": 1798092560213
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/nRM81fDi3NIOiRn8xUVr": {
+   "action": "etudiants.import",
+   "cible": "eBLVP1YQjduydnENOPz6",
+   "detail": {
+    "importes": 2,
+    "erreurs": 3
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092559808
+   },
+   "ecritLe": {
+    "$date": 1798092559823
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/pJOg67s0mc9tkdZW5L6C": {
+   "action": "frais.creation",
+   "cible": "inscription",
+   "detail": {
+    "crees": 0,
+    "total": 500000
+   },
+   "uid": "caisse",
+   "nom": "caisse Test",
+   "le": {
+    "$date": 1798092565214
+   },
+   "ecritLe": {
+    "$date": 1798092565221
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/rXLAd6tUGqzDwh6AAJrD": {
+   "action": "classe.ajouter",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {
+    "nombre": 1
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092560690
+   },
+   "ecritLe": {
+    "$date": 1798092560699
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/vhKi80tyYvOewJ449Txo": {
+   "action": "etudiant.redoublement",
+   "cible": "M1",
+   "detail": {
+    "avant": "RSS_L2",
+    "apres": "RSS_L2",
+    "annee": "2027-2028"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565671
+   },
+   "ecritLe": {
+    "$date": 1798092565681
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/w7qPGUazstml8q30JZM1": {
+   "action": "export",
+   "cible": "inscriptions",
+   "detail": {},
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1830924565037
+   },
+   "ecritLe": {
+    "$date": 1798092565043
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/wynEQgkckZScJfZY2tWE": {
+   "action": "membre.invitation",
+   "cible": "scola@unitrack.test",
+   "detail": {
+    "roles": [
+     "scolarite"
+    ]
+   },
+   "uid": "directionA",
+   "nom": "directionA Test",
+   "le": {
+    "$date": 1798092559915
+   },
+   "ecritLe": {
+    "$date": 1798092559919
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/zlMNas8lyL3HvY7WlsTR": {
+   "action": "candidature.complement",
+   "cible": "f9ca3d5e6fa31abfa3972288809dc6ca",
+   "detail": {
+    "motif": "Relevé manquant"
+   },
+   "uid": "scolA",
+   "nom": "scolA Test",
+   "le": {
+    "$date": 1798092565628
+   },
+   "ecritLe": {
+    "$date": 1798092565634
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/journal/zvv6C9fXzixgOSyGPuw1": {
+   "action": "classe.groupe",
+   "cible": "7VbLjYAzSNRXBMa7Mnj8",
+   "detail": {
+    "uid": "sara"
+   },
+   "uid": "prof",
+   "nom": "prof Test",
+   "le": {
+    "$date": 1798092565489
+   },
+   "ecritLe": {
+    "$date": 1798092565498
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/tickets/vx0ZKMTyOjWCFAWKAbpG": {
+   "institutionId": "eBLVP1YQjduydnENOPz6",
+   "etablissement": "Université Fictive A",
+   "sujet": "Import",
+   "priorite": "haute",
+   "creeLe": {
+    "$date": 1798092565887
+   },
+   "par": "directiona@unitrack.test",
+   "majLe": {
+    "$date": 1798092565897
+   },
+   "statut": "enCours"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/annonces_plateforme/YiIYZcEj4gQo2fJ4PYeW": {
+   "titre": "Maintenance",
+   "texte": "Dimanche de 6 h à 7 h.",
+   "niveau": "maintenance",
+   "publieeLe": {
+    "$date": 1798092565916
+   },
+   "jusquau": {
+    "$date": 1800684565916
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/acces_support/EI19LyPtJkl8xzcrFSiO": {
+   "motif": "Import bloqué",
+   "heures": 2,
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "demandeLe": {
+    "$date": 1798092562487
+   },
+   "reponduPar": "directionA",
+   "derniereLe": {
+    "$date": 1798092562510
+   },
+   "consultations": 1,
+   "expireLe": null,
+   "reponduLe": {
+    "$date": 1798092562525
+   },
+   "statut": "retire"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/acces_support/WvioH1iJtIHaoopWufim": {
+   "motif": "Import refusé",
+   "heures": 2,
+   "statut": "demande",
+   "uid": "pdg",
+   "email": "pdg@unitrack.test",
+   "demandeLe": {
+    "$date": 1798092565933
+   },
+   "expireLe": null
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/participants/karim": {
+   "uid": "karim",
+   "nom": "karim Test",
+   "matricule": "E-2026-00001",
+   "groupe": "",
+   "depuis": {
+    "$date": 1798092560690
+   },
+   "statut": "exclu"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/participants/sara": {
+   "uid": "sara",
+   "nom": "sara Test",
+   "matricule": "M1",
+   "statut": "actif",
+   "depuis": {
+    "$date": 1798092560002
+   },
+   "groupe": "TD1"
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/annonces/a1": {
+   "texte": "Bonjour",
+   "auteurId": "prof",
+   "auteurNom": "prof Test",
+   "publieLe": {
+    "$date": 1798092559758
+   },
+   "commentaires": true,
+   "epingle": false,
+   "creeLe": {
+    "$date": 1798092560758
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/annonces/a2": {
+   "texte": "Bonjour",
+   "auteurId": "prof",
+   "auteurNom": "prof Test",
+   "publieLe": {
+    "$date": 1798102560768
+   },
+   "commentaires": true,
+   "epingle": false,
+   "creeLe": {
+    "$date": 1798092560768
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/prive/invitation": {
+   "code": "87TRYW4",
+   "expireLe": {
+    "$date": 1799302165540
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/classes/7VbLjYAzSNRXBMa7Mnj8/annonces/a1/commentaires/c1": {
+   "texte": "Merci",
+   "auteurId": "sara",
+   "auteurNom": "sara Test",
+   "le": {
+    "$date": 1798092560821
+   },
+   "masque": true
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/tickets/vx0ZKMTyOjWCFAWKAbpG/echanges/IRhExX4yR4Vuba7MrKK8": {
+   "texte": "Vérifiez le code de filière.",
+   "uid": "pdg",
+   "equipe": true,
+   "le": {
+    "$date": 1798092565897
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/tickets/vx0ZKMTyOjWCFAWKAbpG/echanges/xpm10bvNG0jcMajdFCZ2": {
+   "texte": "Une ligne est refusée.",
+   "uid": "directionA",
+   "equipe": false,
+   "le": {
+    "$date": 1798092565887
+   }
+  },
+  "institutions/eBLVP1YQjduydnENOPz6/rendus/tp1_sara/versions/1": {
+   "texte": "v1",
+   "rendusAt": {
+    "$date": 1798092560153
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU": {
+   "nom": "Université Fictive B",
+   "sigle": "",
+   "pays": "Mauritanie",
+   "ville": "",
+   "langue": "fr",
+   "devise": "MRU",
+   "etat": "actif",
+   "acces": "complet",
+   "contratId": "gzDnqDQe20KiTpVcabNU",
+   "fraisActifs": false,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "code": "H6BAY4Q8",
+   "inscriptionEtudiants": "validation",
+   "demarrage": {},
+   "creeLe": {
+    "$date": 1798092559720
+   },
+   "responsable": {
+    "nom": "Direction",
+    "email": "directionb@unitrack.test"
+   },
+   "demonstration": true,
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "01-31"
+     },
+     {
+      "code": "S2",
+      "debut": "02-01",
+      "fin": "06-30"
+     }
+    ]
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/members/directionB": {
+   "uid": "directionB",
+   "email": "directionb@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive B",
+   "prenom": "directionB",
+   "nom": "Test",
+   "roles": [
+    "administrateur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092559770
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/members/lina": {
+   "uid": "lina",
+   "email": "lina@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive B",
+   "prenom": "lina",
+   "nom": "Test",
+   "roles": [
+    "etudiant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [
+    "RSS_L2"
+   ],
+   "promoId": "RSS_L2",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "E-2026-00001",
+   "createdAt": {
+    "$date": 1798092560068
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/members/prof": {
+   "uid": "prof",
+   "email": "prof@unitrack.test",
+   "emailVerifie": true,
+   "etablissement": "Université Fictive B",
+   "prenom": "prof",
+   "nom": "Test",
+   "roles": [
+    "enseignant"
+   ],
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "promoId": "",
+   "filiere": "",
+   "niveau": "",
+   "groupe": "",
+   "campusId": "",
+   "matricule": "",
+   "createdAt": {
+    "$date": 1798092559944
+   },
+   "statut": "actif"
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/filieres/RSS": {
+   "code": "RSS",
+   "nom": "Réseaux",
+   "niveaux": [
+    "L2",
+    "L3"
+   ],
+   "campusId": "",
+   "departementId": "",
+   "active": true
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/modules/x": {
+   "nom": "X",
+   "creditsTotal": 2
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/matieres/algo": {
+   "nom": "Algorithmique",
+   "enseignantId": "prof",
+   "enseignantNom": "prof Test",
+   "promoId": "RSS_L2",
+   "moduleId": "m",
+   "semestre": "S1",
+   "credits": 4,
+   "coefficient": 5,
+   "aTP": true,
+   "statut": "active"
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/absences/x1": {
+   "etudiantId": "lina",
+   "matiereId": "algo",
+   "date": {
+    "$date": 1798092560729
+   },
+   "justifiee": false
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/inscriptions/E-2026-00001": {
+   "prenom": "Lina",
+   "nom": "B",
+   "email": "lina@unitrack.test",
+   "matricule": "E-2026-00001",
+   "filiere": "RSS",
+   "niveau": "L2",
+   "groupe": "",
+   "campusId": "",
+   "promoId": "RSS_L2",
+   "statut": "active",
+   "annee": "2026-2027",
+   "creeLe": {
+    "$date": 1798092560046
+   },
+   "parcours": [
+    {
+     "annee": "2026-2027",
+     "promoId": "RSS_L2",
+     "groupe": "",
+     "le": {
+      "$date": 1798092560046
+     },
+     "motif": "inscription"
+    }
+   ],
+   "uid": "lina"
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/compteurs/E-2026": {
+   "dernier": 1
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/compteurs/effectifs": {
+   "etudiants": 1
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/journal/0UqMrzBzfNN7G05Tdzbe": {
+   "action": "filiere",
+   "cible": "RSS",
+   "detail": {
+    "niveaux": [
+     "L2",
+     "L3"
+    ]
+   },
+   "uid": "directionB",
+   "nom": "directionB Test",
+   "le": {
+    "$date": 1798092559786
+   },
+   "ecritLe": {
+    "$date": 1798092559789
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/journal/ALKPgRsyjDeEDeUVTK6F": {
+   "action": "membre.suspendu",
+   "cible": "prof",
+   "detail": {
+    "avant": "actif",
+    "roles": [
+     "enseignant"
+    ]
+   },
+   "uid": "directionB",
+   "nom": "directionB Test",
+   "le": {
+    "$date": 1798092563288
+   },
+   "ecritLe": {
+    "$date": 1798092563294
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/journal/DGziLEtrjhnLXwaBSkNl": {
+   "action": "membre.actif",
+   "cible": "prof",
+   "detail": {
+    "avant": "suspendu",
+    "roles": [
+     "enseignant"
+    ]
+   },
+   "uid": "directionB",
+   "nom": "directionB Test",
+   "le": {
+    "$date": 1798092563312
+   },
+   "ecritLe": {
+    "$date": 1798092563318
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/journal/i2GHKO2q4AHA8BYUrlJM": {
+   "action": "membre.invitation",
+   "cible": "prof@unitrack.test",
+   "detail": {
+    "roles": [
+     "enseignant"
+    ]
+   },
+   "uid": "directionB",
+   "nom": "directionB Test",
+   "le": {
+    "$date": 1798092559935
+   },
+   "ecritLe": {
+    "$date": 1798092559939
+   }
+  },
+  "institutions/gzDnqDQe20KiTpVcabNU/journal/pbBEugAPSungFFvc0PBC": {
+   "action": "etudiants.import",
+   "cible": "gzDnqDQe20KiTpVcabNU",
+   "detail": {
+    "importes": 1,
+    "erreurs": 0
+   },
+   "uid": "directionB",
+   "nom": "directionB Test",
+   "le": {
+    "$date": 1798092560046
+   },
+   "ecritLe": {
+    "$date": 1798092560061
+   }
+  },
+  "institutions/zDPKdBP5aFUhrX1b2Ss7": {
+   "nom": "Université Fictive C",
+   "sigle": "",
+   "pays": "Mauritanie",
+   "ville": "",
+   "langue": "fr",
+   "devise": "MRU",
+   "etat": "actif",
+   "contratId": "zDPKdBP5aFUhrX1b2Ss7",
+   "fraisActifs": false,
+   "modules": [
+    "finances",
+    "rapports"
+   ],
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   },
+   "depassementAutorise": false,
+   "code": "JCR3CKPM",
+   "inscriptionEtudiants": "validation",
+   "demarrage": {},
+   "creeLe": {
+    "$date": 1798092563967
+   },
+   "responsable": {
+    "nom": "Direction",
+    "email": "directionc@unitrack.test"
+   },
+   "demonstration": true,
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "01-31"
+     },
+     {
+      "code": "S2",
+      "debut": "02-01",
+      "fin": "06-30"
+     }
+    ]
+   },
+   "acces": "lectureSeule"
+  },
+  "institutions/zDPKdBP5aFUhrX1b2Ss7/compteurs/effectifs": {
+   "etudiants": 0
+  },
+  "users/agentNord": {
+   "prenom": "agentNord",
+   "nom": "Test",
+   "email": "agentnord@unitrack.test",
+   "createdAt": {
+    "$date": 1798092563388
+   }
+  },
+  "users/caisse": {
+   "prenom": "caisse",
+   "nom": "Test",
+   "email": "caisse@unitrack.test",
+   "createdAt": {
+    "$date": 1798092565166
+   }
+  },
+  "users/comptable": {
+   "prenom": "comptable",
+   "nom": "Test",
+   "email": "comptable@unitrack.test",
+   "createdAt": {
+    "$date": 1798092565959
+   }
+  },
+  "users/directionA": {
+   "prenom": "directionA",
+   "nom": "Test",
+   "email": "directiona@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559544
+   }
+  },
+  "users/directionB": {
+   "prenom": "directionB",
+   "nom": "Test",
+   "email": "directionb@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559767
+   }
+  },
+  "users/intrus": {
+   "prenom": "intrus",
+   "nom": "Test",
+   "email": "intrus@unitrack.test",
+   "createdAt": {
+    "$date": 1798092552792
+   }
+  },
+  "users/karim": {
+   "prenom": "karim",
+   "nom": "Test",
+   "email": "karim@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559873
+   }
+  },
+  "users/lina": {
+   "prenom": "lina",
+   "nom": "Test",
+   "email": "lina@unitrack.test",
+   "createdAt": {
+    "$date": 1798092560063
+   }
+  },
+  "users/postulant": {
+   "prenom": "postulant",
+   "nom": "Test",
+   "email": "postulant@unitrack.test",
+   "createdAt": {
+    "$date": 1798092563354
+   }
+  },
+  "users/prof": {
+   "prenom": "prof",
+   "nom": "Test",
+   "email": "prof@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559890
+   }
+  },
+  "users/prof2": {
+   "prenom": "prof2",
+   "nom": "Test",
+   "email": "prof2@unitrack.test",
+   "createdAt": {
+    "$date": 1798092565436
+   }
+  },
+  "users/sara": {
+   "prenom": "sara",
+   "nom": "Test",
+   "email": "sara@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559858
+   }
+  },
+  "users/scolA": {
+   "prenom": "scolA",
+   "nom": "Test",
+   "email": "scola@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559912
+   }
+  },
+  "users/voleur": {
+   "prenom": "voleur",
+   "nom": "Test",
+   "email": "voleur@unitrack.test",
+   "createdAt": {
+    "$date": 1798092559564
+   }
+  }
+ },
+ "reponses": {
+  "public.offres": {
+   "offres": [
+    {
+     "id": "pro",
+     "nom": "Pro",
+     "description": "",
+     "modules": [
+      "finances",
+      "rapports"
+     ],
+     "campus": 1,
+     "essai": false,
+     "ordre": 0
+    }
+   ],
+   "demonstration": true
+  },
+  "plateforme.indicateurs": {
+   "periodeJours": 90,
+   "nombres": {
+    "actifs": {
+     "valeur": 2,
+     "liste": [
+      {
+       "id": "eBLVP1YQjduydnENOPz6",
+       "libelle": "Université Fictive A",
+       "montant": null,
+       "devise": null,
+       "le": null
+      },
+      {
+       "id": "gzDnqDQe20KiTpVcabNU",
+       "libelle": "Université Fictive B",
+       "montant": null,
+       "devise": null,
+       "le": null
+      }
+     ]
+    },
+    "essais": {
+     "valeur": 0,
+     "liste": []
+    },
+    "echeances": {
+     "valeur": 0,
+     "liste": []
+    },
+    "impayees": {
+     "valeur": 3,
+     "liste": [
+      {
+       "id": "6lLdQLhdmONNVJHxFEWg",
+       "libelle": "F-2026-00007 · Université Fictive E",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:26.049Z"
+      },
+      {
+       "id": "8u9YkkfuOAF45wGYzf8A",
+       "libelle": "F-2026-00005 · Université Fictive B",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:24.538Z"
+      },
+      {
+       "id": "MPSZlKBa7c13XcbQQi96",
+       "libelle": "F-2026-00006 · Université Fictive C",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:24.847Z"
+      }
+     ]
+    }
+   },
+   "montants": {
+    "facture": {
+     "valeurs": {
+      "MRU": 519000000
+     },
+     "liste": [
+      {
+       "id": "30KwvVW1ieHrk3A0qFSt",
+       "libelle": "F-2026-00001 · Université Fictive A",
+       "montant": 12000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:13.866Z"
+      },
+      {
+       "id": "6lLdQLhdmONNVJHxFEWg",
+       "libelle": "F-2026-00007 · Université Fictive E",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:26.049Z"
+      },
+      {
+       "id": "8u9YkkfuOAF45wGYzf8A",
+       "libelle": "F-2026-00005 · Université Fictive B",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:24.538Z"
+      },
+      {
+       "id": "MPSZlKBa7c13XcbQQi96",
+       "libelle": "F-2026-00006 · Université Fictive C",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:24.847Z"
+      },
+      {
+       "id": "Qc0TI5kCjpj2rvjwZOjL",
+       "libelle": "F-2026-00004 · Université Fictive A",
+       "montant": 12000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:24.537Z"
+      },
+      {
+       "id": "Rh8Fox5SEDOqWwU2fGu2",
+       "libelle": "F-2026-00003 · Université Fictive C",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:23.477Z"
+      },
+      {
+       "id": "aX79KkWmKBnUhksmZWw9",
+       "libelle": "F-2026-00002 · Université Fictive B",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:19.633Z"
+      }
+     ]
+    },
+    "encaisse": {
+     "valeurs": {
+      "MRU": 210000000
+     },
+     "avant": {},
+     "liste": [
+      {
+       "id": "aX79KkWmKBnUhksmZWw9",
+       "libelle": "Université Fictive B · VIR B1",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:19.748Z"
+      },
+      {
+       "id": "30KwvVW1ieHrk3A0qFSt",
+       "libelle": "Université Fictive A · VIR 001",
+       "montant": 5000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:13.921Z"
+      },
+      {
+       "id": "Rh8Fox5SEDOqWwU2fGu2",
+       "libelle": "Université Fictive C · t1",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:23.967Z"
+      },
+      {
+       "id": "30KwvVW1ieHrk3A0qFSt",
+       "libelle": "Université Fictive A · VIR 002",
+       "montant": 7000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:13.950Z"
+      }
+     ]
+    },
+    "rembourse": {
+     "valeurs": {
+      "MRU": 9000000
+     },
+     "liste": [
+      {
+       "id": "Rh8Fox5SEDOqWwU2fGu2",
+       "libelle": "F-2026-00003",
+       "montant": 9000000,
+       "devise": "MRU",
+       "le": "2026-12-24T06:09:24.483Z"
+      }
+     ]
+    },
+    "du": {
+     "valeurs": {
+      "MRU": 297000000
+     },
+     "liste": [
+      {
+       "id": "6lLdQLhdmONNVJHxFEWg",
+       "libelle": "F-2026-00007 · Université Fictive E",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:26.049Z"
+      },
+      {
+       "id": "8u9YkkfuOAF45wGYzf8A",
+       "libelle": "F-2026-00005 · Université Fictive B",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:24.538Z"
+      },
+      {
+       "id": "MPSZlKBa7c13XcbQQi96",
+       "libelle": "F-2026-00006 · Université Fictive C",
+       "montant": 99000000,
+       "devise": "MRU",
+       "le": "2027-01-23T06:09:24.847Z"
+      }
+     ]
+    },
+    "recurrent": {
+     "valeurs": {
+      "MRU": 9250000
+     },
+     "liste": [
+      {
+       "id": "eBLVP1YQjduydnENOPz6",
+       "libelle": "Université Fictive A",
+       "montant": 1000000,
+       "devise": "MRU",
+       "le": "2029-01-08T06:09:25.084Z"
+      },
+      {
+       "id": "gzDnqDQe20KiTpVcabNU",
+       "libelle": "Université Fictive B",
+       "montant": 8250000,
+       "devise": "MRU",
+       "le": "2027-12-24T06:09:19.720Z"
+      }
+     ]
+    }
+   }
+  },
+  "plateforme.consommation": {
+   "etudiants": 3,
+   "membres": 9,
+   "campus": 1,
+   "classes": 1,
+   "quotas": {
+    "campus": 1,
+    "stockageMo": 5000,
+    "etudiants": 300
+   }
+  },
+  "abonnement.consulter": {
+   "contrat": {
+    "id": "eBLVP1YQjduydnENOPz6",
+    "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+    "devisId": "PfHmb9NWKR3H3rL168QP",
+    "client": {
+     "etablissement": "Université Fictive A",
+     "sigle": "",
+     "contact": "Direction",
+     "email": "directiona@unitrack.test",
+     "telephone": "",
+     "pays": "Mauritanie",
+     "ville": "",
+     "langue": "fr",
+     "fuseau": "Africa/Nouakchott",
+     "statutJuridique": "public"
+    },
+    "offre": {
+     "id": "pro",
+     "nom": "Pro",
+     "version": 2
+    },
+    "lignes": [
+     {
+      "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+      "quantite": 1,
+      "prixUnitaire": 12000000,
+      "montant": 12000000
+     }
+    ],
+    "montant": 12000000,
+    "devise": "MRU",
+    "dureeMois": 12,
+    "modules": [
+     "finances",
+     "rapports"
+    ],
+    "quotas": {
+     "campus": 1,
+     "stockageMo": 5000,
+     "etudiants": 300
+    },
+    "depassementAutorise": false,
+    "graceJours": 10,
+    "renouvellementAuto": false,
+    "retard": "lectureSeule",
+    "demarrage": "paiement",
+    "bonCommande": null,
+    "factureInitiale": "30KwvVW1ieHrk3A0qFSt",
+    "echeanceJours": 30,
+    "conditions": "",
+    "signataire": "Direction",
+    "accepteLe": "2026-12-24T06:09:13.866Z",
+    "creeLe": "2026-12-24T06:09:13.866Z",
+    "demonstration": true,
+    "institutionId": "eBLVP1YQjduydnENOPz6",
+    "active": true,
+    "finGrace": null,
+    "debut": "2028-01-08T06:09:25.084Z",
+    "facturesActivees": [
+     "30KwvVW1ieHrk3A0qFSt",
+     "Qc0TI5kCjpj2rvjwZOjL"
+    ],
+    "rappelPour": null,
+    "fin": "2029-01-08T06:09:25.084Z",
+    "statut": "actif"
+   },
+   "factures": [
+    {
+     "id": "30KwvVW1ieHrk3A0qFSt",
+     "numero": "F-2026-00001",
+     "contratId": "eBLVP1YQjduydnENOPz6",
+     "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+     "institutionId": "",
+     "client": {
+      "etablissement": "Université Fictive A",
+      "sigle": "",
+      "contact": "Direction",
+      "email": "directiona@unitrack.test",
+      "telephone": "",
+      "pays": "Mauritanie",
+      "ville": "",
+      "langue": "fr",
+      "fuseau": "Africa/Nouakchott",
+      "statutJuridique": "public"
+     },
+     "emetteur": {},
+     "objet": "initiale",
+     "lignes": [
+      {
+       "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+       "quantite": 1,
+       "prixUnitaire": 12000000,
+       "montant": 12000000
+      }
+     ],
+     "devise": "MRU",
+     "dureeMois": 12,
+     "total": 12000000,
+     "credite": 0,
+     "rembourse": 0,
+     "emiseLe": "2026-12-24T06:09:13.866Z",
+     "echeance": "2027-01-23T06:09:13.866Z",
+     "relances": 0,
+     "demonstration": true,
+     "paye": 12000000,
+     "payeeLe": "2026-12-24T06:09:13.950Z",
+     "solde": 0,
+     "statut": "payee"
+    },
+    {
+     "id": "Qc0TI5kCjpj2rvjwZOjL",
+     "numero": "F-2026-00004",
+     "contratId": "eBLVP1YQjduydnENOPz6",
+     "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+     "institutionId": "eBLVP1YQjduydnENOPz6",
+     "client": {
+      "etablissement": "Université Fictive A",
+      "sigle": "",
+      "contact": "Direction",
+      "email": "directiona@unitrack.test",
+      "telephone": "",
+      "pays": "Mauritanie",
+      "ville": "",
+      "langue": "fr",
+      "fuseau": "Africa/Nouakchott",
+      "statutJuridique": "public"
+     },
+     "emetteur": {},
+     "objet": "renouvellement",
+     "lignes": [
+      {
+       "libelle": "UniTrack Pro, 12 mois, jusqu'à 300 étudiants",
+       "quantite": 1,
+       "prixUnitaire": 12000000,
+       "montant": 12000000
+      }
+     ],
+     "devise": "MRU",
+     "dureeMois": 12,
+     "total": 12000000,
+     "credite": 0,
+     "rembourse": 0,
+     "emiseLe": "2026-12-24T06:09:24.537Z",
+     "echeance": "2027-01-23T06:09:24.537Z",
+     "relances": 0,
+     "demonstration": true,
+     "paye": 12000000,
+     "payeeLe": "2028-01-08T06:09:25.084Z",
+     "solde": 0,
+     "statut": "payee"
+    }
+   ],
+   "paiements": [
+    {
+     "id": "9AaSGagA8pWhDXALONy2",
+     "factureId": "Qc0TI5kCjpj2rvjwZOjL",
+     "contratId": "eBLVP1YQjduydnENOPz6",
+     "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+     "institutionId": "eBLVP1YQjduydnENOPz6",
+     "client": "Université Fictive A",
+     "montant": 12000000,
+     "devise": "MRU",
+     "moyen": "virement",
+     "reference": "VIR A3",
+     "justificatif": "",
+     "rembourse": 0,
+     "declareLe": "2028-01-08T06:09:25.071Z",
+     "declarePar": "directiona@unitrack.test",
+     "demonstration": true,
+     "recu": "R-2028-00001",
+     "validePar": "pdg",
+     "valideLe": "2028-01-08T06:09:25.084Z",
+     "statut": "valide"
+    },
+    {
+     "id": "FeXhqUPAbjuePdy2mG45",
+     "factureId": "30KwvVW1ieHrk3A0qFSt",
+     "contratId": "eBLVP1YQjduydnENOPz6",
+     "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+     "institutionId": "",
+     "client": "Université Fictive A",
+     "montant": 5000000,
+     "devise": "MRU",
+     "moyen": "virement",
+     "reference": "VIR 001",
+     "justificatif": "plateforme/justificatifs/30KwvVW1ieHrk3A0qFSt/FeXhqUPAbjuePdy2mG45",
+     "rembourse": 0,
+     "declareLe": "2026-12-24T06:09:13.892Z",
+     "declarePar": "directiona@unitrack.test",
+     "demonstration": true,
+     "recu": "R-2026-00001",
+     "validePar": "pdg",
+     "valideLe": "2026-12-24T06:09:13.921Z",
+     "statut": "valide"
+    },
+    {
+     "id": "xHaT664DdaCrQJKYxH26",
+     "factureId": "30KwvVW1ieHrk3A0qFSt",
+     "contratId": "eBLVP1YQjduydnENOPz6",
+     "demandeId": "EVyzrlg1ciNM3dzWgeMx",
+     "institutionId": "",
+     "client": "Université Fictive A",
+     "montant": 7000000,
+     "devise": "MRU",
+     "moyen": "virement",
+     "reference": "VIR 002",
+     "justificatif": "plateforme/justificatifs/30KwvVW1ieHrk3A0qFSt/xHaT664DdaCrQJKYxH26",
+     "rembourse": 0,
+     "declareLe": "2026-12-24T06:09:13.934Z",
+     "declarePar": "directiona@unitrack.test",
+     "demonstration": true,
+     "recu": "R-2026-00002",
+     "validePar": "pdg",
+     "valideLe": "2026-12-24T06:09:13.950Z",
+     "statut": "valide"
+    }
+   ],
+   "etudiants": 3,
+   "societe": {
+    "nom": "UniTrack (démonstration)",
+    "adresse": "Nouakchott",
+    "pays": "Mauritanie",
+    "email": "facturation@unitrack.test",
+    "telephone": "",
+    "identifiant": "",
+    "banque": "Banque fictive",
+    "compte": "DEMO-0001",
+    "mentions": ""
+   },
+   "etat": "actif",
+   "acces": "complet"
+  },
+  "rapports.lire": {
+   "annee": "2026-2027",
+   "promos": [
+    {
+     "promoId": "RSS_L2",
+     "etudiants": 3,
+     "absences": 1,
+     "justifiees": 1,
+     "publies": 0,
+     "admis": 0
+    }
+   ],
+   "finances": null
+  },
+  "public.etablissement": {
+   "nom": "Université Fictive A",
+   "ville": "Nouakchott",
+   "filieres": [
+    {
+     "code": "RSS",
+     "nom": "Réseaux",
+     "niveaux": [
+      "L2",
+      "L3"
+     ]
+    }
+   ]
+  }
+ },
+ "demande": "0B12PbRmWGof4R72gKlA"
+}

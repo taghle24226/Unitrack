@@ -67,7 +67,7 @@ void main() {
     expect(app.chemin, AppRoutes.utilisateurs);
     expect(find.textContaining('Omar Lefevre'), findsOneWidget);
     expect(find.text('Sara Benali'), findsNothing);
-    await app.toucher(find.text('Voir tous les comptes'));
+    await app.toucher(find.text('Voir tous les accès'));
     expect(find.text('Sara Benali'), findsOneWidget);
   });
 

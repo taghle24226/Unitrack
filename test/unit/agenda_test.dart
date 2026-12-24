@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uni_track/models/calendrier_model.dart';
 import 'package:uni_track/models/devoir_model.dart';
 import 'package:uni_track/models/edt_model.dart';
 import 'package:uni_track/models/matiere_model.dart';
@@ -201,7 +202,7 @@ void main() {
           edts: {'RSS_L2': edt(version)},
           devoirs: devoirs,
           nomsMatieres: const {'algo': 'الخوارزميات والبرمجة المتقدمة'},
-          fuseau: fuseau,
+          calendrier: CalendrierUniversitaire(fuseau: fuseau),
         );
     List<String> lignes(String ics) =>
         ics.replaceAll('\r\n ', '').split('\r\n');
@@ -261,10 +262,10 @@ void main() {
     });
 
     test('fin de semestre, été compris', () {
-      expect(IcsService.finSemestre(DateTime(2026, 10)), DateTime(2027, 1, 31));
-      expect(
-          IcsService.finSemestre(DateTime(2027, 1, 9)), DateTime(2027, 1, 31));
-      expect(IcsService.finSemestre(DateTime(2027, 3)), DateTime(2027, 6, 30));
+      const c = CalendrierUniversitaire();
+      expect(c.finSemestre(DateTime(2026, 10)), DateTime(2027, 1, 31));
+      expect(c.finSemestre(DateTime(2027, 1, 9)), DateTime(2027, 1, 31));
+      expect(c.finSemestre(DateTime(2027, 3)), DateTime(2027, 6, 30));
     });
   });
 

@@ -70,7 +70,7 @@ void main() {
   }
 
   test('aucune traduction arabe ne reste en français', () {
-    const latins = {'Email'};
+    const latins = {'Email', 'PDF'};
     for (final e in traductionsAr.entries) {
       if (latins.contains(e.key)) continue;
       expect(RegExp(r'[\u0600-\u06FF]').hasMatch(e.value), isTrue,
