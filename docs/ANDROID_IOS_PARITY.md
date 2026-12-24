@@ -21,14 +21,18 @@ appareil virtuel contre les émulateurs Firebase ; « UI » désigne les tests d
 | Absences | ✅ | ✅ | Firestore | E2E, UI | Aucune |
 | Emploi du temps | ✅ | ✅ | Firestore | E2E, UI | Aucune |
 | Discussions, message hors connexion | ✅ | ✅ | Firestore | E2E, UI | Aucune |
-| Prédiction et simulateur | ✅ | ✅ | Calcul local | E2E, UI | Aucune |
+| Objectifs et simulation | ✅ | ✅ | Calcul local | E2E, UI | Aucune |
 | Bulletin à l'écran | ✅ | ✅ | Firestore | E2E, UI | Aucune |
-| Bulletin PDF | ✅ | ✅ | `pdf`, `share_plus` | Manuel | Feuille de partage du système |
+| Bulletin PDF | ✅ | ✅ | `pdf`, `share_plus` | Unitaires (glyphes, pages), relu à l'œil | Feuille de partage du système |
 | Notifications dans l'application | ✅ | ✅ | Calculées depuis Firestore | E2E, UI | Aucune |
-| Notifications push | ⬜ | ⬜ | Non implémentées (absentes du projet d'origine) | — | — |
+| Rappels d'échéance | ✅ | ✅ | `flutter_local_notifications` | `rappels_test.dart` | Android : à quelques minutes près ; absents du web |
+| Aujourd'hui, export calendrier | ✅ | ✅ | Calcul local, `share_plus` | E2E, unitaires | Le web télécharge le fichier |
+| Recherche lexicale, assistant sans modèle | ✅ | ✅ | Sur l'appareil | E2E, UI, unitaires | Aucune |
+| Recherche par le sens (e5) | ✅ | ✅ | `flutter_onnxruntime` | `modele_e5_test.dart` | iOS 16 minimum ; absente du web |
+| Notifications push | ⬜ | ⬜ | Non implémentées | — | — |
 | Barème, crédits, matières | ✅ | ✅ | Firestore | E2E (affichage), UI (enregistrement) | Aucune |
 | Publication EDT et résultats | ✅ | ✅ | Firestore | E2E (affichage), UI (enregistrement) | Aucune |
 | Utilisateurs et statistiques | ✅ | ✅ | Firestore | E2E, UI | Aucune |
-| Thème sombre, langue, affichage de droite à gauche | ✅ | ✅ | Préférences locales | E2E, UI | Traduction partielle en arabe et anglais |
+| Thème sombre, langue, affichage de droite à gauche | ✅ | ✅ | Préférences locales | E2E, UI | Français, arabe et anglais complets |
 | Retour | ✅ | ✅ | `go_router` | E2E, UI | Touche ou geste Android, glissement iOS |
 | Accessibilité : libellés, cibles, texte agrandi | ⚠️ | ⚠️ | Material | UI | VoiceOver et TalkBack non essayés à la main |

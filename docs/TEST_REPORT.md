@@ -1,5 +1,87 @@
 # Rapport de tests
 
+## Session du 24 décembre 2026 — refonte Glass, règles métier, recherche
+
+Mac Apple Silicon M5 16 Go, Flutter 3.50.0, Xcode 27.3, émulateurs Firebase locaux, comptes fictifs.
+Détail par parcours : [QA_MATRIX.md](QA_MATRIX.md).
+
+| Suite | Réussis | Échoués | Ignorés |
+|---|---|---|---|
+| Référence avant modification, `flutter test` / `npm test` | 75 / 43 | 0 | 0 |
+| Défauts reproduits sur l'ancien code | 7 échecs attendus sur 7 | — | — |
+| `flutter test` | 215 | 0 | 1 (jetons e5 : demande le modèle, réussi avec lui) |
+| Règles Firestore, Storage et migration | 64 | 0 | 0 |
+| Parcours complet, iPhone 17e (iOS 27.3) | 1 | 0 | — |
+| Parcours complet, Android (API 37) | 1 | 0 | — |
+| Parcours complet, Chrome 159 | 1 | 0 | — |
+| Modèle e5 sur iPhone 17e | 1 | 0 | — |
+| Modèle e5 sur Android | 1 | 0 | — |
+| Rappels système, Android / iOS | 1 / 1 | 0 | — |
+
+Le parcours enchaîne : connexion, recherche dans un vrai PDF et ouverture à la bonne page, assistant cité, rendu avec fichier,
+message hors connexion, mode sombre, arabe, arrière-plan, correction, cours publié et brouillon, notes saisies puis modifiées
+puis effacées, appel et annulation, validation d'un compte, publication, rectification motivée, autre promotion, route
+interdite, bulletin publié et inscription. Les écritures sont relues sur le serveur.
+
+### Relancer
+
+Émulateurs et données fictives démarrés ([README](../README.md)) :
+
+```bash
+flutter drive -d <appareil> --driver test_driver/integration_test.dart --target integration_test/parcours_test.dart --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
+Navigateur, avec un `chromedriver` de la même version que Chrome sur le port 4444 :
+
+```bash
+flutter drive -d web-server --browser-name chrome --driver test_driver/integration_test.dart --target integration_test/parcours_test.dart --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
+Fluidité, en Profile :
+
+```bash
+flutter drive --profile --no-dds -d <appareil> --driver test_driver/mesures.dart --target integration_test/defilement_test.dart
+```
+
+Rappels, une fois les notifications autorisées pour l'application :
+
+```bash
+flutter test integration_test/rappels_test.dart -d <appareil>
+```
+
+### Fluidité du défilement
+
+Liste de 300 cartes, six glissements, durée de rendu d'une image. Moyenne / 90ᵉ centile.
+
+| Appareil | Verre | Opaque | Images perdues au rendu, verre |
+|---|---|---|---|
+| Simulateur iPhone 17e, Debug, processeur graphique du Mac | 2,1 / 3,1 ms | 1,0 / 1,6 ms | 0 sur 299 |
+| Émulateur Android, Profile, rendu logiciel | 798 / 887 ms | 293 / 318 ms | 85 sur 86 |
+
+L'émulateur Android n'avait pas de carte graphique : ses durées ne disent rien d'un vrai téléphone, seul le rapport compte. Le
+verre coûte deux à trois fois plus cher qu'une surface opaque. L'application passe d'elle-même en opaque si trop d'images
+sont en retard. Aucune mesure sur appareil physique.
+
+### Builds
+
+| Cible | Résultat |
+|---|---|
+| APK Debug et Profile | ✅ |
+| iOS simulateur Debug | ✅ |
+| Web Release | ✅ 7,0 Mo de code, aucune adresse locale incluse |
+| iPhone signé | ⛔ aucun certificat Apple |
+
+### Incidents
+
+- Premier parcours Android en échec : l'émulateur était en mode avion. Relancé une fois le réseau rétabli.
+- Deuxième essai bloqué au lancement, Mac très chargé : arrêté puis relancé.
+- Les tests de règles ont montré qu'un fichier déposé pouvait être remplacé : règle corrigée.
+- La relecture à l'œil du PDF arabe a montré des lettres détachées que les tests ne voyaient pas : corrigé.
+
+---
+
+## Session du 19 décembre 2026
+
 Exécuté le 19 décembre 2026 sur Mac Apple Silicon, Flutter 3.50.0, Xcode 27.3. Données fictives et émulateurs Firebase locaux ;
 aucune donnée de production lue ni modifiée.
 

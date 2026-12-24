@@ -15,6 +15,12 @@ macOS, Windows et Linux ont été retirées. Les 33 problèmes de
 | Règles de sécurité | Aucune | Firestore et Storage |
 | CI | Aucune | [GitHub Actions, 5 contrôles réussis dont le web](https://github.com/taghle24226/Unitrack/actions/runs/50924236908) |
 
+## Session du 24 décembre 2026
+
+Refonte Glass, règles métier corrigées, résultats versionnés, vue Aujourd'hui, export calendrier, rappels, recherche dans les
+cours et assistant cité. Détails : [corrections](BUGS_FIXED.md), [tests](TEST_REPORT.md), [matrice](QA_MATRIX.md),
+[migration](MIGRATION.md), [IA](IA.md), [captures](captures/README.md).
+
 ## Reste à faire
 
 1. **Déployer les règles Firebase** : tant que ce n'est pas fait, la base n'est pas protégée par ce dépôt.
@@ -23,7 +29,7 @@ macOS, Windows et Linux ont été retirées. Les 33 problèmes de
 3. Créer le premier compte scolarité et relire les anciens comptes du personnel (voir le [README](../README.md)).
 4. Enregistrer les identifiants définitifs Android et iOS dans Firebase.
 5. Signer pour iPhone et pour le Play Store ([iOS](IOS_SETUP.md), [Android](ANDROID_SETUP.md)).
-6. Compléter les traductions arabe et anglaise, encore partielles.
+6. Faire relire les traductions arabe et anglaise, désormais complètes, par des locuteurs.
 7. **Mettre le web en ligne** : déclarer l'application web dans Firebase, puis `firebase deploy --only hosting`
    ([WEB_SETUP](WEB_SETUP.md)).
 8. Migrer vers `material_ui` quand les plugins suivront : c'est l'origine des 65 informations de l'analyse.

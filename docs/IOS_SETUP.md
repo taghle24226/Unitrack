@@ -1,6 +1,6 @@
 # Configurer iOS
 
-Version minimale iOS 15 · identifiant `com.sup.uniTrack` · nom affiché « UniTrack ».
+Version minimale iOS 16 (imposée par ONNX Runtime, utilisé par la recherche par le sens) · identifiant `com.sup.uniTrack` · nom affiché « UniTrack ».
 
 ## Simulateur
 
@@ -44,4 +44,5 @@ Apple impose de proposer aussi « Se connecter avec Apple » si une connexion Go
 
 - Les jetons de session sont gardés dans le trousseau par Firebase Auth ; l'application ne stocke aucun mot de passe.
 - Les fichiers passent par le sélecteur système : aucune permission n'est demandée au démarrage.
-- Les notifications sont internes à l'application. Les notifications push ne sont pas implémentées.
+- Trois choses distinctes : les notifications dans l'application, calculées depuis les données ; les rappels d'échéance, programmés
+  sur l'appareil et facultatifs ; l'envoi à distance (push), qui n'existe pas.

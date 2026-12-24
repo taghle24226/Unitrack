@@ -50,6 +50,21 @@ firebase deploy --only hosting
 Ajouter ensuite le domaine du site dans Console Firebase → **Authentication** → **Paramètres** → **Domaines autorisés**
 s'il n'y est pas (les domaines `*.web.app` et `*.firebaseapp.com` du projet y sont par défaut).
 
+### 4. Autoriser la lecture des PDF par la recherche
+
+Pour lire le texte d'un PDF, le navigateur demande l'accord du stockage (CORS). Créer `cors.json` :
+
+```json
+[{"origin": ["https://<votre-domaine>"], "method": ["GET"], "maxAgeSeconds": 3600}]
+```
+
+```bash
+gcloud storage buckets update gs://<bucket> --cors-file=cors.json
+```
+
+Sans ce réglage, tout fonctionne sauf la recherche dans le contenu des PDF et leur ouverture à une page précise. Non vérifié sur
+le vrai projet.
+
 ## Différences avec le mobile
 
 | Sujet | Web |
@@ -59,5 +74,7 @@ s'il n'y est pas (les domaines `*.web.app` et `*.firebaseapp.com` du projet y so
 | Adresses | Chaque écran a sa propre adresse : favoris, rechargement et bouton Retour fonctionnent |
 | Session | Conservée par le navigateur jusqu'à la déconnexion |
 | Mode hors connexion | Lecture limitée au cache de la session en cours |
+| Recherche | Par mots ; la recherche par le sens est réservée aux téléphones |
+| Rappels d'échéance | Absents |
 | Notifications push | Non disponibles (pas plus que sur mobile) |
 | Connexion Google | Masquée, comme sur mobile |

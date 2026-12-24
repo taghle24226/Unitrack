@@ -36,4 +36,5 @@ Google refuse les identifiants `com.example.*`. Il faudra en choisir un définit
 ## Dépannage
 
 - **Émulateur sans réseau** : vérifier le mode avion. L'émulateur Android joint le Mac par l'adresse `10.0.2.2`.
+- **Rappels d'échéance** : programmés à quelques minutes près, sans demander l'autorisation d'alarme exacte.
 - **`android.newDsl` et `android.builtInKotlin`** sont désactivés car certains plugins n'ont pas encore migré.

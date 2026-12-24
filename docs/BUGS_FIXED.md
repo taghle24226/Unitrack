@@ -38,10 +38,30 @@ Chaque numéro renvoie à [AUDIT_INITIAL.md](AUDIT_INITIAL.md).
 | 32 | P3 | Dépendances inutilisées | Retirées |
 | 33 | P3 | Nom « uni_track » affiché sur Android, cible iOS 13 | « UniTrack », iOS 15 |
 
+## Session du 24 décembre 2026
+
+Sept défauts ont d'abord été reproduits par un test qui échouait sur l'ancien code (`31dc0d1`).
+
+| Problème | Correction |
+|---|---|
+| Coche de réussite à 11 avec un seuil de 12 | Le barème décide partout : notes, simulation, bulletin, PDF |
+| Seuil 8,5 affiché 9 | Valeur exacte |
+| 10,0 conseillé pour un besoin de 10,04 | Arrondi au pas supérieur, vérifié par recalcul |
+| S1 et S2 mélangés dans la moyenne | Période isolée ; vue globale nommée « Année entière » |
+| Résultat publié remplacé en silence | Versions, motif, auteur, heure du serveur, reprise après panne |
+| Heure du téléphone présentée comme heure de réception | Heure du serveur, statut « en attente d'envoi » |
+| « Prédiction IA » sans modèle ni probabilité validée | « Objectifs et simulation », hypothèses affichées |
+| Note écrasée quand une matière est redoublée | Note datée, ancienne note ambiguë signalée |
+| Bulletin PDF en arabe : lettres détachées, année collée au mot | Chaque suite de mots dans sa police et son sens |
+| Bilan du PDF coupé, une ligne seule sur la dernière page | Bilan d'un seul tenant |
+| Un envoi au même endroit remplaçait un fichier déposé | Refusé par les règles Storage |
+| Bouton « Ouvrir le devoir » sans effet depuis une source | Ouverture après fermeture du panneau |
+| Conflits d'emploi du temps non signalés | Salle, enseignant et promotion contrôlés avant publication |
+
 ## Fichiers retirés ou déplacés
 
 - `lib/core/providers/edt_provider.dart` (emploi du temps fictif) : retiré, remplacé par `donnees_providers.dart`.
 - `lib/features/auth/providers/auth_provider.dart` : devenu `lib/core/router.dart` et `session_provider.dart`.
 
-L'ancien contenu reste dans l'historique Git. `module_card.dart`, `note_chip.dart` et `firestore_service.dart` ne sont plus
-utilisés mais ont été conservés.
+L'ancien contenu reste dans l'historique Git. `module_card.dart`, `note_chip.dart`, `firestore_service.dart`,
+`progression_model.dart` et `app_localizations.dart` ne sont plus utilisés mais ont été conservés.
