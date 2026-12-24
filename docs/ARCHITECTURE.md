@@ -13,7 +13,7 @@ Application Flutter ──lectures, écritures ordinaires──▶ Firestore / S
 | Donnée | Écrite par |
 |---|---|
 | Cours, rendus, notes, absences, messages, planning | L'application, sous le contrôle des règles |
-| Rôles, inscriptions, classes, QCM, documents officiels, frais | La fonction `api` seulement |
+| Rôles, inscriptions, classes, QCM, examens, logo, documents officiels, frais | La fonction `api` seulement |
 | Offres, devis, contrats, factures, paiements, journal | La fonction `api` seulement |
 
 Masquer un bouton ne protège rien : chaque droit est revérifié par les règles ou par la fonction, à chaque accès.
@@ -25,6 +25,8 @@ users/{uid}                          identité et préférences, sans rôle
 institutions/{id}                    nom, calendrier, état, accès, modules, quotas
   members/{uid}                      rôles, statut, campus, droits délégués, dates d'accès
   filieres, structures, modules, matieres, edt, config_calcul
+  examens/{id}                       brouillon ou visible, jamais effacé une fois annoncé
+  identite/logo                      PNG réduit à 256 points
   classes/{id}                       participants, annonces et commentaires, invitation privée
   cours, devoirs, rendus             avec versions et brouillon de correction
   notes, absences, resultats, publications
@@ -74,7 +76,7 @@ Le champ `acces` (`complet`, `lectureSeule`, `aucun`) en est la conséquence. C'
 | `paiementEvenement` | Prestataire de paiement **simulé**, actif seulement sur émulateur |
 
 `functions/src` : `noyau` (contexte, contrôles, journal), `argent`, `facturation`, `activation`, `prestataire`, `plateforme`,
-`etablissement`, `inscriptions`, `classes`, `scolarite`, `fichiers`. La matrice des droits est dans `droits.json` ; un test vérifie
+`etablissement`, `examens`, `inscriptions`, `classes`, `scolarite`, `fichiers`. La matrice des droits est dans `droits.json` ; un test vérifie
 que l'application et le serveur lisent la même.
 
 ## Temps

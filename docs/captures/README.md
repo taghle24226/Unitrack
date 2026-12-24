@@ -1,3 +1,18 @@
+# Captures
+
+Données fictives, émulateurs locaux.
+
+## Plateforme à plusieurs établissements
+
+| | |
+|---|---|
+| Vue générale du propriétaire ![](plateforme/console_vue_generale.jpg) | Établissements ![](plateforme/console_etablissements.jpg) |
+| Offres et contrats ![](plateforme/console_offres.jpg) | Facturation ![](plateforme/console_facturation.jpg) |
+| Facture réglée ![](plateforme/console_facture_reglee.jpg) | Abonnement, vu par la direction ![](plateforme/direction_abonnement.jpg) |
+| Examens et rattrapages ![](plateforme/scolarite_examens.jpg) | Charge des enseignants ![](plateforme/scolarite_charge.jpg) |
+| Classe : le fil ![](plateforme/classe_fil.jpg) | Enseignant dans deux universités ![](plateforme/choix_etablissement.jpg) |
+| Même matière dans l'Université B ![](plateforme/etudiant_b.jpg) | iPhone ![](plateforme/iphone_console.jpg) ![](plateforme/iphone_classe.jpg) |
+
 # Avant et après la refonte
 
 Mêmes données fictives, mêmes écrans. « Avant » : version du 21 décembre 2026. « Après » : refonte Glass.

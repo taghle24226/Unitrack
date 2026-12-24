@@ -51,6 +51,9 @@ Chiffres et commandes : [TEST_REPORT.md](TEST_REPORT.md). « Serveur » : la vé
 | Quota d'étudiants | Affiché avant import, refus au-delà | Serveur | Serveur | Serveur | B |
 | Certificat vérifiable | Sans exposer le dossier | Serveur | Serveur | Serveur | B |
 | Droit limité à un campus | Appliqué par les règles | Serveur | Serveur | Serveur | B |
+| Examens et rattrapages | Conflits signalés, brouillon caché, annulation affichée | ✅ | ✅ | ✅ | E2E, B, UI |
+| Charge des enseignants | Heures réelles, cours commun compté une fois | ✅ | ✅ | ✅ | E2E, U, UI |
+| Logo | PNG réduit, par la direction, chez ses membres seulement | ✅ | ✅ | ✅ | E2E (affichage), B, UI |
 
 ### Classes
 
@@ -126,6 +129,7 @@ Chiffres et commandes : [TEST_REPORT.md](TEST_REPORT.md). « Serveur » : la vé
 | Double clic, deux agents | — | Une seule publication | ✅ | ✅ | ✅ | U, R |
 | Panne entre deux lots, 401 résultats | — | Invisible, puis reprise | ✅ | ✅ | ✅ | U, R |
 | Statistiques | — | Affichées sans erreur | ✅ | ✅ | ✅ | E2E |
+| Procès-verbal des résultats | Version publiée | PDF fidèle, sans décision ajoutée | ✅ | ✅ | ✅ | E2E (affichage), U |
 
 ## 5. Transversal
 

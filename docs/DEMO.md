@@ -70,8 +70,9 @@ Deux prospects attendent aussi : **Institut Fictif C** (demande à traiter) et *
 3. Déconnexion → `enseignant` → choisissez B, puis A : mêmes matières, contenus différents.
 4. Dans A, Classes → « Algorithmique L2 » : fil, travaux, participants, notes, ressources.
 5. `scolarite` → Résultats → publiez, puis rectifiez avec un motif.
-6. `etudiant` → Bulletin.
-7. `directiona` → Abonnement : le contrat, vu par le client. Un étudiant n'a pas accès à cette page.
+6. `scolarite` → Examens : « Virtualisation » est un brouillon. Rendez-le visible, puis regardez l'emploi du temps de `nour`.
+7. `etudiant` → Bulletin.
+8. `directiona` → Abonnement : le contrat, vu par le client. Un étudiant n'a pas accès à cette page.
 
 Pour simuler une expiration : console → Paramètres et audit → **Avancer l'horloge**. Cette action n'existe pas hors des émulateurs.
 

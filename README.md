@@ -8,16 +8,16 @@ demandé aux étudiants ni aux enseignants, sans publicité ni commission.
 | Espace | Ce qu'on y fait |
 |---|---|
 | **Console du propriétaire** (`/platform`) | Clients, offres, devis, contrats, factures, virements à vérifier, assistance, équipe, journal |
-| **Administration** | Réglages, équipe, campus, candidatures, inscriptions, import, classes, documents, abonnement, export |
-| **Scolarité** | Accès à valider, modules et crédits, barème, plannings, résultats versionnés, réclamations |
+| **Administration** | Réglages, logo, équipe, campus, candidatures, inscriptions, import, classes, documents, abonnement, export |
+| **Scolarité** | Accès à valider, modules et crédits, barème, plannings, examens et rattrapages, charge des enseignants, résultats versionnés, procès-verbal, réclamations |
 | **Finances** (facultatif) | Frais de scolarité de l'établissement, bourses, encaissements, clôtures |
 | **Enseignant** | Classes, cours, devoirs, QCM, corrections, notes, appel, planning |
-| **Étudiant** | Aujourd'hui, classes, travaux, notes, planning, bulletin, démarches, recherche dans les cours |
+| **Étudiant** | Aujourd'hui, classes, travaux, notes, planning, examens, bulletin, démarches, recherche dans les cours |
 
 > **État** : tout fonctionne sur émulateurs, avec deux universités fictives. **Rien n'est déployé.** Aucun prestataire de paiement ni
 > service d'email réel n'est branché. Détail et suite : [AVANCEMENT](docs/AVANCEMENT.md).
 
-![Console du propriétaire](docs/captures/plateforme/console_vue_generale.png)
+![Console du propriétaire](docs/captures/plateforme/console_vue_generale.jpg)
 
 ## Démarrer sans toucher à la production
 

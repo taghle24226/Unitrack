@@ -7,10 +7,10 @@ Aucune ne donne les droits de l'autre.
 
 | Droit | Administrateur | Direction | Scolarité | Pédagogie | Finances | Enseignant | Étudiant |
 |---|---|---|---|---|---|---|---|
-| Réglages, calendrier (`parametres.gerer`) | ✅ | | | | | | |
+| Réglages, calendrier, logo (`parametres.gerer`) | ✅ | | | | | | |
 | Inviter, changer les rôles (`membres.gerer`) | ✅ | | | | | | |
 | Valider une demande d'accès (`membres.valider`) | ✅ ¹ | | ✅ | | | | |
-| Campus, formations, matières (`structure.gerer`) | ✅ | | ✅ | ✅ | | | |
+| Campus, formations, matières, plannings, examens, charge (`structure.gerer`) | ✅ | | ✅ | ✅ | | | |
 | Voir les étudiants (`etudiants.lire`) | ✅ | ✅ | ✅ | ✅ | ✅ | | |
 | Inscrire, transférer (`etudiants.gerer`) | ✅ | | ✅ | | | | |
 | Candidatures (`admissions.gerer`) | ✅ | | ✅ | | | | |
