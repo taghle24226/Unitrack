@@ -1,7 +1,7 @@
 import { DocumentData, DocumentSnapshot, FieldValue, Transaction } from 'firebase-admin/firestore';
 import { ciblesDe } from './inscriptions';
 import {
-  Action, Ctx, booleen, choix, code, dans, db, entier, etab, id, interdit, journalLocal, limiter, membreActif, plusJours, refus, texte, textes, ts, versDate,
+  Action, Ctx, booleen, choix, code, dans, db, entier, etab, date, id, interdit, journalLocal, limiter, membreActif, objets, plusJours, refus, texte, textes, ts, versDate,
 } from './noyau';
 import { anneeUniversitaire } from './inscriptions';
 
@@ -115,12 +115,12 @@ const gererCode: Action = {
   },
 };
 
+/** Écrit l'appartenance. Le compteur de la classe est tenu par l'appelant. */
 function admettre(tx: Transaction, ctx: Ctx, c: DocumentSnapshot, m: DocumentSnapshot, groupe: string) {
   tx.set(c.ref.collection('participants').doc(m.id), {
     uid: m.id, nom: `${m.get('prenom')} ${m.get('nom')}`.trim(), matricule: m.get('matricule') ?? '', groupe, statut: 'actif', depuis: ts(ctx.maintenant),
   });
   tx.update(m.ref, attacher(m, c.id));
-  tx.update(c.ref, { participants: FieldValue.increment(1) });
 }
 
 const rejoindre: Action = {
@@ -147,48 +147,55 @@ const rejoindre: Action = {
         return { classeId: c.id, statut: 'demande', nom: c.get('nom') };
       }
       admettre(tx, ctx, c, m, '');
+      tx.update(c.ref, { participants: FieldValue.increment(1) });
       return { classeId: c.id, statut: 'actif', nom: c.get('nom') };
     });
   },
 };
 
+/** [uids] ajoute plusieurs étudiants à la fois ; tout passe, ou rien. */
 const participant: Action = {
   acces: { etablissement: ['classes.gerer', 'classes.enseigner'] },
   async faire(ctx, d) {
     const operation = choix(d, 'operation', ['ajouter', 'accepter', 'refuser', 'exclure', 'groupe'] as const);
-    const uid = id(d, 'uid');
+    const uids = operation === 'ajouter' && d.uids ? textes(d, 'uids', 200) : [id(d, 'uid')];
+    if (!uids.length || uids.some((u) => !/^[\w-]{1,128}$/.test(u))) throw refus('invalide', 'Choisissez au moins un étudiant.', 'invalid-argument');
     await db.runTransaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       ouverte(c);
-      const p = await tx.get(c.ref.collection('participants').doc(uid));
-      const m = await tx.get(dans(ctx.institutionId, 'members').doc(uid));
-      const statut = p.get('statut');
+      const places = await tx.getAll(...uids.map((u) => c.ref.collection('participants').doc(u)));
+      const membres = await tx.getAll(...uids.map((u) => dans(ctx.institutionId, 'members').doc(u)));
       const groupe = texte(d, 'groupe', { max: 40, facultatif: true });
       if (groupe && !(c.get('groupes') as string[]).includes(groupe)) throw refus('groupe', 'Ce groupe n\'existe pas dans la classe.', 'invalid-argument');
-      switch (operation) {
-        case 'ajouter':
-        case 'accepter':
-          if (statut === 'actif') return;
-          if (operation === 'accepter' && statut !== 'demande') throw refus('demande', 'Aucune demande en attente.');
-          if (!membreActif(m.data(), ctx.maintenant) || !m.get('roles').includes('etudiant')) throw refus('etudiant', 'Cet étudiant n\'est pas actif dans l\'établissement.', 'invalid-argument');
-          admettre(tx, ctx, c, m, groupe);
-          break;
-        case 'refuser':
-          if (statut !== 'demande') throw refus('demande', 'Aucune demande en attente.');
-          tx.delete(p.ref);
-          break;
-        case 'exclure': {
-          if (statut !== 'actif') return;
-          tx.update(p.ref, { statut: 'exclu' });
-          if (m.exists) tx.update(m.ref, attacher(m, c.id, false));
-          tx.update(c.ref, { participants: FieldValue.increment(-1) });
-          break;
+      let difference = 0;
+      places.forEach((p, i) => {
+        const m = membres[i], statut = p.get('statut');
+        switch (operation) {
+          case 'ajouter':
+          case 'accepter':
+            if (statut === 'actif') return;
+            if (operation === 'accepter' && statut !== 'demande') throw refus('demande', 'Aucune demande en attente.');
+            if (!membreActif(m.data(), ctx.maintenant) || !m.get('roles').includes('etudiant')) throw refus('etudiant', 'Cet étudiant n\'est pas actif dans l\'établissement.', 'invalid-argument');
+            admettre(tx, ctx, c, m, groupe);
+            difference++;
+            break;
+          case 'refuser':
+            if (statut !== 'demande') throw refus('demande', 'Aucune demande en attente.');
+            tx.delete(p.ref);
+            break;
+          case 'exclure':
+            if (statut !== 'actif') return;
+            tx.update(p.ref, { statut: 'exclu' });
+            if (m.exists) tx.update(m.ref, attacher(m, c.id, false));
+            difference--;
+            break;
+          case 'groupe':
+            if (statut !== 'actif') throw refus('demande', 'Cet étudiant n\'est pas dans la classe.');
+            tx.update(p.ref, { groupe });
         }
-        case 'groupe':
-          if (statut !== 'actif') throw refus('demande', 'Cet étudiant n\'est pas dans la classe.');
-          tx.update(p.ref, { groupe });
-      }
-      journalLocal(tx, ctx, `classe.${operation}`, c.id, { uid });
+      });
+      if (difference) tx.update(c.ref, { participants: FieldValue.increment(difference) });
+      journalLocal(tx, ctx, `classe.${operation}`, c.id, uids.length === 1 ? { uid: uids[0] } : { nombre: difference });
     });
   },
 };
@@ -253,7 +260,73 @@ const reporter: Action = {
   },
 };
 
+/**
+ * QCM d'une classe. Les bonnes réponses sont rangées à part : l'étudiant ne
+ * peut pas les lire, et c'est le serveur qui corrige.
+ */
+const qcmCreer: Action = {
+  acces: { etablissement: 'classes.enseigner' },
+  async faire(ctx, d) {
+    const c = await col(ctx).doc(id(d, 'classeId')).get();
+    if (!c.exists || !c.get('enseignants').includes(ctx.uid)) throw interdit();
+    ouverte(c);
+    const questions = objets(d, 'questions', 50).map((q) => {
+      const propositions = textes(q, 'choix', 6);
+      if (propositions.length < 2 || propositions.length !== (q.choix as unknown[]).length) throw refus('qcm', 'Une question a au moins deux propositions différentes.', 'invalid-argument');
+      return { enonce: texte(q, 'enonce', { max: 1000 }), choix: propositions, bonne: entier(q, 'bonne', 0, propositions.length - 1) };
+    });
+    if (!questions.length) throw refus('qcm', 'Ajoutez au moins une question.', 'invalid-argument');
+    const ref = dans(ctx.institutionId, 'devoirs').doc(id(d, 'cle'));
+    const lot = db.batch();
+    lot.create(ref, {
+      type: 'qcm', titre: texte(d, 'titre', { max: 300 }), consigne: texte(d, 'consigne', { max: 5000, facultatif: true }), chapitre: texte(d, 'chapitre', { max: 120, facultatif: true }),
+      typeNote: choix(d, 'typeNote', ['td', 'tp', 'examen'] as const, 'td'), deadline: ts(date(d, 'deadline')), coursId: '',
+      matiereId: c.get('matiereId'), promoId: c.get('promoId'), classeId: c.id, cible: `classe_${c.id}`, enseignantId: ctx.uid,
+      questions: questions.map(({ enonce, choix: p }) => ({ enonce, choix: p })), createdAt: ts(ctx.maintenant),
+    });
+    lot.create(ref.collection('prive').doc('corrige'), { bonnes: questions.map((q) => q.bonne) });
+    journalLocal(lot, ctx, 'classe.qcm', ref.id);
+    try {
+      await lot.commit();
+    } catch (e) {
+      // Même création renvoyée après une coupure : elle est déjà enregistrée.
+      const deja = (e as { code?: number }).code === 6 ? await ref.get() : null;
+      if (deja?.get('enseignantId') !== ctx.uid || deja?.get('classeId') !== c.id) throw e;
+    }
+    return { devoirId: ref.id };
+  },
+};
+
+/** Une seule tentative. Un envoi répété rend la première note. */
+const qcmRepondre: Action = {
+  acces: { etablissement: 'classes.rejoindre' },
+  async faire(ctx, d) {
+    const reponses = Array.isArray(d.reponses) ? d.reponses : [];
+    return db.runTransaction(async (tx) => {
+      const dev = await tx.get(dans(ctx.institutionId, 'devoirs').doc(id(d, 'devoirId')));
+      if (!dev.exists || dev.get('type') !== 'qcm' || !(ctx.membre.cibles ?? []).includes(dev.get('cible'))) throw interdit();
+      const ref = dans(ctx.institutionId, 'rendus').doc(`${dev.id}_${ctx.uid}`);
+      const deja = await tx.get(ref);
+      const bonnes = (await tx.get(dev.ref.collection('prive').doc('corrige'))).get('bonnes') as number[];
+      // Avant l'échéance, le corrigé d'un premier rendu servirait aux suivants.
+      const corrige = versDate(dev.get('deadline'))! <= ctx.maintenant ? bonnes : [];
+      if (deja.exists) return { note: deja.get('note'), bonnes: corrige, dejaRendu: true };
+      if (reponses.length !== bonnes.length || reponses.some((r) => !Number.isInteger(r) || r < -1 || r > 5)) {
+        throw refus('qcm', 'Réponses incomplètes.', 'invalid-argument');
+      }
+      const justes = bonnes.filter((b, i) => b === reponses[i]).length;
+      const note = Math.round((justes / bonnes.length) * 2000) / 100;
+      tx.create(ref, {
+        devoirId: dev.id, etudiantId: ctx.uid, etudiantNom: `${ctx.membre.prenom} ${ctx.membre.nom}`.trim(), enseignantId: dev.get('enseignantId'), matiereId: dev.get('matiereId'),
+        devoirTitre: dev.get('titre'), reponses, note, feedback: '', statut: 'corrige', rendusAt: ts(ctx.maintenant), corrigeAt: ts(ctx.maintenant), horodatage: 'serveur',
+      });
+      return { note, bonnes: corrige, justes, dejaRendu: false };
+    });
+  },
+};
+
 export const actions: Record<string, Action> = {
+  'qcm.creer': qcmCreer, 'qcm.repondre': qcmRepondre,
   'classe.creer': creer, 'classe.modifier': modifier, 'classe.coenseignant': coenseignant, 'classe.code': gererCode, 'classe.rejoindre': rejoindre,
   'classe.participant': participant, 'classe.archiver': archiver, 'carnet.reporter': reporter,
 };

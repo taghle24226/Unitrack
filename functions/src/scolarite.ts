@@ -265,7 +265,7 @@ const creerFrais: Action = {
   acces: { etablissement: 'finances.gerer' },
   async faire(ctx, d) {
     exigerFrais(ctx);
-    const matricules = textes(d, 'matricules', 200), libelle = texte(d, 'libelle', { max: 120 }), cle = id(d, 'cle');
+    const matricules = textes(d, 'matricules', 400), libelle = texte(d, 'libelle', { max: 120 }), cle = id(d, 'cle');
     const echeances = objets(d, 'echeances', 24).map((e) => ({ date: ts(date(e, 'date')), montant: montant(e, 'montant') }));
     if (!echeances.length || !matricules.length) throw refus('echeances', 'Indiquez des étudiants et au moins une échéance.', 'invalid-argument');
     const total = echeances.reduce((s, e) => s + e.montant, 0);
@@ -378,7 +378,69 @@ const cloturer: Action = {
   },
 };
 
+// ── Rapport ──────────────────────────────────────────────────────────────────
+
+/**
+ * Chiffres d'une année, par promotion, sans aucun nom : la direction suit
+ * l'établissement sans ouvrir de dossier. Les montants demandent leur droit.
+ */
+const rapport: Action = {
+  acces: { etablissement: 'rapports.lire' },
+  async faire(ctx, d) {
+    const annee = texte(d, 'annee', { max: 9, facultatif: true }) || anneeUniversitaire(ctx);
+    if (!/^\d{4}-\d{4}$/.test(annee)) throw refus('annee', 'Année invalide.', 'invalid-argument');
+    const campusId = texte(d, 'campusId', { max: 128, facultatif: true }), filiere = texte(d, 'filiere', { max: 12, facultatif: true }).toUpperCase();
+    if (campusId) verifierCampus(ctx, campusId);
+    const permis = (c: string) => (campusId ? c === campusId : !ctx.membre.campus?.length || ctx.membre.campus.includes(c));
+
+    const promos = new Map<string, { etudiants: number; absences: number; justifiees: number; publies: number; admis: number }>();
+    const ligne = (p: string) => {
+      if (!promos.has(p)) promos.set(p, { etudiants: 0, absences: 0, justifiees: 0, publies: 0, admis: 0 });
+      return promos.get(p)!;
+    };
+    const promoDeLEtudiant = new Map<string, string>();
+    const matricules = new Set<string>();
+    for (const i of (await col(ctx, 'inscriptions').get()).docs) {
+      // La promotion de l'année demandée, pas celle d'aujourd'hui.
+      const etape = [...(i.get('parcours') ?? [])].reverse().find((e: DocumentData) => e.annee === annee) as DocumentData | undefined;
+      if (!etape || !permis(i.get('campusId') ?? '') || (filiere && etape.promoId.split('_')[0] !== filiere)) continue;
+      ligne(etape.promoId).etudiants++;
+      matricules.add(i.id);
+      if (i.get('uid')) promoDeLEtudiant.set(i.get('uid'), etape.promoId);
+    }
+
+    const [mois, jour] = ((ctx.institution.calendrier?.debutAnnee ?? '09-01') as string).split('-').map(Number);
+    const debut = (a: string) => ts(new Date(Date.UTC(Number(a), mois - 1, jour)));
+    const [absences, resultats] = await Promise.all([
+      col(ctx, 'absences').where('date', '>=', debut(annee.slice(0, 4))).where('date', '<', debut(annee.slice(5))).select('etudiantId', 'justifiee').get(),
+      col(ctx, 'resultats').where('anneeUniv', '==', annee).where('publie', '==', true).select('etudiantId', 'statut', 'semestre').get(),
+    ]);
+    for (const a of absences.docs) {
+      const p = promoDeLEtudiant.get(a.get('etudiantId'));
+      if (!p) continue;
+      ligne(p).absences++;
+      if (a.get('justifiee')) ligne(p).justifiees++;
+    }
+    for (const r of resultats.docs) {
+      const p = promoDeLEtudiant.get(r.get('etudiantId'));
+      if (!p) continue;
+      ligne(p).publies++;
+      if (r.get('statut') === 'Admis') ligne(p).admis++;
+    }
+
+    let finances: DocumentData | null = null;
+    if (ctx.droits.has('finances.lire') && ctx.institution.fraisActifs) {
+      finances = { total: 0, remise: 0, paye: 0, solde: 0, devise: ctx.institution.devise };
+      for (const f of (await col(ctx, 'frais').where('annee', '==', annee).get()).docs) {
+        if (matricules.has(f.get('matricule'))) for (const c of ['total', 'remise', 'paye', 'solde']) finances[c] += f.get(c);
+      }
+    }
+    return { annee, promos: [...promos].map(([promoId, v]) => ({ promoId, ...v })).sort((a, b) => a.promoId.localeCompare(b.promoId)), finances };
+  },
+};
+
 export const actions: Record<string, Action> = {
+  'rapports.lire': rapport,
   'etudiants.importer': importer, 'etudiant.orienter': orienter, 'etudiant.sortir': sortir,
   'public.candidature': candidater, 'candidature.statuer': statuer,
   'document.emettre': emettreDocument, 'document.annuler': annulerDocument, 'public.verification': verifier,

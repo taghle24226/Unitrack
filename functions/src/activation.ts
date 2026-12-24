@@ -79,6 +79,8 @@ export function activerContrat(tx: Transaction, ctx: Ctx, contrat: DocumentSnaps
   const c = contrat.data()!;
   // Une même facture n'ouvre qu'une période, même validée deux fois.
   if ((c.facturesActivees ?? []).includes(facture.id)) return;
+  // Solder une facture ancienne ne rouvre pas un contrat résilié.
+  if (c.statut === 'resilie') return;
   const fin = versDate(c.fin);
   // Renouvellement à temps ou pendant la grâce : la période suit la précédente.
   // Après expiration ou un essai, elle part du règlement.

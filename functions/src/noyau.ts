@@ -142,6 +142,7 @@ export interface Ctx {
   email: string;
   /** Second facteur vérifié à la connexion. */
   secondFacteur: boolean;
+  emailVerifie: boolean;
   connecteLe: Date | null;
   maintenant: Date;
   /** Adresse de l'appelant, pour limiter les abus des actions publiques. */

@@ -84,7 +84,8 @@ const consommation: Action = {
 /**
  * Chaque chiffre est renvoyé avec sa définition et la liste des pièces qui le
  * composent. Les montants sont groupés par devise et jamais additionnés entre
- * eux. Un essai ou une facture non réglée n'est pas un encaissement.
+ * eux. L'identifiant d'une pièce est celui de la page à ouvrir : la facture ou
+ * l'établissement. Un essai ou une facture non réglée n'est pas un encaissement.
  */
 const indicateurs: Action = {
   acces: { plateforme: 'facturation' },
@@ -113,23 +114,23 @@ const indicateurs: Action = {
     const somme = (l: DocumentData[], champ = 'montant') => parDevise(l.map((x) => ({ devise: x.get('devise'), montant: x.get(champ) })));
     // Revenu récurrent : contrats réglés et en cours, ramenés au mois.
     const recurrents = contrats.filter((c) => ['actif', 'grace'].includes(c.get('statut')) && c.get('montant') > 0);
-    const pMontant = (p: DocumentSnapshot) => piece(p.id, `${p.get('client')} · ${p.get('reference')}`, p.get('montant'), p.get('devise'), p.get('valideLe'));
+    const pMontant = (p: DocumentSnapshot) => piece(p.get('factureId'), `${p.get('client')} · ${p.get('reference')}`, p.get('montant'), p.get('devise'), p.get('valideLe'));
     return {
       periodeJours: jours,
       nombres: {
         actifs: { valeur: actifs.length, liste: actifs.map((e) => piece(e.id, nom(e))) },
         essais: { valeur: essais.length, liste: essais.map((e) => piece(e.id, nom(e))) },
-        echeances: { valeur: echeance.length, liste: echeance.map((c) => piece(c.id, c.get('client.etablissement'), undefined, undefined, c.get('fin'))) },
+        echeances: { valeur: echeance.length, liste: echeance.map((c) => piece(c.get('institutionId'), c.get('client.etablissement'), undefined, undefined, c.get('fin'))) },
         impayees: { valeur: dues.length, liste: dues.map((f) => piece(f.id, `${f.get('numero')} · ${f.get('client.etablissement')}`, solde(f.data() as never), f.get('devise'), f.get('echeance'))) },
       },
       montants: {
         facture: { valeurs: somme(emises, 'total'), liste: emises.map((f) => piece(f.id, `${f.get('numero')} · ${f.get('client.etablissement')}`, f.get('total'), f.get('devise'), f.get('emiseLe'))) },
         encaisse: { valeurs: somme(recus(debut, ctx.maintenant)), avant: somme(recus(avant, debut)), liste: recus(debut, ctx.maintenant).map(pMontant) },
-        rembourse: { valeurs: somme(rendus), liste: rendus.map((r) => piece(r.id, r.get('factureNumero'), r.get('montant'), r.get('devise'), r.get('creeLe'))) },
+        rembourse: { valeurs: somme(rendus), liste: rendus.map((r) => piece(r.get('factureId'), r.get('factureNumero'), r.get('montant'), r.get('devise'), r.get('creeLe'))) },
         du: { valeurs: parDevise(dues.map((f) => ({ devise: f.get('devise'), montant: solde(f.data() as never) }))), liste: dues.map((f) => piece(f.id, `${f.get('numero')} · ${f.get('client.etablissement')}`, solde(f.data() as never), f.get('devise'), f.get('echeance'))) },
         recurrent: {
           valeurs: parDevise(recurrents.map((c) => ({ devise: c.get('devise'), montant: mensualise(c.get('montant'), c.get('dureeMois')) }))),
-          liste: recurrents.map((c) => piece(c.id, c.get('client.etablissement'), mensualise(c.get('montant'), c.get('dureeMois')), c.get('devise'), c.get('fin'))),
+          liste: recurrents.map((c) => piece(c.get('institutionId'), c.get('client.etablissement'), mensualise(c.get('montant'), c.get('dureeMois')), c.get('devise'), c.get('fin'))),
         },
       },
     };
@@ -242,6 +243,19 @@ const societeEnregistrer: Action = {
   },
 };
 
+/** Aucun service d'envoi n'est branché : l'équipe transmet le message, puis le note. */
+const courrielTransmis: Action = {
+  acces: { plateforme: 'etablissements' },
+  async faire(ctx, d) {
+    const c = await pf('courriels').doc(id(d, 'courrielId')).get();
+    if (!c.exists) throw refus('introuvable', 'Message introuvable.', 'not-found');
+    const lot = db.batch();
+    lot.update(c.ref, { statut: 'transmis', transmisLe: ts(ctx.maintenant), transmisPar: ctx.uid });
+    journaliser(lot, ctx, 'courriel.transmis', c.id, { sujet: c.get('sujet') }, c.get('institutionId') ?? '');
+    await lot.commit();
+  },
+};
+
 const lancerEcheances: Action = { acces: { plateforme: 'facturation' }, faire: (ctx) => echeances(ctx) };
 
 /** Horloge contrôlée des démonstrations. N'existe pas hors des émulateurs. */
@@ -274,6 +288,7 @@ export const actions: Record<string, Action> = {
   'plateforme.acces.diagnostic': accesDiagnostic,
   'plateforme.equipe': equipeEnregistrer,
   'plateforme.societe': societeEnregistrer,
+  'plateforme.courriel': courrielTransmis,
   'plateforme.echeances': lancerEcheances,
   'plateforme.horloge': horloge,
 };

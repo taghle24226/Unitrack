@@ -32,7 +32,7 @@ export async function executer(req: Pick<CallableRequest, 'auth' | 'data' | 'raw
   const d = recu.donnees && typeof recu.donnees === 'object' && !Array.isArray(recu.donnees) ? recu.donnees : {};
   const jeton = req.auth?.token;
   const ctx: Ctx = {
-    uid: req.auth?.uid ?? '', email: jeton?.email ?? '', secondFacteur: !!jeton?.firebase?.sign_in_second_factor,
+    uid: req.auth?.uid ?? '', email: jeton?.email ?? '', emailVerifie: jeton?.email_verified === true, secondFacteur: !!jeton?.firebase?.sign_in_second_factor,
     connecteLe: jeton?.auth_time ? new Date(jeton.auth_time * 1000) : null,
     maintenant: await lireHorloge(), origine: req.rawRequest?.ip ?? '',
     institutionId: '', institution: {}, membre: {}, droits: new Set(),

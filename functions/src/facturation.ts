@@ -128,7 +128,8 @@ const demander: Action = {
     });
     // Secrets à part : l'équipe lit la demande, jamais le code du contact.
     lot.create(ref.collection('prive').doc('acces'), { code: empreinte(ref.id + secret), essais: 0, suivi: empreinte(suivi) });
-    courriel(lot, ctx, { a: adresse, sujet: 'Confirmez votre demande UniTrack', corps: `Votre code de confirmation : ${secret}`, code: secret });
+    courriel(lot, ctx, { a: adresse, sujet: 'Confirmez votre demande UniTrack', corps: `Votre code de confirmation : ${secret}. Ce lien personnel ouvre le suivi de votre dossier.`, code: secret,
+      lien: `/offres/suivi?dossier=${ref.id}&cle=${suivi}` });
     await lot.commit();
     return { demandeId: ref.id, suivi };
   },
@@ -189,13 +190,17 @@ const suivre: Action = {
   acces: 'public',
   async faire(_, d) {
     const dem = await dossierSuivi(d);
-    const [devis, factures, paiements, societe] = await Promise.all([
-      pf('devis').where('demandeId', '==', dem.id).get(), pf('factures').where('demandeId', '==', dem.id).get(),
+    const [devis, contrats, factures, paiements, societe] = await Promise.all([
+      pf('devis').where('demandeId', '==', dem.id).get(), pf('contrats').where('demandeId', '==', dem.id).get(), pf('factures').where('demandeId', '==', dem.id).get(),
       pf('paiements').where('demandeId', '==', dem.id).get(), pf('parametres').doc('societe').get(),
     ]);
     return {
       demande: { id: dem.id, ...(serialiser(dem.data()) as object) },
       devis: vue(devis).filter((x) => (x as DocumentData).statut !== 'brouillon'),
+      contrats: contrats.docs.map((c) => ({
+        id: c.id, statut: c.get('statut'), demarrage: c.get('demarrage') ?? '', ouvert: !!c.get('institutionId'),
+        fin: serialiser(c.get('fin') ?? null), bonCommande: serialiser(c.get('bonCommande') ?? null),
+      })),
       factures: vue(factures), paiements: vue(paiements), societe: serialiser(societe.data() ?? {}),
     };
   },
@@ -384,6 +389,27 @@ export async function renouvelerContrat(ctx: Ctx, contratId: string) {
 const renouveler: Action = {
   acces: { plateforme: 'facturation' },
   faire: (ctx, d) => renouvelerContrat(ctx, id(d, 'contratId')),
+};
+
+/** Fin anticipée : l'espace reste consultable et exportable, rien n'est effacé. */
+const resilier: Action = {
+  acces: { plateforme: 'facturation' }, recente: true,
+  async faire(ctx, d) {
+    const motif = texte(d, 'motif', { max: 500 });
+    await db.runTransaction(async (tx) => {
+      const c = await tx.get(pf('contrats').doc(id(d, 'contratId')));
+      if (!c.exists || !c.get('institutionId')) throw refus('introuvable', 'Contrat introuvable.', 'not-found');
+      if (c.get('statut') === 'resilie') throw refus('resilie', 'Ce contrat est résilié.');
+      const inst = await tx.get(etab(c.get('institutionId')));
+      tx.update(c.ref, { statut: 'resilie', resilieLe: ts(ctx.maintenant), motifFin: motif, finGrace: null });
+      if (inst.get('contratId') === c.id) tx.update(inst.ref, { acces: accesPour(inst.get('etat'), 'resilie') });
+      courriel(tx, ctx, {
+        a: c.get('client.email'), institutionId: inst.id, sujet: 'Fin de votre contrat UniTrack',
+        corps: 'Votre espace reste consultable et vos données exportables.',
+      });
+      journaliser(tx, ctx, 'contrat.resiliation', c.id, { motif }, inst.id);
+    });
+  },
 };
 
 /**
@@ -746,6 +772,7 @@ export const actions: Record<string, Action> = {
   'bon.traiter': bonTraiter,
   'essai.ouvrir': essaiOuvrir,
   'contrat.renouveler': renouveler,
+  'contrat.resilier': resilier,
   'facture.relancer': relancer,
   'facture.avoir': avoirCreer,
   'paiement.saisir': paiementSaisir,

@@ -31,9 +31,9 @@ async function autorise(ctx: Ctx, chemin: string): Promise<boolean> {
       return (await un('cours', 'fichiers', 'array-contains'))
         .some((c) => c.get('statut') === 'publie' && (cibles.includes(c.get('cible')) || c.get('enseignantId') === ctx.uid));
     case 'devoirs':
-      return (await un('devoirs', 'fichierUrl')).some((c) => cibles.includes(c.get('cible')) || c.get('enseignantId') === ctx.uid);
+      return (await un('devoirs', 'fichierConsigne')).some((c) => cibles.includes(c.get('cible')) || c.get('enseignantId') === ctx.uid);
     case 'rendus':
-      return (await un('rendus', 'fichierUrl')).some((c) => c.get('enseignantId') === ctx.uid);
+      return (await un('rendus', 'fichier')).some((c) => c.get('enseignantId') === ctx.uid);
     case 'messages': {
       // Le chemin d'un fichier de discussion porte la salle : messages/{uid}/{salle}~…
       const salleId = chemin.split('/')[4]?.split('~')[0];

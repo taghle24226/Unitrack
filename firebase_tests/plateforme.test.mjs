@@ -2,7 +2,7 @@
 // appels passent par les vraies fonctions, règles et authentification locales.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { assertFails as refuse, assertSucceeds as accepte, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
@@ -82,7 +82,11 @@ before(async () => {
   script('--appliquer');
   pdg = await o.connecter('pdg@unitrack.test');
 });
-after(async () => { finAdmin?.(); await env.cleanup(); });
+after(async () => {
+  if (process.env.FIGER) await figer(process.env.FIGER);
+  finAdmin?.();
+  await env.cleanup();
+});
 
 describe('Console du propriétaire', () => {
   test('chaque action privilégiée refuse un inconnu et un simple connecté', async () => {
@@ -279,6 +283,73 @@ describe('Scénario 2 : promotion, classe, dépôt, correction', () => {
     assert.equal((await liste(`institutions/${instB}/notes`)).length, 0);
   });
 
+  test('versions d\'une copie : exactes, lisibles par les deux, jamais réécrites', async () => {
+    const R = `institutions/${instA}/rendus/tp1_sara`;
+    const v = doc(F('sara'), `${R}/versions/1`);
+    await accepte(getDoc(v));
+    await accepte(getDoc(doc(F('prof'), `${R}/versions/1`)));
+    await refuse(getDoc(doc(F('karim'), `${R}/versions/1`)));
+    await refuse(updateDoc(v, { texte: 'autre' }));
+    // Une version qui ne reprend pas la copie en place est refusée.
+    await refuse(setDoc(doc(F('sara'), `${R}/versions/faux`), { texte: 'inventé', rendusAt: Timestamp.fromMillis(1) }));
+  });
+
+  test('QCM : le corrigé reste au serveur, une seule tentative', async () => {
+    const I = `institutions/${instA}`;
+    const qcm = {
+      institutionId: instA, classeId: classeA, cle: 'qcm1', titre: 'Contrôle', consigne: '', chapitre: 'Tris', typeNote: 'td',
+      deadline: new Date(Date.now() + 1e8).toISOString(),
+      questions: [{ enonce: '1 + 1', choix: ['1', '2'], bonne: 1 }, { enonce: 'Pair ?', choix: ['3', '4', '5'], bonne: 1 }],
+    };
+    await refusServeur(o.appeler(jetons.sara, 'qcm.creer', qcm), 'interdit');
+    await refusServeur(o.appeler(jetons.prof, 'qcm.creer', { ...qcm, questions: [{ enonce: 'x', choix: ['a', 'a'], bonne: 0 }] }), 'qcm');
+    const { devoirId } = await o.appeler(jetons.prof, 'qcm.creer', qcm);
+    assert.equal((await o.appeler(jetons.prof, 'qcm.creer', qcm)).devoirId, devoirId, 'renvoyer la même création ne la double pas');
+    const vu = (await getDoc(doc(F('sara'), `${I}/devoirs/${devoirId}`))).data();
+    assert.ok(!JSON.stringify(vu).includes('bonne'), 'aucune bonne réponse dans le document lisible');
+    await refuse(getDoc(doc(F('sara'), `${I}/devoirs/${devoirId}/prive/corrige`)));
+    await accepte(getDoc(doc(F('prof'), `${I}/devoirs/${devoirId}/prive/corrige`)));
+    // Ni un enseignant ni un étudiant ne contourne le serveur.
+    await refuse(setDoc(doc(F('prof'), `${I}/devoirs/libre`), { ...vu, type: 'qcm' }));
+    await refuse(setDoc(doc(F('sara'), `${I}/rendus/${devoirId}_sara`), { devoirId, etudiantId: 'sara', enseignantId: 'prof', matiereId: 'algo', etudiantNom: 'sara Test', devoirTitre: 'Contrôle', texte: 'x', statut: 'rendu', rendusAt: serverTimestamp(), horodatage: 'serveur' }));
+    const repondre = (uid, reponses) => o.appeler(jetons[uid], 'qcm.repondre', { institutionId: instA, devoirId, reponses });
+    await refusServeur(repondre('karim', [1, 1]), 'interdit');
+    await refusServeur(repondre('sara', [1]), 'qcm');
+    const [a, b] = await Promise.all([repondre('sara', [1, 0]), repondre('sara', [1, 0])]);
+    assert.deepEqual([a.note, b.note, a.justes], [10, 10, 1]);
+    const encore = await repondre('sara', [1, 1]);
+    assert.deepEqual([encore.note, encore.dejaRendu, encore.bonnes], [10, true, []], 'pas de corrigé avant l\'échéance');
+    await updateDoc(doc(admin, `${I}/devoirs/${devoirId}`), { deadline: Timestamp.fromMillis(Date.now() - 1000) });
+    assert.deepEqual((await repondre('sara', [])).bonnes, [1, 1]);
+    await updateDoc(doc(admin, `${I}/devoirs/${devoirId}`), { deadline: Timestamp.fromMillis(Date.now() + 1e8) });
+  });
+
+  test('participants par lot : tout ou rien, comptés une fois', async () => {
+    const lot = (uids) => o.appeler(jetons.prof, 'classe.participant', { institutionId: instA, classeId: classeA, operation: 'ajouter', uids });
+    await refusServeur(lot(['karim', 'lina']), 'etudiant');
+    const nombre = async () => (await lireDoc(`institutions/${instA}/classes/${classeA}`)).participants;
+    assert.equal(await nombre(), 1, 'un refus n\'ajoute personne');
+    await lot(['karim', 'sara']);
+    await lot(['karim', 'sara']);
+    assert.equal(await nombre(), 2);
+    await o.appeler(jetons.prof, 'classe.participant', { institutionId: instA, classeId: classeA, operation: 'exclure', uid: 'karim' });
+    assert.equal(await nombre(), 1);
+    assert.deepEqual((await lireDoc(`institutions/${instA}/members/karim`)).cibles, ['RSS_L2']);
+  });
+
+  test('rapport : chiffres sans nom, limités à l\'établissement et au droit', async () => {
+    const jour = new Date();
+    await setDoc(doc(admin, `institutions/${instA}/absences/x1`), { etudiantId: 'sara', matiereId: 'algo', date: Timestamp.fromDate(jour), justifiee: true });
+    await setDoc(doc(admin, `institutions/${instB}/absences/x1`), { etudiantId: 'lina', matiereId: 'algo', date: Timestamp.fromDate(jour), justifiee: false });
+    const r = await o.appeler(jetons.scolA, 'rapports.lire', { institutionId: instA });
+    assert.deepEqual(r.promos.map((p) => [p.promoId, p.etudiants, p.absences, p.justifiees]), [['RSS_L2', 2, 1, 1]]);
+    assert.equal(r.finances, null);
+    assert.ok(!/sara|M1|Fictive/i.test(JSON.stringify(r.promos)));
+    assert.equal((await o.appeler(jetons.scolA, 'rapports.lire', { institutionId: instA, filiere: 'DSI' })).promos.length, 0);
+    await refusServeur(o.appeler(jetons.prof, 'rapports.lire', { institutionId: instA }), 'interdit');
+    await refusServeur(o.appeler(jetons.scolA, 'rapports.lire', { institutionId: instB }), 'interdit');
+  });
+
   test('fil : une publication programmée reste invisible, commentaires modérés', async () => {
     const C = `institutions/${instA}/classes/${classeA}/annonces`;
     const annonce = (publieLe) => ({ texte: 'Bonjour', auteurId: 'prof', auteurNom: 'prof Test', publieLe, commentaires: true, epingle: false, creeLe: Timestamp.now() });
@@ -359,7 +430,7 @@ describe('Scénario 3 : A et B sont étanches', () => {
     await refuse(uploadBytes(ref(S('sara'), `institutions/${instB}/rendus/sara/1_x.pdf`), octets));
     await refuse(uploadBytes(ref(S('sara'), `institutions/${instA}/cours/sara/1_x.pdf`), octets));
     await refuse(getDownloadURL(ref(S('sara'), chemin)));
-    await setDoc(doc(admin, `institutions/${instA}/rendus/tp1_sara`), { fichierUrl: chemin }, { merge: true });
+    await setDoc(doc(admin, `institutions/${instA}/rendus/tp1_sara`), { fichier: chemin }, { merge: true });
     for (const uid of ['karim', 'scolA']) await refusServeur(o.appeler(jetons[uid], 'fichier.ouvrir', { institutionId: instA, chemin }), 'interdit');
     // L'enseignant commun ne peut pas passer par B pour lire un fichier de A.
     await refusServeur(o.appeler(jetons.prof, 'fichier.ouvrir', { institutionId: instB, chemin }), 'interdit');
@@ -541,4 +612,195 @@ describe('Scénario 5 : échéance, grâce, lecture seule, renouvellement', () =
     const somme = apres.montants.encaisse.liste.reduce((s, x) => s + x.montant, 0);
     assert.equal(somme, apres.montants.encaisse.valeurs.MRU, 'le total est la somme de sa liste');
   });
+
+  test('résiliation : lecture et export conservés, message transmis tracé', async () => {
+    const d = (await liste(`${P}/contrats`)).find((c) => c.client?.email === 'directiond@unitrack.test');
+    const resilier = () => o.appeler(pdg, 'contrat.resilier', { contratId: d.id, motif: 'Fin de l\'essai' });
+    await refusServeur(o.appeler(jetons.adminA, 'contrat.resilier', { contratId: d.id, motif: 'x' }), 'interdit');
+    await resilier();
+    await refusServeur(resilier(), 'resilie');
+    assert.equal((await lireDoc(`institutions/${d.institutionId}`)).acces, 'lectureSeule');
+    assert.equal((await lireDoc(`institutions/${instA}`)).acces, 'complet');
+    const c = await dernierCourriel('directiond@unitrack.test', 'Fin de votre contrat');
+    await o.appeler(pdg, 'plateforme.courriel', { courrielId: c.id });
+    assert.equal((await lireDoc(`${P}/courriels/${c.id}`)).statut, 'transmis');
+  });
 });
+
+describe('Vie de l\'établissement et de la console', () => {
+  const dansA = (jeton, action, d = {}) => o.appeler(jeton, action, { institutionId: instA, ...d });
+
+  test('réglages, campus, quota de campus et enseignants d\'une classe', async () => {
+    const e = await lireDoc(`institutions/${instA}`);
+    const calendrier = { ...e.calendrier, joursOuvres: [0, 1, 2, 3, 5], feries: [{ date: '2026-11-28', nom: 'Fête nationale' }] };
+    await dansA(jetons.adminA, 'parametres.enregistrer', { langue: 'fr', ville: 'Nouakchott', inscriptionEtudiants: 'validation', calendrier });
+    assert.deepEqual((await lireDoc(`institutions/${instA}`)).calendrier.joursOuvres, [0, 1, 2, 3, 5]);
+    await refusServeur(dansA(jetons.adminA, 'parametres.enregistrer', { langue: 'fr', calendrier: { ...calendrier, fuseau: 'Mars/Olympus' } }), 'fuseau');
+    await refusServeur(dansA(jetons.prof, 'parametres.enregistrer', { langue: 'fr', calendrier }), 'interdit');
+    const campus = (await dansA(jetons.scolA, 'structure.enregistrer', { type: 'campus', nom: 'Campus Nord' })).id;
+    await refusServeur(dansA(jetons.scolA, 'structure.enregistrer', { type: 'campus', nom: 'De trop' }), 'quota-campus');
+    await dansA(jetons.scolA, 'structure.enregistrer', { type: 'salle', nom: 'A101', places: 40, ...(campus ? { parentId: campus } : {}) });
+
+    const [c] = await liste(`institutions/${instA}/classes`);
+    await inviterEtAccepter(instA, 'prof2', ['enseignant']);
+    await refusServeur(dansA(jetons.prof, 'classe.coenseignant', { classeId: c.id, uid: 'sara' }), 'enseignant');
+    await dansA(jetons.prof, 'classe.coenseignant', { classeId: c.id, uid: 'prof2' });
+    assert.deepEqual((await lireDoc(`institutions/${instA}/classes/${c.id}`)).enseignants, ['prof', 'prof2']);
+    await dansA(jetons.prof, 'classe.modifier', { classeId: c.id, nom: 'Algo L2', ouverte: true, approbation: true, groupes: ['TD1', 'TD2'] });
+    await dansA(jetons.prof, 'classe.participant', { classeId: c.id, operation: 'groupe', uid: 'sara', groupe: 'TD1' });
+    await refusServeur(dansA(jetons.prof, 'classe.participant', { classeId: c.id, operation: 'groupe', uid: 'sara', groupe: 'TD9' }), 'groupe');
+    await dansA(jetons.scolA, 'classe.archiver', { classeId: c.id, archivee: true });
+    await refusServeur(dansA(jetons.prof, 'classe.code', { classeId: c.id, operation: 'renouveler' }), 'classe-archivee');
+    await dansA(jetons.scolA, 'classe.archiver', { classeId: c.id, archivee: false });
+    await dansA(jetons.prof, 'classe.code', { classeId: c.id, operation: 'renouveler' });
+  });
+
+  test('candidature : déposée une fois, admise une fois, matricule attribué', async () => {
+    const { code } = await lireDoc(`institutions/${instA}`);
+    const info = await o.appeler(null, 'public.etablissement', { code });
+    assert.ok(!('contratId' in info) && !('responsable' in info), 'rien de commercial');
+    const c = (qui) => ({ code, prenom: qui, nom: 'Candidate', email: mail(qui), filiere: 'RSS', niveau: 'L2', message: '' });
+    await o.appeler(null, 'public.candidature', c('mariem'));
+    await refusServeur(o.appeler(null, 'public.candidature', c('mariem')), 'candidature');
+    await o.appeler(null, 'public.candidature', c('ahmed'));
+    const [m] = (await liste(`institutions/${instA}/candidatures`)).filter((x) => x.prenom === 'mariem');
+    await refuse(getDocs(collection(F('prof'), `institutions/${instA}/candidatures`)));
+    await dansA(jetons.scolA, 'candidature.statuer', { candidatureId: m.id, decision: 'complement', motif: 'Relevé manquant' });
+    await dansA(jetons.scolA, 'candidature.statuer', { candidatureId: m.id, decision: 'admise' });
+    await refusServeur(dansA(jetons.scolA, 'candidature.statuer', { candidatureId: m.id, decision: 'refusee', motif: 'x' }), 'candidature-close');
+    const admise = await lireDoc(`institutions/${instA}/candidatures/${m.id}`);
+    assert.equal((await lireDoc(`institutions/${instA}/inscriptions/${admise.matricule}`)).statut, 'active');
+    assert.equal((await lireDoc(`institutions/${instA}/compteurs/effectifs`)).etudiants, 3);
+  });
+
+  test('redoublement et transfert gardent l\'histoire de l\'étudiant', async () => {
+    const i = `institutions/${instA}/inscriptions/M1`;
+    const avant = (await liste(`institutions/${instA}/notes`)).length;
+    await dansA(jetons.scolA, 'etudiant.orienter', { matricule: 'M1', filiere: 'RSS', niveau: 'L2', nature: 'redoublement', annee: '2027-2028' });
+    await dansA(jetons.scolA, 'etudiant.orienter', { matricule: 'M1', filiere: 'RSS', niveau: 'L3', nature: 'transfert', annee: '2027-2028' });
+    await refusServeur(dansA(jetons.scolA, 'etudiant.orienter', { matricule: 'M1', filiere: 'RSS', niveau: 'M9', nature: 'transfert' }), 'promotion');
+    const d = await lireDoc(i);
+    assert.deepEqual([d.promoId, d.parcours.length, d.parcours[0].promoId], ['RSS_L3', 3, 'RSS_L2']);
+    assert.ok((await lireDoc(`institutions/${instA}/members/sara`)).cibles.includes('RSS_L3'));
+    assert.equal((await liste(`institutions/${instA}/notes`)).length, avant);
+    await dansA(jetons.scolA, 'etudiant.orienter', { matricule: 'M1', filiere: 'RSS', niveau: 'L2', nature: 'reinscription' });
+  });
+
+  test('réclamation : lue par son auteur et les responsables, traitée une fois', async () => {
+    const { reclamationId } = await dansA(jetons.sara, 'reclamation.deposer', { objet: 'note', reference: 'Algorithmique', texte: 'Vérifiez ma note de TP.' });
+    await dansA(jetons.sara, 'reclamation.deposer', { objet: 'absence', reference: '', texte: 'J\'étais présente.' });
+    const r = `institutions/${instA}/reclamations/${reclamationId}`;
+    await accepte(getDoc(doc(F('sara'), r)));
+    await accepte(getDoc(doc(F('scolA'), r)));
+    for (const uid of ['karim', 'prof', 'lina', 'caisse']) await refuse(getDoc(doc(F(uid), r)));
+    const n = JSON.stringify(await liste(`institutions/${instA}/notes`));
+    const traiter = () => dansA(jetons.scolA, 'reclamation.traiter', { reclamationId, statut: 'acceptee', reponse: 'Transmis à l\'enseignant.' });
+    await traiter();
+    await refusServeur(traiter(), 'reclamation-close');
+    assert.equal(JSON.stringify(await liste(`institutions/${instA}/notes`)), n, 'répondre ne change aucune note');
+  });
+
+  test('caisse : annulation tracée, journée close définitive', async () => {
+    const encaisser = (cle) => dansA(jetons.caisse, 'frais.encaisser', { cle, fraisId: 'inscription_M1', montant: 50_000, moyen: 'especes' });
+    await encaisser('e3');
+    await dansA(jetons.caisse, 'frais.annuler', { encaissementId: 'e3', motif: 'Erreur de saisie' });
+    await refusServeur(dansA(jetons.caisse, 'frais.annuler', { encaissementId: 'e3', motif: 'x' }), 'encaissement-clos');
+    assert.equal((await lireDoc(`institutions/${instA}/frais/inscription_M1`)).paye, 200_000);
+    const { jour } = await lireDoc(`institutions/${instA}/encaissements/e1`);
+    assert.deepEqual(await dansA(jetons.caisse, 'frais.cloturer', { jour }), { total: 200_000, nombre: 1 });
+    await refusServeur(encaisser('e4'), 'cloture');
+    await refusServeur(dansA(jetons.caisse, 'frais.annuler', { encaissementId: 'e1', motif: 'x' }), 'cloture');
+  });
+
+  test('assistance, annonces et relances : administrateurs seulement', async () => {
+    const { ticketId } = await dansA(jetons.adminA, 'ticket.ecrire', { sujet: 'Import', texte: 'Une ligne est refusée.', priorite: 'haute' });
+    await refusServeur(dansA(jetons.prof, 'ticket.ecrire', { sujet: 'x', texte: 'x' }), 'interdit');
+    await o.appeler(pdg, 'plateforme.ticket', { institutionId: instA, ticketId, texte: 'Vérifiez le code de filière.', statut: 'enCours' });
+    assert.equal((await liste(`institutions/${instA}/tickets/${ticketId}/echanges`)).length, 2);
+    await refuse(getDoc(doc(F('directionB'), `institutions/${instA}/tickets/${ticketId}`)));
+    await o.appeler(pdg, 'plateforme.annonce', { titre: 'Maintenance', texte: 'Dimanche de 6 h à 7 h.', niveau: 'maintenance', institutions: [instA], jours: 30 });
+    assert.equal((await liste(`institutions/${instB}/annonces_plateforme`)).length, 0);
+    await refuse(getDocs(collection(F('sara'), `institutions/${instA}/annonces_plateforme`)));
+    await o.appeler(pdg, 'plateforme.acces.demander', { institutionId: instA, motif: 'Import refusé', heures: 2 });
+  });
+
+  test('console : fiche, équipe, société, offre retirée, relance et saisie', async () => {
+    const e = await lireDoc(`institutions/${instA}`);
+    await o.appeler(pdg, 'plateforme.fiche', { institutionId: instA, nom: e.nom, sigle: 'UFA', pays: 'Mauritanie', ville: 'Nouakchott', contact: 'Direction A', email: 'directiona@unitrack.test' });
+    assert.equal((await lireDoc(`institutions/${instA}`)).sigle, 'UFA');
+    const q = await o.appeler(pdg, 'plateforme.consommation', { institutionId: instA });
+    assert.deepEqual([q.etudiants, q.campus, q.classes], [3, 1, 1]);
+
+    await creerCompte('comptable');
+    await o.appeler(pdg, 'plateforme.equipe', { email: mail('comptable'), nom: 'Comptable', permissions: ['facturation', 'proprietaire'] });
+    assert.deepEqual((await lireDoc(`${P}/equipe/comptable`)).permissions, ['facturation'], 'personne ne crée un second propriétaire');
+    await refuse(getDocs(collection(F('comptable'), `${P}/factures`))); // sans second facteur
+    await accepte(getDocs(collection(F('comptable', true), `${P}/factures`)));
+    await refuse(getDocs(collection(F('comptable', true), `${P}/journal`)));
+
+    await o.appeler(pdg, 'plateforme.societe', { nom: 'UniTrack (démonstration)', adresse: 'Nouakchott', pays: 'Mauritanie', email: 'facturation@unitrack.test', telephone: '', identifiant: '', banque: 'Banque fictive', compte: 'DEMO-0001', mentions: '' });
+    const c = await commander('Université Fictive E', 'directionE');
+    await o.appeler(pdg, 'facture.relancer', { factureId: c.factureId });
+    assert.ok(await dernierCourriel(c.email, 'Rappel'));
+    const p = await o.appeler(pdg, 'paiement.saisir', { factureId: c.factureId, montant: 1_000_000, devise: 'MRU', reference: 'GUICHET 1' });
+    assert.equal((await lireDoc(`${P}/paiements/${p.paiementId}`)).statut, 'declare', 'une saisie attend encore sa validation');
+    const suivi = await o.appeler(null, 'public.suivi', { demandeId: c.demandeId, suivi: c.suivi });
+    assert.deepEqual([suivi.factures.length, suivi.contrats.length], [1, 1]);
+    await refusServeur(o.appeler(null, 'public.suivi', { demandeId: c.demandeId, suivi: 'x'.repeat(c.suivi.length) }), 'introuvable');
+    await o.appeler(pdg, 'offre.visibilite', { offreId: 'pro', publiee: false });
+    assert.ok(!(await o.appeler(null, 'public.offres')).offres.some((x) => x.id === 'pro'));
+    await o.appeler(pdg, 'offre.visibilite', { offreId: 'pro', publiee: true });
+  });
+
+  test('responsable renouvelé : l\'ancien lien meurt ; un membre peut partir', async () => {
+    const etabD = (await liste('institutions')).find((x) => x.nom.endsWith(' D'));
+    const ancien = (await dernierCourriel('directiond@unitrack.test', 'accès')).lien.split('/').pop();
+    await o.appeler(null, 'public.invitation', { jeton: ancien });
+    await o.appeler(pdg, 'plateforme.invitation', { institutionId: etabD.id, email: 'autred@unitrack.test', contact: 'Autre' });
+    await refusServeur(o.appeler(null, 'public.invitation', { jeton: ancien }), 'invitation');
+    const neuf = (await dernierCourriel('autred@unitrack.test', 'accès')).lien.split('/').pop();
+    assert.equal((await o.appeler(null, 'public.invitation', { jeton: neuf })).email, 'autred@unitrack.test');
+
+    await refusServeur(dansA(jetons.adminA, 'adhesion.quitter'), 'responsable');
+    await dansA(jetons.prof2, 'adhesion.quitter');
+    await refuse(getDoc(doc(F('prof2'), `institutions/${instA}/matieres/algo`)));
+  });
+});
+
+/**
+ * Données fictives obtenues, pour les tests d'écran de l'application : ils
+ * affichent ainsi ce que le serveur produit réellement.
+ */
+async function figer(fichier) {
+  const base = {}, simple = (v) => {
+    if (v instanceof Timestamp) return { $date: v.toMillis() };
+    if (Array.isArray(v)) return v.map(simple);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, simple(x)]));
+    return v;
+  };
+  const copier = async (racine, noms) => {
+    for (const n of noms) for (const { id, ...d } of await liste(`${racine}/${n}`)) base[`${racine}/${n}/${id}`] = simple(d);
+  };
+  await copier(P, ['equipe', 'offres', 'demandes', 'devis', 'contrats', 'factures', 'paiements', 'avoirs', 'remboursements', 'courriels', 'invitations', 'journal', 'annonces', 'parametres']);
+  for (const { id, ...e } of await liste('institutions')) {
+    base[`institutions/${id}`] = simple(e);
+    await copier(`institutions/${id}`, ['members', 'filieres', 'structures', 'modules', 'matieres', 'classes', 'devoirs', 'rendus', 'notes', 'absences', 'inscriptions', 'candidatures', 'documents', 'reclamations', 'frais', 'encaissements', 'clotures', 'compteurs', 'journal', 'tickets', 'annonces_plateforme', 'acces_support']);
+    for (const c of await liste(`institutions/${id}/classes`)) {
+      await copier(`institutions/${id}/classes/${c.id}`, ['participants', 'annonces', 'prive']);
+      for (const a of await liste(`institutions/${id}/classes/${c.id}/annonces`)) await copier(`institutions/${id}/classes/${c.id}/annonces/${a.id}`, ['commentaires']);
+    }
+    for (const x of await liste(`institutions/${id}/tickets`)) await copier(`institutions/${id}/tickets/${x.id}`, ['echanges']);
+    for (const x of await liste(`institutions/${id}/rendus`)) await copier(`institutions/${id}/rendus/${x.id}`, ['versions']);
+  }
+  for (const { id, ...u } of await liste('users')) base[`users/${id}`] = simple(u);
+  const derniere = (await liste(`${P}/demandes`)).find((x) => (x.client ?? x).etablissement?.endsWith(' E'));
+  const reponses = {
+    'public.offres': await o.appeler(null, 'public.offres'),
+    'plateforme.indicateurs': await o.appeler(pdg, 'plateforme.indicateurs', { jours: 90 }),
+    'plateforme.consommation': await o.appeler(pdg, 'plateforme.consommation', { institutionId: instA }),
+    'abonnement.consulter': await o.appeler(jetons.adminA, 'abonnement.consulter', { institutionId: instA }),
+    'rapports.lire': await o.appeler(jetons.adminA, 'rapports.lire', { institutionId: instA }),
+    'public.etablissement': await o.appeler(null, 'public.etablissement', { code: (await lireDoc(`institutions/${instA}`)).code }),
+  };
+  writeFileSync(fichier, `${JSON.stringify({ instA, instB, demande: derniere?.id, base, reponses }, null, 1)}\n`);
+}

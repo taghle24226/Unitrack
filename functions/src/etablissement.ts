@@ -169,7 +169,7 @@ const accepter: Action = {
       const promoId = p ? promoDe(p.filiere, p.niveau) : m?.promoId ?? '';
       const roles = [...new Set([...(m?.statut === 'actif' ? m.roles : []), ...i.roles])];
       tx.set(membre.ref, {
-        ...m, uid: ctx.uid, email: ctx.email, prenom: identite.prenom || i.prenom || '', nom: identite.nom || i.nom || '', roles, statut: 'actif',
+        ...m, uid: ctx.uid, email: ctx.email, emailVerifie: ctx.emailVerifie, etablissement: inst.get('nom'), prenom: identite.prenom || i.prenom || '', nom: identite.nom || i.nom || '', roles, statut: 'actif',
         droits: [...new Set([...(m?.droits ?? []), ...(i.droits ?? [])])], campus: i.campus ?? m?.campus ?? [], classes: m?.classes ?? [],
         cibles: ciblesDe(promoId, m?.classes ?? []), promoId, filiere: p?.filiere ?? m?.filiere ?? '', niveau: p?.niveau ?? m?.niveau ?? '',
         groupe: p?.groupe ?? m?.groupe ?? '', campusId: p?.campusId ?? m?.campusId ?? '', matricule: i.inscriptionId ?? m?.matricule ?? '',
@@ -222,7 +222,7 @@ const demanderAdhesion: Action = {
       const identite = await nomDe(ctx, tx);
       const promoId = role === 'etudiant' ? promoDe(f, n) : '';
       const base = {
-        uid: ctx.uid, email: ctx.email, ...identite, roles: [role], statut: direct ? 'actif' : 'enAttente', droits: [], campus: [], classes: [],
+        uid: ctx.uid, email: ctx.email, emailVerifie: ctx.emailVerifie, etablissement: inst.get('nom'), ...identite, roles: [role], statut: direct ? 'actif' : 'enAttente', droits: [], campus: [], classes: [],
         cibles: ciblesDe(promoId, []), promoId, filiere: f, niveau: n, groupe: '', campusId: offre?.campusId ?? '', matricule: '', createdAt: ts(ctx.maintenant),
       };
       if (direct) {

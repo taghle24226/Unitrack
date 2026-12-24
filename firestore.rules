@@ -207,7 +207,12 @@ service cloud.firestore {
         allow read: if lit() && (pourMoi(resource.data.cible) || resource.data.enseignantId == request.auth.uid);
         allow create: if ecrit() && publiePour(request.resource.data)
           && court(request.resource.data.titre, 300) && court(request.resource.data.consigne, 50000)
-          && request.resource.data.deadline is timestamp;
+          && request.resource.data.deadline is timestamp
+          // Un QCM passe par le serveur, qui garde les bonnes réponses.
+          && request.resource.data.get('type', '') != 'qcm';
+        match /prive/corrige {
+          allow get: if lit() && get(/databases/$(database)/documents/institutions/$(inst)/devoirs/$(id)).data.enseignantId == request.auth.uid;
+        }
       }
       match /rendus/{id} {
         function dev() { return get(/databases/$(database)/documents/institutions/$(inst)/devoirs/$(request.resource.data.devoirId)).data; }
@@ -216,6 +221,7 @@ service cloud.firestore {
           return est('etudiant') && r.etudiantId == request.auth.uid
             && id == r.devoirId + '_' + request.auth.uid
             && pourMoi(dev().cible) && r.enseignantId == dev().enseignantId && r.matiereId == dev().matiereId
+            && dev().get('type', '') != 'qcm'
             && r.etudiantNom == monNomIci() && r.statut == 'rendu'
             && r.rendusAt == request.time && r.horodatage == 'serveur'
             && (!('deposeLocalAt' in r) || r.deposeLocalAt is timestamp)
@@ -398,7 +404,7 @@ service cloud.firestore {
       match /frais/{id} { allow read: if lit() && (mesFrais(resource.data) || (litFrais() && monCampus(resource.data))); }
       match /encaissements/{id} { allow read: if lit() && (mesFrais(resource.data) || (litFrais() && monCampus(resource.data))); }
       match /clotures/{id} { allow read: if lit() && litFrais() && membre().get('campus', []).size() == 0; }
-      match /compteurs/effectifs { allow get: if lit() && a(['administrateur', 'direction', 'scolarite'], 'rapports.lire'); }
+      match /compteurs/effectifs { allow get: if lit() && a(['administrateur', 'direction', 'scolarite', 'pedagogie', 'finances'], 'rapports.lire'); }
       match /journal/{id} { allow read: if lit() && membre().roles.hasAny(['administrateur', 'direction']); }
       match /acces_support/{id} {
         allow read: if (lit() && est('administrateur')) || equipe('assistance');
