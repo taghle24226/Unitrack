@@ -42,6 +42,7 @@ Chiffres et commandes : [TEST_REPORT](TEST_REPORT.md). Parcours par appareil : [
 | **Jury** | L'application imprime les résultats publiés. Elle ne connaît ni compensation, ni rachat, ni exclusion : il faut le règlement validé de chaque établissement |
 | Bankily, Masrvi, Sedad, carte | Aucun contrat marchand, ni documentation vérifiée |
 | Changer soi-même de téléphone de sécurité | Passe par la console Firebase |
+| Examen pendant un cours | Les conflits sont cherchés entre examens, pas avec l'emploi du temps habituel, souvent suspendu en période d'examens |
 | Charge contractuelle des enseignants | L'écran compte les heures de la semaine type. Il ne connaît ni les obligations de service, ni les heures supplémentaires |
 | Connexion Google, notifications push | Identifiants absents |
 | Jamais essayé | Téléphones réels, lecteurs d'écran, QR par l'appareil photo, fenêtres de partage et de fichiers du système |
@@ -66,6 +67,11 @@ Chiffres et commandes : [TEST_REPORT](TEST_REPORT.md). Parcours par appareil : [
 - [ ] Essayer sur de vrais téléphones, dont un Android modeste.
 - [ ] Faire relire l'arabe et l'anglais.
 - [ ] Mener un pilote gratuit d'un semestre avec un établissement volontaire.
+
+## Publication du code
+
+Branche `feat/plateforme-etablissements`. Les contrôles GitHub tournent à chaque envoi. L'intégration dans `main` passe par une demande de
+fusion, qui demande votre connexion à GitHub.
 
 ## Prochaine action
 

@@ -9,7 +9,10 @@ appareil virtuel contre les émulateurs Firebase ; « UI » désigne les tests d
 |---|---|---|---|---|---|
 | Connexion, erreurs, déconnexion | ✅ | ✅ | Firebase Auth | E2E, UI | iOS propose d'enregistrer le mot de passe dans le trousseau |
 | Inscription et validation du personnel | ✅ | ✅ | Auth + règles | UI, règles ; écran d'attente en E2E | Aucune |
-| Mot de passe oublié | ⚠️ | ⚠️ | Firebase Auth | Affichage seulement ; aucun email envoyé | Aucune |
+| Mot de passe oublié | ✅ | ✅ | Firebase Auth | E2E : lien créé dans l'émulateur ; aucun email réel | Aucune |
+| Console du propriétaire, second facteur | ✅ | ✅ | `functions`, Firebase Auth | E2E, UI | iPhone réel : clé APNs nécessaire |
+| Plusieurs établissements, classes, QCM | ✅ | ✅ | `functions`, Firestore | E2E, UI | Aucune |
+| Examens, charge, logo, procès-verbal | ✅ | ✅ | `functions`, Firestore, `pdf` | E2E, UI, unitaires | Feuille de partage du système |
 | Session conservée au redémarrage | ✅ | ✅ | Firebase Auth | Relance de l'application | Stockage chiffré propre à chaque système |
 | Connexion Google | ⛔ | ⛔ | Présente, masquée | — | Identifiants OAuth absents du projet Firebase |
 | Tableaux de bord (3 rôles) | ✅ | ✅ | `TableauDeBord` | E2E, UI | Police système |

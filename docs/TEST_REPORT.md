@@ -1,5 +1,58 @@
 # Rapport de tests
 
+## 24 décembre 2026 — plateforme à plusieurs établissements
+
+Mac Apple Silicon M5 16 Go, Flutter 3.50.0, Xcode 27.3, Node 22. Émulateurs Firebase locaux, deux universités fictives.
+Détail par parcours : [QA_MATRIX.md](QA_MATRIX.md).
+
+| Suite | Commande | Réussis | Échoués |
+|---|---|---|---|
+| Application : calculs, écrans, langues, rejets | `flutter test` | 285 (1 ignoré : demande le modèle e5) | 0 |
+| Règles Firestore, Storage, migration des notes | `cd firebase_tests && npm run test:regles` | 64 | 0 |
+| Plateforme, sur les vraies fonctions | `cd firebase_tests && npm run test:plateforme` | 43 | 0 |
+| Migration vers un établissement | même commande | 11 | 0 |
+| Parcours complet, Chrome 159 | voir [DEMO](DEMO.md) | 1 | 0 |
+| Parcours complet, iPhone 17e (iOS 27.3) | voir [DEMO](DEMO.md) | 1 | 0 |
+| Parcours complet, Android (API 37) | voir [DEMO](DEMO.md) | 1 | 0 |
+
+Le parcours enchaîne 85 écrans : mot de passe oublié, console avec second facteur, virement validé, étudiant, classe, enseignant
+partagé entre A et B, demande d'accès, scolarité, publication, rectification, examens, direction, caisse, Université B, autre promotion,
+correction, bulletin et inscription. Les écritures sont relues sur le serveur.
+
+### Les six scénarios demandés
+
+| Scénario | Vérifications marquantes |
+|---|---|
+| 1. De la demande à l'espace | Deux paiements partiels ; le dernier est validé deux fois en même temps : une seule activation |
+| 2. Promotion, classe, copie | Import avec quota, copie versionnée, report au carnet sans double compte |
+| 3. A et B étanches | 29 collections, lecture et écriture ; fichiers ; écriture hors ligne après un changement d'établissement |
+| 4. Aucun double encaissement | Même référence, mauvaise devise, événement répété ou falsifié, avoirs bornés, numéros sans trou |
+| 5. Expiration | A en lecture seule, B inchangé, export gardé, réouverture après règlement |
+| 6. Migration | Deux passages, totaux comparés, restauration |
+
+### Incidents trouvés et corrigés pendant ces essais
+
+- iPhone : l'application se fermait à la demande du second facteur (adresse de retour absente). Corrigé, avec un test.
+- Téléphone : le propriétaire ne pouvait pas quitter la console. Corrigé, avec un test.
+- `Africa/Nouakchott` était absent de la base de fuseaux livrée : les heures suivaient Alger. Corrigé, avec un test.
+- La commande du propriétaire échouait sur émulateur avec un téléphone. Corrigée.
+- Ordinateur : le contenu des panneaux était serré au centre. Corrigé, avec un test.
+
+### Versions Release
+
+| Cible | Résultat |
+|---|---|
+| Web | ✅ aucune adresse locale ni compte fictif dans les fichiers |
+| APK, toutes architectures | ✅ 184 Mo, clé de test ; jamais lancé, pour ne pas joindre la production |
+| iPhone signé | ⛔ aucun certificat Apple |
+
+### Non mesuré
+
+- Recherche par le sens (e5) sur le nouveau jeu de rejet : le modèle de 123 Mo n'est plus sur ce Mac.
+- Téléphones réels, lecteurs d'écran, fenêtres du système.
+
+---
+
 ## Session du 24 décembre 2026 — refonte Glass, règles métier, recherche
 
 Mac Apple Silicon M5 16 Go, Flutter 3.50.0, Xcode 27.3, émulateurs Firebase locaux, comptes fictifs.
