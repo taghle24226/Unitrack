@@ -28,7 +28,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver tool
       # Les « infos » restantes signalent le futur paquet material_ui.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
@@ -113,3 +113,48 @@ jobs:
           name: unitrack-web
           path: build/web
           retention-days: 7
+
+  parcours:
+    name: Parcours complet dans Chrome
+    needs: [qualite, regles]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase_tests/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: npm ci
+        working-directory: firebase_tests
+      # Émulateurs locaux et comptes fictifs : la production n'est pas jointe.
+      - name: Émulateurs Firebase et données fictives
+        working-directory: firebase_tests
+        run: |
+          nohup npm run emulateurs > emulateurs.log 2>&1 &
+          timeout 180 bash -c 'until grep -q "All emulators ready" emulateurs.log; do sleep 2; done'
+          npm run demo
+      - name: Parcours des trois rôles
+        run: |
+          "$CHROMEWEBDRIVER/chromedriver" --port=4444 &
+          CAPTURES=build/captures flutter drive -d web-server --browser-name chrome --headless \
+            --driver test_driver/integration_test.dart --target integration_test/parcours_test.dart \
+            --dart-define=USE_FIREBASE_EMULATORS=true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-parcours
+          path: build/captures
+          retention-days: 7
+          if-no-files-found: ignore
