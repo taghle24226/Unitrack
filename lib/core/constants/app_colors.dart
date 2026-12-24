@@ -7,6 +7,7 @@ class AppColors {
   static const Color indigo = Color(0xFF4F5BD5);
   static const Color sarcelle = Color(0xFF0E7C74);
   static const Color violet = Color(0xFF7A4FC7);
+  static const Color ardoise = Color(0xFF2B3A55);
 
   // === Couleurs principales (identiques light/dark) ===
   static const Color primary = indigo;
@@ -58,6 +59,11 @@ class AppColors {
   );
   static const LinearGradient violetGradient = LinearGradient(
     colors: [Color(0xFF7A4FC7), Color(0xFF5B4FCB)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+  static const LinearGradient ardoiseGradient = LinearGradient(
+    colors: [Color(0xFF2B3A55), Color(0xFF3D4F73)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -134,7 +140,7 @@ extension ThemeColors on BuildContext {
 }
 
 /// Identité d'un espace : indigo étudiant, sarcelle enseignant, violet
-/// scolarité.
+/// scolarité, ardoise pour la console du propriétaire.
 class AccentRole extends ThemeExtension<AccentRole> {
   final Color fond;
 
@@ -149,6 +155,8 @@ class AccentRole extends ThemeExtension<AccentRole> {
       AppColors.sarcelle, Color(0xFF5FD4C9), AppColors.tealGradient);
   static const violet = AccentRole._(
       AppColors.violet, Color(0xFFC4A6FF), AppColors.violetGradient);
+  static const ardoise = AccentRole._(
+      AppColors.ardoise, Color(0xFFB4C4E4), AppColors.ardoiseGradient);
 
   @override
   AccentRole copyWith() => this;

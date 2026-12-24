@@ -58,12 +58,20 @@ class PublicationService {
   @visibleForTesting
   Future<void> Function(int lot)? avantLot;
 
-  PublicationService(this._db);
+  /// Établissement ouvert.
+  final String institutionId;
+
+  PublicationService(this._db, this.institutionId);
+
+  CollectionReference<Map<String, dynamic>> _col(String nom) {
+    if (institutionId.isEmpty) throw StateError('Aucun établissement ouvert');
+    return _db.collection('institutions/$institutionId/$nom');
+  }
 
   static const tailleLot = 400;
 
   DocumentReference<Map<String, dynamic>> _dossier(String id) =>
-      _db.collection('publications').doc(id);
+      _col('publications').doc(id);
 
   DocumentReference<Map<String, dynamic>> _version(String id, int version) =>
       _dossier(id).collection('versions').doc('$version');
@@ -72,13 +80,14 @@ class PublicationService {
       _dossier(id).snapshots().map((d) =>
           d.data() == null ? null : PublicationModel.fromMap(d.data()!, d.id));
 
-  Stream<List<PublicationModel>> publications(String anneeUniv) => _db
-      .collection('publications')
-      .where('anneeUniv', isEqualTo: anneeUniv)
-      .snapshots()
-      .map((s) => [
-            for (final d in s.docs) PublicationModel.fromMap(d.data(), d.id),
-          ]);
+  Stream<List<PublicationModel>> publications(String anneeUniv) =>
+      _col('publications')
+          .where('anneeUniv', isEqualTo: anneeUniv)
+          .snapshots()
+          .map((s) => [
+                for (final d in s.docs)
+                  PublicationModel.fromMap(d.data(), d.id),
+              ]);
 
   Stream<List<VersionPublication>> historique(String id) =>
       _dossier(id).collection('versions').snapshots().map((s) => [
@@ -111,7 +120,7 @@ class PublicationService {
   }) async {
     if (resultats.isEmpty) throw ArgumentError.value(resultats, 'resultats');
     final id = PublicationModel.idPour(anneeUniv, semestre, promoId);
-    final jeton = _db.collection('publications').doc().id;
+    final jeton = _col('publications').doc().id;
     final raison = motif.trim();
 
     final (version, repriseAncienne) = await _db.runTransaction((tx) async {
@@ -193,9 +202,7 @@ class PublicationService {
       if (doc.data()?['jeton'] != jeton) throw const PublicationReprise();
       for (final r in resultats) {
         tx.set(
-            _db
-                .collection('resultats')
-                .doc('${anneeUniv}_${semestre}_${r.etudiantId}'),
+            _col('resultats').doc('${anneeUniv}_${semestre}_${r.etudiantId}'),
             donnees(r));
       }
       final fin = {

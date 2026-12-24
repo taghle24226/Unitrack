@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
@@ -12,6 +13,15 @@ abstract final class AppConfig {
   /// Ignoré en Release : une version publiée ne peut pas viser un émulateur.
   static const _emulateurs = bool.fromEnvironment('USE_FIREBASE_EMULATORS');
   static bool get emulateurs => _emulateurs && !kReleaseMode;
+
+  /// Adresse publique de l'application, pour les liens envoyés par message.
+  /// Sur le web, celle du site ouvert.
+  static const _adresse = String.fromEnvironment('ADRESSE_PUBLIQUE');
+  static String get adressePublique => _adresse.isNotEmpty
+      ? _adresse
+      : kIsWeb
+          ? Uri.base.origin
+          : '';
 
   /// La connexion Google exige des identifiants OAuth absents de la
   /// configuration Firebase actuelle : le bouton reste masqué sans eux.
@@ -50,13 +60,18 @@ abstract final class AppConfig {
     return null;
   }
 
+  /// Depuis l'émulateur Android, la machine hôte répond sur 10.0.2.2.
+  static String get hoteEmulateurs =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? '10.0.2.2'
+          : '127.0.0.1';
+
   static Future<void> brancherEmulateurs() async {
-    // Depuis l'émulateur Android, la machine hôte répond sur 10.0.2.2.
-    final hote = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? '10.0.2.2'
-        : '127.0.0.1';
+    final hote = hoteEmulateurs;
     await FirebaseAuth.instance.useAuthEmulator(hote, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(hote, 8080);
     await FirebaseStorage.instance.useStorageEmulator(hote, 9199);
+    FirebaseFunctions.instanceFor(region: 'europe-west1')
+        .useFunctionsEmulator(hote, 5001);
   }
 }

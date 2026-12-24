@@ -1,11 +1,15 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../l10n/langue.dart';
+import '../../services/auth_service.dart';
+import '../../services/backend.dart';
 import '../../services/unitrack_repository.dart';
 import '../constants/app_colors.dart';
+import '../l10n/langue.dart';
+import '../providers/firebase_providers.dart';
 import 'ui.dart';
 
 class FichierChoisi {
@@ -43,14 +47,42 @@ Future<FichierChoisi?> choisirFichier(BuildContext context) async {
   }
 }
 
-Future<void> ouvrirFichier(BuildContext context, String url) async {
-  final uri = Uri.tryParse(url);
+/// Adresse de lecture d'un fichier. Un chemin de stockage n'est pas public : le
+/// serveur vérifie le droit, puis remet un lien valable cinq minutes.
+Future<Uri> adresseFichier(Backend backend, String chemin) async {
+  if (chemin.startsWith('institutions/')) {
+    final r = await backend.appeler('fichier.ouvrir', {
+      'institutionId': chemin.split('/')[1],
+      'chemin': chemin,
+    });
+    return backend.lien('${r['billet']}');
+  }
+  final uri = Uri.parse(chemin);
   // Seules les adresses web sont ouvertes : le lien vient de la base.
-  final valide = uri != null && (uri.scheme == 'https' || uri.scheme == 'http');
+  if (uri.scheme != 'https' && uri.scheme != 'http') {
+    throw const FormatException('Adresse non prise en charge');
+  }
+  return uri;
+}
+
+/// Ouvre un fichier de l'établissement, ou un lien ajouté par un enseignant.
+Future<void> ouvrirFichier(BuildContext context, String chemin) => ouvrirLien(
+    context,
+    () => adresseFichier(
+        ProviderScope.containerOf(context, listen: false).read(backendProvider),
+        chemin));
+
+Future<void> ouvrirLien(
+    BuildContext context, Future<Uri> Function() adresse) async {
   var ouvert = false;
   try {
     ouvert =
-        valide && await launchUrl(uri, mode: LaunchMode.externalApplication);
+        await launchUrl(await adresse(), mode: LaunchMode.externalApplication);
+  } on RefusBackend catch (e) {
+    if (context.mounted) {
+      afficherMessage(context, messageErreur(e), erreur: true);
+    }
+    return;
   } catch (_) {}
   if (!ouvert && context.mounted) {
     afficherMessage(context, t('Impossible d\'ouvrir ce fichier.'),

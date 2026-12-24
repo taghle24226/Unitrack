@@ -1,3 +1,6 @@
+import 'package:timezone/timezone.dart' as tz;
+
+import '../models/calendrier_model.dart';
 import '../models/devoir_model.dart';
 import '../models/rendu_model.dart';
 import '../models/seance.dart';
@@ -17,21 +20,33 @@ class SeancePrevue {
 abstract final class Agenda {
   static DateTime _a(DateTime jour, String heure) {
     final hm = heure.split(':');
-    return DateTime(jour.year, jour.month, jour.day, int.tryParse(hm[0]) ?? 0,
-        hm.length > 1 ? int.tryParse(hm[1]) ?? 0 : 0);
+    final h = int.tryParse(hm[0]) ?? 0;
+    final m = hm.length > 1 ? int.tryParse(hm[1]) ?? 0 : 0;
+    // À l'heure de l'établissement quand [jour] y est exprimé.
+    return jour is tz.TZDateTime
+        ? tz.TZDateTime(jour.location, jour.year, jour.month, jour.day, h, m)
+        : DateTime(jour.year, jour.month, jour.day, h, m);
   }
 
-  static List<SeancePrevue> seances(Semaine semaine, DateTime jour) => [
-        for (final s in semaine[jour.weekday - 1] ?? const <Seance>[])
-          SeancePrevue(s, _a(jour, s.heure), _a(jour, s.fin)),
+  /// Aucune séance un jour férié du [calendrier].
+  static List<SeancePrevue> seances(Semaine semaine, DateTime jour,
+          [CalendrierUniversitaire? calendrier]) =>
+      [
+        if (calendrier?.ferie(jour) == null)
+          for (final s in semaine[jour.weekday - 1] ?? const <Seance>[])
+            SeancePrevue(s, _a(jour, s.heure), _a(jour, s.fin)),
       ];
 
   /// Séance en cours, ou la suivante dans les sept jours.
-  static SeancePrevue? prochaine(Semaine semaine, DateTime maintenant) {
-    for (var j = 0; j <= 7; j++) {
-      final jour =
-          DateTime(maintenant.year, maintenant.month, maintenant.day + j);
-      for (final s in seances(semaine, jour)) {
+  /// Avec un [calendrier], on regarde plus loin : une semaine peut être fériée.
+  static SeancePrevue? prochaine(Semaine semaine, DateTime maintenant,
+      [CalendrierUniversitaire? calendrier]) {
+    final ici = calendrier?.aHeureLocale(maintenant) ?? maintenant;
+    for (var j = 0; j <= (calendrier == null ? 7 : 28); j++) {
+      final jour = ici is tz.TZDateTime
+          ? tz.TZDateTime(ici.location, ici.year, ici.month, ici.day + j)
+          : DateTime(ici.year, ici.month, ici.day + j);
+      for (final s in seances(semaine, jour, calendrier)) {
         if (s.fin.isAfter(maintenant)) return s;
       }
     }
@@ -39,14 +54,20 @@ abstract final class Agenda {
   }
 
   /// Devoirs qui attendent encore un rendu, le plus urgent d'abord. Un devoir
-  /// en retard reste visible une semaine.
+  /// en retard reste visible une semaine, un travail retourné par l'enseignant
+  /// jusqu'à sa nouvelle version.
   static List<DevoirModel> aRendre(Iterable<DevoirModel> devoirs,
       Iterable<RenduModel> rendus, DateTime maintenant) {
-    final faits = {for (final r in rendus) r.devoirId};
+    final faits = <String>{}, retournes = <String>{};
+    for (final r in rendus) {
+      (r.statut == StatutRendu.aReprendre ? retournes : faits).add(r.devoirId);
+    }
     final limite = maintenant.subtract(const Duration(days: 7));
     return [
       for (final d in devoirs)
-        if (!faits.contains(d.id) && d.deadline.isAfter(limite)) d,
+        if (!faits.contains(d.id) &&
+            (retournes.contains(d.id) || d.deadline.isAfter(limite)))
+          d,
     ]..sort((a, b) => a.deadline.compareTo(b.deadline));
   }
 

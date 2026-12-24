@@ -1,7 +1,7 @@
-import '../models/config_calcul_model.dart';
-import '../models/note_model.dart';
-import '../models/matiere_model.dart';
 import '../models/absence_model.dart';
+import '../models/config_calcul_model.dart';
+import '../models/matiere_model.dart';
+import '../models/note_model.dart';
 import '../models/parse.dart';
 import '../models/resultat_model.dart';
 

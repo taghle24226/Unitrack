@@ -3,16 +3,22 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/providers/session_provider.dart';
+import '../../models/etablissement_model.dart';
 import '../../models/promo.dart';
 import '../../models/user_model.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
 import '../l10n/langue.dart';
+import '../providers/donnees_providers.dart';
+import '../providers/navigation_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/recherche_provider.dart';
 import '../router.dart';
+import '../theme/app_theme.dart';
+import '../utils/libelles.dart';
 import 'dashboard_widgets.dart';
 import 'marque.dart';
+import 'ui.dart';
 import 'verre.dart';
 
 /// Téléphone : barre flottante. Tablette : rail. Grand écran : panneau latéral.
@@ -41,14 +47,20 @@ class Destination {
   /// Libellé de la barre du téléphone, où la place manque.
   final String? court;
 
+  /// Intertitre du panneau latéral, au-dessus de cette entrée.
+  final String? groupe;
+
   const Destination(this.icone, this.label, this.route,
-      {this.principale = false, this.court});
+      {this.principale = false, this.court, this.groupe});
 }
 
-/// Destinations d'un espace. L'[assistant] disparaît s'il est désactivé dans les
-/// paramètres.
-List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
-    switch (role) {
+/// Destinations de l'espace ouvert. L'[assistant] disparaît s'il est désactivé
+/// dans les paramètres, et [frais] si l'établissement ne les suit pas ici.
+///
+/// Dans l'administration, chacun ne voit que ce que ses droits ouvrent.
+List<Destination> destinationsDe(UserModel user,
+        {bool assistant = true, bool frais = false}) =>
+    switch (user.role) {
       UserRole.etudiant => [
           Destination(
               Icons.home_rounded, t('Accueil'), AppRoutes.dashboardEtudiant,
@@ -56,8 +68,10 @@ List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
           Destination(
               Icons.today_rounded, t('Aujourd\'hui'), AppRoutes.aujourdhui),
           Destination(
-              Icons.menu_book_rounded, t('Mes matières'), AppRoutes.matieres,
-              principale: true, court: t('Matières')),
+              Icons.groups_rounded, t('Mes classes'), AppRoutes.classesEtudiant,
+              principale: true, court: t('Classes')),
+          Destination(
+              Icons.menu_book_rounded, t('Mes matières'), AppRoutes.matieres),
           Destination(
               Icons.assignment_rounded, t('Mes devoirs'), AppRoutes.devoirs,
               principale: true, court: t('Devoirs')),
@@ -71,6 +85,8 @@ List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
               Icons.event_busy_rounded, t('Mes absences'), AppRoutes.absences),
           Destination(Icons.workspace_premium_rounded, t('Bulletin'),
               AppRoutes.bulletin),
+          Destination(Icons.folder_shared_rounded, t('Mes démarches'),
+              AppRoutes.demarches),
           Destination(Icons.flag_rounded, t('Objectifs et simulation'),
               AppRoutes.prediction),
           Destination(
@@ -88,9 +104,11 @@ List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
           Destination(Icons.calendar_month_rounded, t('Mon planning'),
               AppRoutes.edtEnseignant,
               principale: true, court: t('Planning')),
+          Destination(Icons.groups_rounded, t('Mes classes'),
+              AppRoutes.classesEnseignant,
+              principale: true, court: t('Classes')),
           Destination(Icons.menu_book_rounded, t('Mes cours'),
-              AppRoutes.coursEnseignant,
-              principale: true, court: t('Cours')),
+              AppRoutes.coursEnseignant),
           Destination(Icons.rate_review_rounded, t('Rendus'), AppRoutes.rendus,
               principale: true),
           Destination(Icons.edit_note_rounded, t('Saisir les notes'),
@@ -103,30 +121,95 @@ List<Destination> destinationsDe(UserRole role, {bool assistant = true}) =>
               Icons.person_rounded, t('Profil'), AppRoutes.profilEnseignant,
               principale: true),
         ],
-      UserRole.scolarite => [
-          Destination(
-              Icons.home_rounded, t('Accueil'), AppRoutes.dashboardScolarite,
-              principale: true),
-          Destination(
-              Icons.people_alt_rounded, t('Comptes'), AppRoutes.utilisateurs,
-              principale: true),
-          Destination(Icons.calendar_view_week_rounded, t('Plannings'),
-              AppRoutes.publierEdt,
-              principale: true),
-          Destination(Icons.workspace_premium_rounded, t('Résultats'),
-              AppRoutes.publierResultats,
-              principale: true),
-          Destination(
-              Icons.stars_rounded, t('Modules et crédits'), AppRoutes.credits),
-          Destination(
-              Icons.tune_rounded, t('Barème et poids'), AppRoutes.configCalcul),
-          Destination(Icons.analytics_rounded, t('Statistiques'),
-              AppRoutes.statistiques),
-          Destination(
-              Icons.person_rounded, t('Profil'), AppRoutes.profilScolarite,
-              principale: true),
-        ],
+      UserRole.scolarite => _administration(user, frais),
     };
+
+/// La barre du téléphone montre l'accueil, le profil et les trois premières
+/// pages ouvertes à la personne ; les autres sont dans les raccourcis.
+List<Destination> _administration(UserModel user, bool frais) {
+  final pages = [
+    Destination(
+        Icons.school_rounded, t('Étudiants'), AppRoutes.etudiantsScolarite,
+        groupe: t('Scolarité')),
+    Destination(
+        Icons.how_to_reg_rounded, t('Candidatures'), AppRoutes.candidatures),
+    Destination(Icons.workspace_premium_rounded, t('Résultats'),
+        AppRoutes.publierResultats),
+    Destination(Icons.description_rounded, t('Documents'), AppRoutes.documents),
+    Destination(
+        Icons.feedback_rounded, t('Réclamations'), AppRoutes.reclamations),
+    Destination(
+        Icons.calendar_view_week_rounded, t('Plannings'), AppRoutes.publierEdt,
+        groupe: t('Pédagogie')),
+    Destination(
+        Icons.stars_rounded, t('Modules et crédits'), AppRoutes.credits),
+    Destination(Icons.groups_rounded, t('Classes'), AppRoutes.classesScolarite),
+    Destination(
+        Icons.tune_rounded, t('Barème et poids'), AppRoutes.configCalcul),
+    if (frais)
+      Destination(
+          Icons.payments_rounded, t('Frais de scolarité'), AppRoutes.frais,
+          groupe: t('Finances')),
+    Destination(
+        Icons.analytics_rounded, t('Statistiques'), AppRoutes.statistiques,
+        groupe: t('Établissement')),
+    Destination(
+        Icons.people_alt_rounded, t('Équipe et accès'), AppRoutes.utilisateurs,
+        court: t('Équipe')),
+    Destination(Icons.account_tree_rounded, t('Campus et formations'),
+        AppRoutes.structure),
+    Destination(Icons.domain_rounded, t('Réglages'), AppRoutes.parametres),
+    Destination(
+        Icons.receipt_long_rounded, t('Abonnement'), AppRoutes.abonnement),
+    Destination(
+        Icons.support_agent_rounded, t('Assistance'), AppRoutes.assistance),
+    Destination(Icons.download_rounded, t('Exporter'), AppRoutes.export),
+  ];
+  final ouvertes = <Destination>[];
+  String? groupe, affiche;
+  for (final d in pages) {
+    groupe = d.groupe ?? groupe;
+    if (!peutOuvrir(user, d.route)) continue;
+    ouvertes.add(Destination(d.icone, d.label, d.route,
+        court: d.court,
+        principale: ouvertes.length < 3,
+        groupe: groupe == affiche ? null : groupe));
+    affiche = groupe;
+  }
+  return [
+    Destination(Icons.home_rounded, t('Accueil'), AppRoutes.dashboardScolarite,
+        principale: true),
+    ...ouvertes,
+    Destination(Icons.person_rounded, t('Profil'), AppRoutes.profilScolarite,
+        principale: true),
+  ];
+}
+
+/// Console du propriétaire : six groupes, distincts des établissements.
+List<Destination> destinationsConsole(UserModel user) => [
+      for (final d in _console())
+        if (peutConsole(user, d.route)) d,
+    ];
+
+List<Destination> _console() => [
+      Destination(
+          Icons.space_dashboard_rounded, t('Vue générale'), AppRoutes.console,
+          principale: true, court: t('Vue')),
+      Destination(Icons.apartment_rounded, t('Établissements'),
+          AppRoutes.consoleEtablissements,
+          principale: true, court: t('Clients')),
+      Destination(Icons.handshake_rounded, t('Offres et contrats'),
+          AppRoutes.consoleOffres,
+          principale: true, court: t('Offres')),
+      Destination(Icons.receipt_long_rounded, t('Facturation'),
+          AppRoutes.consoleFacturation,
+          principale: true, court: t('Factures')),
+      Destination(Icons.support_agent_rounded, t('Assistance'),
+          AppRoutes.consoleAssistance,
+          principale: true),
+      Destination(Icons.policy_rounded, t('Paramètres et audit'),
+          AppRoutes.consoleParametres),
+    ];
 
 /// Destination affichée : la plus précise dont l'adresse contient [chemin].
 String? destinationActive(List<Destination> liste, String chemin) {
@@ -237,10 +320,14 @@ class CadreNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider).valueOrNull;
     final routeur = ref.watch(routerProvider);
-    final pret = user != null &&
-        user.compteValide &&
+    if (user == null) return child;
+    final dansEspace = user.institutionId.isNotEmpty &&
         (user.role != UserRole.etudiant || Promo.de(user) != null);
-    if (!pret) return child;
+    if (!dansEspace && user.plateforme.isEmpty) return child;
+    final reduite = ref.watch(navigationReduiteProvider);
+    final etab = ref.watch(etablissementProvider).valueOrNull;
+    final assistant =
+        ref.watch(experimentalProvider.select((e) => e.assistant));
     final suivi = ref.watch(suiviEcransProvider);
     return ListenableBuilder(
       listenable:
@@ -248,26 +335,71 @@ class CadreNavigation extends ConsumerWidget {
       builder: (context, _) {
         final config = routeur.routerDelegate.currentConfiguration;
         final chemin = config.isEmpty ? '' : config.last.matchedLocation;
-        final liste = destinationsDe(user.role,
-            assistant:
-                ref.watch(experimentalProvider.select((e) => e.assistant)));
-        final active = destinationActive([...liste, ..._communes()], chemin);
+        final console = chemin == AppRoutes.console ||
+            chemin.startsWith('${AppRoutes.console}/');
+        // Choix de l'établissement, invitation, demande d'offre : pages sans
+        // espace, donc sans sa navigation.
+        if (console ? user.plateforme.isEmpty : !dansEspace || _seule(chemin)) {
+          return child;
+        }
+        final liste = console
+            ? destinationsConsole(user)
+            : destinationsDe(user,
+                assistant: assistant, frais: etab?.fraisActifs ?? false);
+        final communes = _communes(console: console);
+        final active = destinationActive([...liste, ...communes], chemin);
         void aller(String route) => _aller(ref, liste, route, chemin);
-        return switch (FormatEcran.de(context)) {
-          FormatEcran.telephone =>
-            _telephone(context, liste, chemin, suivi.panneaux.value > 0, aller),
-          FormatEcran.tablette =>
-            _cote(_Rail(liste: liste, active: active, aller: aller), child),
-          FormatEcran.large => _cote(
+        final contenu = console || etab == null
+            ? child
+            : _SelonAcces(etab: etab, user: user, chemin: chemin, child: child);
+        final cadre = switch (FormatEcran.de(context)) {
+          FormatEcran.telephone => _telephone(
+              context, contenu, liste, chemin, suivi.panneaux.value > 0, aller),
+          FormatEcran.large when !reduite => _cote(
+              264,
               _PanneauLateral(
-                  user: user, liste: liste, active: active, aller: aller),
-              child),
+                  user: user,
+                  console: console,
+                  liste: liste,
+                  communes: communes,
+                  active: active,
+                  aller: aller),
+              _avecFil(liste, active, chemin, contenu, aller)),
+          final format => _cote(
+              88,
+              _Rail(
+                  liste: liste,
+                  communes: communes,
+                  active: active,
+                  aller: aller,
+                  deployer: format == FormatEcran.large),
+              format == FormatEcran.large
+                  ? _avecFil(liste, active, chemin, contenu, aller)
+                  : contenu),
         };
+        if (!console) return cadre;
+        final theme = Theme.of(context);
+        return Theme(
+          data: AppTheme.theme(theme.brightness,
+              accent: AccentRole.ardoise,
+              contraste: MediaQuery.highContrastOf(context)),
+          child: cadre,
+        );
       },
     );
   }
 
-  Widget _cote(Widget navigation, Widget contenu) => Row(children: [
+  static bool _seule(String chemin) =>
+      chemin == AppRoutes.etablissements ||
+      chemin == AppRoutes.rejoindre ||
+      chemin == AppRoutes.splash ||
+      chemin.startsWith('/invitation') ||
+      chemin.startsWith('/offres') ||
+      chemin == AppRoutes.candidature ||
+      chemin == AppRoutes.verifier;
+
+  Widget _cote(double largeur, Widget navigation, Widget contenu) =>
+      Row(children: [
         navigation,
         // Le bord intérieur n'a plus d'encoche.
         Expanded(
@@ -276,14 +408,33 @@ class CadreNavigation extends ConsumerWidget {
               context: context,
               removeLeft: Directionality.of(context) == TextDirection.ltr,
               removeRight: Directionality.of(context) == TextDirection.rtl,
-              child: contenu,
+              child: LargeurNavigation(largeur: largeur, child: contenu),
             ),
           ),
         ),
       ]);
 
-  Widget _telephone(BuildContext context, List<Destination> liste,
-      String chemin, bool panneau, void Function(String) aller) {
+  /// Fil d'Ariane, seulement sur une page ouverte depuis une autre.
+  Widget _avecFil(List<Destination> liste, String? active, String chemin,
+      Widget contenu, void Function(String) aller) {
+    final parent = liste.where((d) => d.route == active).firstOrNull;
+    final detail = parent != null &&
+        parent.route != chemin &&
+        parent.route != liste.first.route;
+    return Column(children: [
+      if (detail)
+        _FilAriane(accueil: liste.first, parent: parent, aller: aller),
+      Expanded(child: contenu),
+    ]);
+  }
+
+  Widget _telephone(
+      BuildContext context,
+      Widget contenu,
+      List<Destination> liste,
+      String chemin,
+      bool panneau,
+      void Function(String) aller) {
     final onglets = liste.where((d) => d.principale).toList();
     final clavier = MediaQuery.viewInsetsOf(context).bottom > 0;
     final surOnglet = onglets.any((d) => d.route == chemin);
@@ -303,7 +454,7 @@ class CadreNavigation extends ConsumerWidget {
                 // Le bouton flottant et les messages suivent cette marge-ci.
                 viewPadding: media.viewPadding.copyWith(bottom: reserve),
               ),
-        child: child,
+        child: contenu,
       ),
       PositionedDirectional(
         start: 16,
@@ -405,17 +556,143 @@ class BarreFlottante extends StatelessWidget {
 
 /// Pages de tous les espaces, atteintes par l'en-tête et le profil sur
 /// téléphone.
-List<Destination> _communes() => [
-      Destination(Icons.notifications_rounded, t('Notifications'),
-          AppRoutes.notifications),
+List<Destination> _communes({required bool console}) => [
+      if (console)
+        Destination(Icons.swap_horiz_rounded, t('Mes établissements'),
+            AppRoutes.etablissements)
+      else
+        Destination(Icons.notifications_rounded, t('Notifications'),
+            AppRoutes.notifications),
       Destination(Icons.settings_rounded, t('Paramètres'), AppRoutes.settings),
     ];
 
+class _FilAriane extends StatelessWidget {
+  final Destination accueil, parent;
+  final void Function(String) aller;
+  const _FilAriane(
+      {required this.accueil, required this.parent, required this.aller});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 0),
+            child: Row(children: [
+              for (final d in [accueil, parent]) ...[
+                TextButton(
+                    onPressed: () => aller(d.route), child: Text(d.label)),
+                Icon(Icons.chevron_right_rounded,
+                    size: 16, color: context.textHintColor),
+              ],
+              Text(t('Détail'),
+                  style: TextStyle(
+                      fontSize: 13, color: context.textSecondaryColor)),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Explique un espace fermé ou en lecture seule. Le motif commercial n'est
+/// donné qu'aux responsables de l'abonnement.
+class _SelonAcces extends ConsumerWidget {
+  final Etablissement etab;
+  final UserModel user;
+  final String chemin;
+  final Widget child;
+  const _SelonAcces(
+      {required this.etab,
+      required this.user,
+      required this.chemin,
+      required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final responsable =
+        user.role == UserRole.scolarite && user.peut('abonnement.gerer');
+    if (etab.ferme) {
+      final libre = chemin == AppRoutes.settings ||
+          (responsable &&
+              (chemin == AppRoutes.abonnement ||
+                  chemin == AppRoutes.assistance));
+      if (libre) return child;
+      final routeur = ref.read(routerProvider);
+      return Material(
+        color: Colors.transparent,
+        child: EtatVide(
+          icone: Icons.lock_clock_rounded,
+          titre: t('« {nom} » est fermé pour le moment', {'nom': etab.nom}),
+          message: responsable
+              ? t('Consultez votre abonnement ou contactez l\'assistance.')
+              : t('Vos données sont conservées. Contactez votre administration.'),
+          action: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (responsable)
+                FilledButton(
+                  onPressed: () => routeur.go(AppRoutes.abonnement),
+                  child: Text(t('Voir l\'abonnement')),
+                ),
+              OutlinedButton(
+                onPressed: () => routeur.go(AppRoutes.etablissements),
+                child: Text(t('Mes établissements')),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (!etab.lectureSeule) return child;
+    return Column(children: [
+      Material(
+        color: AppColors.warning.withAlpha(context.isDark ? 60 : 40),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(children: [
+              Icon(Icons.lock_outline_rounded,
+                  size: 18, color: context.encre(AppColors.warning)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                    responsable
+                        ? t(
+                            'Espace en lecture seule. Consultez votre abonnement.')
+                        : t(
+                            'Espace en lecture seule. Contactez votre administration.'),
+                    style: TextStyle(
+                        fontSize: 13, color: context.textPrimaryColor)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+      Expanded(
+        child: MediaQuery.removePadding(
+            context: context, removeTop: true, child: child),
+      ),
+    ]);
+  }
+}
+
 class _Rail extends ConsumerWidget {
-  final List<Destination> liste;
+  final List<Destination> liste, communes;
   final String? active;
   final void Function(String) aller;
-  const _Rail({required this.liste, required this.active, required this.aller});
+
+  /// Propose de rouvrir le panneau complet.
+  final bool deployer;
+  const _Rail(
+      {required this.liste,
+      required this.communes,
+      required this.active,
+      required this.aller,
+      required this.deployer});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _FondLateral(
@@ -424,11 +701,12 @@ class _Rail extends ConsumerWidget {
           const SizedBox(height: 12),
           const LogoUniTrack.compact(taille: 40),
           const SizedBox(height: 8),
+          if (deployer) const _BoutonReduire(),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               children: [
-                for (final d in [...liste, ..._communes()])
+                for (final d in [...liste, ...communes])
                   _EntreeRail(d,
                       actif: d.route == active, onTap: () => aller(d.route)),
               ],
@@ -492,12 +770,15 @@ class _EntreeRail extends StatelessWidget {
 
 class _PanneauLateral extends ConsumerWidget {
   final UserModel user;
-  final List<Destination> liste;
+  final bool console;
+  final List<Destination> liste, communes;
   final String? active;
   final void Function(String) aller;
   const _PanneauLateral(
       {required this.user,
+      required this.console,
       required this.liste,
+      required this.communes,
       required this.active,
       required this.aller});
 
@@ -510,7 +791,7 @@ class _PanneauLateral extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 8, 12),
             child: Row(children: [
               const LogoUniTrack.compact(taille: 40),
               const SizedBox(width: 12),
@@ -532,7 +813,24 @@ class _PanneauLateral extends ConsumerWidget {
                   ],
                 ),
               ),
+              const _BoutonReduire(),
             ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: console
+                ? _Espace(
+                    titre: t('Console du propriétaire'),
+                    detail: t('Tous les établissements'),
+                    onTap: () => aller(AppRoutes.etablissements))
+                : _Espace(
+                    titre: ref.watch(etablissementProvider
+                        .select((e) => e.valueOrNull?.nom ?? '…')),
+                    detail: [
+                      ref.watch(anneeEnCoursProvider),
+                      libellesRoles(user.roles),
+                    ].join(' · '),
+                    onTap: () => aller(AppRoutes.etablissements)),
           ),
           Expanded(
             child: ListView(
@@ -540,14 +838,24 @@ class _PanneauLateral extends ConsumerWidget {
               children: [
                 for (final d in [
                   ...liste,
-                  ..._communes(),
-                ])
+                  ...communes,
+                ]) ...[
+                  if (d.groupe != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+                      child: Text(d.groupe!,
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: context.textHintColor)),
+                    ),
                   _EntreePanneau(
                     d,
                     actif: d.route == active,
                     compteur: d.route == AppRoutes.notifications ? nonLues : 0,
                     onTap: () => aller(d.route),
                   ),
+                ],
               ],
             ),
           ),
@@ -563,6 +871,74 @@ class _PanneauLateral extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _BoutonReduire extends ConsumerWidget {
+  const _BoutonReduire();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reduite = ref.watch(navigationReduiteProvider);
+    return IconButton(
+      tooltip: reduite ? t('Agrandir le menu') : t('Réduire le menu'),
+      onPressed: () => ref.read(navigationReduiteProvider.notifier).basculer(),
+      icon: Icon(reduite ? Icons.menu_rounded : Icons.menu_open_rounded,
+          size: 20, color: context.textSecondaryColor),
+    );
+  }
+}
+
+/// Établissement ouvert, année et rôle : toujours visibles. Un appui en change.
+class _Espace extends StatelessWidget {
+  final String titre, detail;
+  final VoidCallback onTap;
+  const _Espace(
+      {required this.titre, required this.detail, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        hint: t('Changer d\'établissement'),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: context.accent.withAlpha(context.isDark ? 34 : 16),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titre,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 13,
+                            height: 1.25,
+                            fontWeight: FontWeight.w700,
+                            color: context.textPrimaryColor)),
+                    const SizedBox(height: 2),
+                    Text(detail,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.3,
+                            color: context.textSecondaryColor)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.unfold_more_rounded,
+                  size: 18, color: context.textSecondaryColor),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _EntreePanneau extends StatelessWidget {

@@ -18,12 +18,16 @@ class BoutonExportCalendrier extends ConsumerWidget {
 
   String? _contenu(WidgetRef ref) {
     final maintenant = ref.read(horlogeProvider)();
+    final calendrier = ref.read(calendrierProvider);
+    final etablissement = ref.read(institutionIdProvider);
     if (enseignant) {
       final edts = ref.read(tousLesEdtProvider).valueOrNull;
       final matieres = ref.read(matieresEnseignantProvider).valueOrNull;
       if (edts == null || matieres == null) return null;
       return IcsService.generer(
         maintenant: maintenant,
+        calendrier: calendrier,
+        etablissement: etablissement,
         edts: {for (final e in edts) e.id: e},
         matieres: {for (final m in matieres) m.id},
       );
@@ -33,6 +37,8 @@ class BoutonExportCalendrier extends ConsumerWidget {
     if (!edt.hasValue || devoirs == null) return null;
     return IcsService.generer(
       maintenant: maintenant,
+      calendrier: calendrier,
+      etablissement: etablissement,
       edts: {if (edt.value case final e?) e.id: e},
       devoirs: devoirs,
       nomsMatieres: {
@@ -72,6 +78,7 @@ class BoutonExportCalendrier extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(calendrierProvider);
     // Garde les données chargées tant que le bouton est visible.
     if (enseignant) {
       ref.watch(tousLesEdtProvider);

@@ -5,8 +5,32 @@ class AppRoutes {
   static const login = '/';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
-  static const compteEnAttente = '/compte-en-attente';
-  static const completerProfil = '/completer-profil';
+
+  /// Étudiant dont l'établissement n'a pas encore fixé la promotion.
+  static const sansPromotion = '/sans-promotion';
+
+  /// Mes établissements : en changer, en rejoindre un.
+  static const etablissements = '/etablissements';
+  static const rejoindre = '/rejoindre';
+
+  // Pages ouvertes à tous, sans compte.
+  static const invitation = '/invitation/:jeton';
+  static const offres = '/offres';
+  static const suiviDemande = '/offres/suivi';
+  static const candidature = '/candidature';
+  static const verifier = '/verifier';
+
+  // Console du propriétaire.
+  static const console = '/platform';
+  static const consoleEtablissements = '/platform/etablissements';
+  static const consoleEtablissement = '/platform/etablissements/:id';
+  static const consoleOffres = '/platform/offres';
+  static const consoleDemande = '/platform/offres/demandes/:id';
+  static const consoleFacturation = '/platform/facturation';
+  static const consoleFacture = '/platform/facturation/:id';
+  static const consoleAssistance = '/platform/assistance';
+  static const consoleTicket = '/platform/assistance/:inst/:id';
+  static const consoleParametres = '/platform/parametres';
 
   static const dashboardEtudiant = '/etudiant/dashboard';
   static const dashboardEnseignant = '/enseignant/dashboard';
@@ -54,6 +78,23 @@ class AppRoutes {
   static const publierEdt = '/scolarite/edt';
   static const utilisateurs = '/scolarite/utilisateurs';
   static const statistiques = '/scolarite/statistiques';
+
+  static const etudiantsScolarite = '/scolarite/etudiants';
+  static const candidatures = '/scolarite/candidatures';
+  static const structure = '/scolarite/structure';
+  static const classesScolarite = '/scolarite/classes';
+  static const documents = '/scolarite/documents';
+  static const reclamations = '/scolarite/reclamations';
+  static const frais = '/scolarite/frais';
+  static const parametres = '/scolarite/parametres';
+  static const demarrage = '/scolarite/demarrage';
+  static const abonnement = '/scolarite/abonnement';
+  static const assistance = '/scolarite/assistance';
+  static const export = '/scolarite/export';
+
+  static const classesEtudiant = '/etudiant/classes';
+  static const classesEnseignant = '/enseignant/classes';
+  static const demarches = '/etudiant/demarches';
 
   static const profil = '/etudiant/profil';
   static const profilEnseignant = '/enseignant/profil';

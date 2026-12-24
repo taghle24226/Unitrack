@@ -1,36 +1,16 @@
 import '../core/l10n/langue.dart';
+import 'calendrier_model.dart';
 import 'user_model.dart';
 
 /// Une promotion : une filière (« RSS ») à un niveau donné (« L2 »).
+///
+/// Le catalogue appartient à chaque établissement : le même code peut exister
+/// dans deux universités sans qu'elles aient rien en commun.
 class Promo {
   final String filiere;
   final String niveau;
 
   const Promo(this.filiere, this.niveau);
-
-  static const filieresLicence = [
-    'RSS - Réseau Système Sécurité',
-    'DSI - Développement Système Informatique',
-    'DWM - Développement Web Multimédia',
-  ];
-
-  static const filieresMaster = [
-    'CB - Cybersécurité',
-    'IA - Intelligence Artificielle',
-  ];
-
-  static const niveauxLicence = ['L1', 'L2', 'L3'];
-  static const niveauxMaster = ['M1', 'M2'];
-  static const niveaux = [...niveauxLicence, ...niveauxMaster];
-
-  static List<String> filieresPour(String niveau) =>
-      niveauxMaster.contains(niveau) ? filieresMaster : filieresLicence;
-
-  /// Toutes les promotions ouvertes à l'inscription.
-  static final List<Promo> toutes = [
-    for (final n in niveaux)
-      for (final f in filieresPour(n)) Promo(codeFiliere(f), n),
-  ];
 
   /// « RSS - Réseau Système Sécurité » → « RSS ».
   static String codeFiliere(String filiere) =>
@@ -38,7 +18,7 @@ class Promo {
 
   /// `null` si l'étudiant n'a pas encore renseigné sa filière et son niveau.
   static Promo? de(UserModel? user) {
-    if (user == null || user.role != UserRole.etudiant) return null;
+    if (user == null || !user.estEtudiant) return null;
     final code = codeFiliere(user.filiere);
     if (code.isEmpty || user.niveau.isEmpty) return null;
     return Promo(code, user.niveau);
@@ -73,20 +53,14 @@ abstract final class Semestre {
         _ => code,
       };
 
-  /// L'année universitaire commence en septembre : « 2025-2026 ».
-  static String anneeUniversitaire(DateTime date) {
-    final debut = date.month >= 9 ? date.year : date.year - 1;
-    return '$debut-${debut + 1}';
-  }
+  /// « 2025-2026 », d'après le calendrier de l'établissement.
+  static String anneeUniversitaire(DateTime date,
+          [CalendrierUniversitaire c = const CalendrierUniversitaire()]) =>
+      c.anneeUniversitaire(date);
 
   /// Année précédente : « 2025-2026 » → « 2024-2025 ».
   static String anneePrecedente(String annee) {
     final debut = int.parse(annee.split('-').first) - 1;
     return '$debut-${debut + 1}';
   }
-
-  /// Semestre en cours d'après le calendrier : S1 de septembre à janvier, S2
-  /// de février à août. Sert uniquement à choisir l'onglet affiché en premier.
-  static String enCours(DateTime date) =>
-      date.month >= 9 || date.month == 1 ? 'S1' : 'S2';
 }

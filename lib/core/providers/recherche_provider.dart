@@ -11,6 +11,7 @@ import '../../models/cours_model.dart';
 import '../../models/devoir_model.dart';
 import '../../models/matiere_model.dart';
 import '../../models/user_model.dart';
+import '../../services/backend.dart';
 import '../../services/recherche/encodeur.dart';
 import '../../services/recherche/index_hybride.dart';
 import '../../services/recherche/index_lexical.dart';
@@ -18,9 +19,10 @@ import '../../services/recherche/modele_e5.dart';
 import '../../services/recherche/passage.dart';
 import '../../services/recherche/texte_pdf.dart';
 import '../../services/unitrack_repository.dart';
-import '../config/app_config.dart';
 import '../constants/app_routes.dart';
+import '../widgets/fichiers.dart' show adresseFichier;
 import 'donnees_providers.dart';
+import 'firebase_providers.dart';
 
 // ── Contenus accessibles ─────────────────────────────────────────────────────
 
@@ -113,25 +115,24 @@ class DocumentLu {
 
 /// Télécharge un document de l'établissement. Remplacé dans les tests.
 final telechargeurProvider =
-    Provider<Future<Uint8List> Function(String url)>((_) => telecharger);
+    Provider<Future<Uint8List> Function(String chemin)>((ref) {
+  final backend = ref.watch(backendProvider);
+  return (chemin) => telecharger(backend, chemin);
+});
 
-/// Seul le stockage de l'application est lu : une adresse arbitraire saisie
-/// dans un cours n'est jamais appelée en arrière-plan.
-bool estFichierUniTrack(String url) {
-  final uri = Uri.tryParse(url);
-  if (uri == null || !uri.path.startsWith('/v0/b/')) return false;
-  if (uri.scheme == 'https')
-    return uri.host == 'firebasestorage.googleapis.com';
-  return AppConfig.emulateurs &&
-      uri.port == 9199 &&
-      const {'127.0.0.1', 'localhost', '10.0.2.2'}.contains(uri.host);
-}
+/// Seuls les fichiers déposés dans un établissement sont lus : une adresse
+/// arbitraire saisie dans un cours n'est jamais appelée en arrière-plan.
+bool estFichierUniTrack(String chemin) =>
+    RegExp(r'^institutions/[\w-]+/(cours|devoirs|rendus|messages)/[^/]+/[^/]+$')
+        .hasMatch(chemin);
 
-Future<Uint8List> telecharger(String url) async {
-  if (!estFichierUniTrack(url))
+Future<Uint8List> telecharger(Backend backend, String chemin) async {
+  if (!estFichierUniTrack(chemin)) {
     throw ArgumentError('Adresse non prise en charge');
-  final reponse =
-      await http.get(Uri.parse(url)).timeout(const Duration(seconds: 60));
+  }
+  final reponse = await http
+      .get(await adresseFichier(backend, chemin))
+      .timeout(const Duration(seconds: 60));
   if (reponse.statusCode != 200 ||
       reponse.bodyBytes.length > UniTrackRepository.tailleMaxFichier) {
     throw StateError('Document illisible (${reponse.statusCode})');
@@ -142,7 +143,7 @@ Future<Uint8List> telecharger(String url) async {
 final extracteurProvider = Provider<ExtracteurTexte>((_) => extraireTextePdf);
 
 /// Textes et vecteurs gardés en mémoire pour la session. Rien n'est écrit sur
-/// l'appareil : la déconnexion ou un changement de compte vide tout.
+/// l'appareil : la déconnexion, un changement de compte ou d'établissement vide tout.
 class CacheDocuments {
   final documents = <String, DocumentLu>{};
   final vecteurs = <String, Float32List>{};
@@ -160,7 +161,8 @@ class CacheDocuments {
 }
 
 final cacheDocumentsProvider = Provider<CacheDocuments>((ref) {
-  ref.watch(currentUserProvider.select((u) => u.valueOrNull?.uid));
+  ref.watch(currentUserProvider
+      .select((u) => (u.valueOrNull?.uid, u.valueOrNull?.institutionId)));
   final cache = CacheDocuments();
   ref.onDispose(cache.vider);
   return cache;

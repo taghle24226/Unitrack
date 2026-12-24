@@ -1,11 +1,10 @@
 import 'dart:convert';
 
-import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../models/calendrier_model.dart';
 import '../models/devoir_model.dart';
 import '../models/edt_model.dart';
-import '../models/promo.dart';
 import '../models/seance.dart';
 
 /// Export calendrier au format iCalendar (RFC 5545).
@@ -15,19 +14,6 @@ import '../models/seance.dart';
 /// des instants : elles sont écrites en UTC. Un étudiant dont le téléphone est
 /// réglé sur un autre pays voit ainsi la bonne heure dans les deux cas.
 abstract final class IcsService {
-  /// Fuseau de l'établissement, modifiable à la compilation.
-  static const fuseauDefaut = String.fromEnvironment('FUSEAU_ETABLISSEMENT',
-      defaultValue: 'Africa/Algiers');
-
-  static bool _donnees = false;
-  static tz.Location _lieu(String nom) {
-    if (!_donnees) {
-      tzdata.initializeTimeZones();
-      _donnees = true;
-    }
-    return tz.getLocation(nom);
-  }
-
   /// [semaine] se répète chaque semaine jusqu'à la fin du semestre en cours.
   /// [versions] donne la version de l'emploi du temps, pour que l'agenda
   /// remplace un événement déjà importé au lieu de le dupliquer.
@@ -37,13 +23,18 @@ abstract final class IcsService {
     Set<String>? matieres,
     List<DevoirModel> devoirs = const [],
     Map<String, String> nomsMatieres = const {},
-    String fuseau = fuseauDefaut,
+    CalendrierUniversitaire calendrier = const CalendrierUniversitaire(),
+    String etablissement = '',
   }) {
-    final lieu = _lieu(fuseau);
-    final fin = finSemestre(maintenant);
+    final lieu = calendrier.lieu;
+    final fuseau = calendrier.fuseau;
+    final ici = calendrier.aHeureLocale(maintenant);
+    final fin = calendrier.finSemestre(ici);
+    // Deux établissements peuvent avoir les mêmes codes de promotion.
+    final prefixe = etablissement.isEmpty ? '' : '$etablissement-';
     final evenements = <String>[];
     final maj = _utc(maintenant);
-    final lundi = SemaineType.lundiDe(maintenant);
+    final lundi = SemaineType.lundiDe(ici);
     for (final edt in edts.values) {
       final semaine = SemaineType.depuisCreneaux(edt.creneaux);
       for (final MapEntry(key: jour, value: seances) in semaine.entries) {
@@ -54,12 +45,19 @@ abstract final class IcsService {
           final date = DateTime(lundi.year, lundi.month, lundi.day + jour);
           if (date.isAfter(fin)) continue;
           evenements.add(_bloc('VEVENT', [
-            'UID:${uidSeance(edt.id, jour, s)}',
+            'UID:seance-$prefixe${edt.id}-${_cle(s.id)}@unitrack',
             'DTSTAMP:$maj',
             'SEQUENCE:${edt.version}',
             'DTSTART;TZID=$fuseau:${_mural(date, s.heure)}',
             'DTEND;TZID=$fuseau:${_mural(date, s.fin)}',
             'RRULE:FREQ=WEEKLY;UNTIL=${_utc(tz.TZDateTime(lieu, fin.year, fin.month, fin.day, 23, 59, 59))}',
+            // Jours fériés : l'occurrence est retirée de la répétition.
+            for (final f in calendrier.feries.keys)
+              if (DateTime.parse(f) case final j
+                  when j.weekday - 1 == jour &&
+                      !j.isBefore(date) &&
+                      !j.isAfter(fin))
+                'EXDATE;TZID=$fuseau:${_mural(j, s.heure)}',
             'SUMMARY:${_texte('${s.matiere} (${s.type})')}',
             if (s.salle.isNotEmpty) 'LOCATION:${_texte(s.salle)}',
             'CATEGORIES:${_texte(s.type)}',
@@ -69,11 +67,10 @@ abstract final class IcsService {
     }
     for (final d in devoirs) {
       evenements.add(_bloc('VEVENT', [
-        'UID:devoir-${d.id}@unitrack',
+        'UID:devoir-$prefixe${d.id}@unitrack',
         'DTSTAMP:$maj',
-        // Une échéance n'a pas de durée.
+        // Un instant : sans DTEND, qui doit suivre strictement DTSTART.
         'DTSTART:${_utc(d.deadline)}',
-        'DTEND:${_utc(d.deadline)}',
         'SUMMARY:${_texte([
           d.titre,
           if (nomsMatieres[d.matiereId] != null) nomsMatieres[d.matiereId],
@@ -93,20 +90,10 @@ abstract final class IcsService {
     ]);
   }
 
-  /// Fin janvier pour S1, fin juin pour S2. Les dates exactes de l'année ne sont
-  /// pas connues de l'application.
-  static DateTime finSemestre(DateTime d) => Semestre.enCours(d) == 'S1'
-      ? DateTime(d.month >= 9 ? d.year + 1 : d.year, 1, 31)
-      : DateTime(d.year, d.month > 6 ? 8 : 6, d.month > 6 ? 31 : 30);
-
-  /// Stable d'un export à l'autre : elle dépend de la place de la séance, pas
-  /// de la date ni de la salle.
-  static String uidSeance(String edtId, int jour, Seance s) {
-    final cle = s.matiereId.isNotEmpty
-        ? s.matiereId
-        : base64Url.encode(utf8.encode(s.matiere)).replaceAll('=', '');
-    return 'seance-$edtId-$jour-${s.heure.replaceAll(':', '')}-$cle@unitrack';
-  }
+  /// Un identifiant de calendrier reste en ASCII.
+  static String _cle(String id) => RegExp(r'^[\w.-]+$').hasMatch(id)
+      ? id
+      : base64Url.encode(utf8.encode(id)).replaceAll('=', '');
 
   static String _utc(DateTime d) {
     final u = d.toUtc();

@@ -54,13 +54,15 @@ class TableauDeBord extends ConsumerWidget {
   final String Function(UserModel) sousTitre;
   final List<Widget> principal;
   final List<Widget> suivi;
-  final List<ActionAccueil> actions;
+
+  /// `null` : toutes les pages de l'espace absentes de la barre.
+  final List<ActionAccueil>? actions;
 
   const TableauDeBord({
     super.key,
     required this.sousTitre,
     required this.principal,
-    required this.actions,
+    this.actions,
     this.suivi = const [],
   });
 
@@ -76,7 +78,7 @@ class TableauDeBord extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         body: VueAsync(
           valeur: ref.watch(currentUserProvider),
-          reessayer: () => ref.invalidate(currentUserProvider),
+          reessayer: () => relireSession(ref),
           contenu: (user) {
             // Bref instant entre la fermeture de session et la redirection.
             if (user == null) return const SizedBox.shrink();
@@ -89,23 +91,38 @@ class TableauDeBord extends ConsumerWidget {
               // Seulement ce que la navigation visible n'offre pas déjà.
               final telephone =
                   FormatEcran.de(context) == FormatEcran.telephone;
+              final destinations = destinationsDe(user,
+                  assistant: ref
+                      .watch(experimentalProvider.select((e) => e.assistant)),
+                  frais: ref.watch(etablissementProvider
+                      .select((e) => e.valueOrNull?.fraisActifs ?? false)));
               final visibles = {
-                for (final d in destinationsDe(user.role,
-                    assistant: ref.watch(
-                        experimentalProvider.select((e) => e.assistant))))
+                for (final d in destinations)
                   if (!telephone || d.principale) d.route,
               };
               final utiles = [
-                for (final a in actions)
+                // L'administration n'a pas de liste à tenir : ses raccourcis
+                // sont les pages que ses droits ouvrent.
+                for (final a in actions ??
+                    [
+                      for (final d in destinations)
+                        ActionAccueil(d.icone, d.label, d.route),
+                    ])
                   if (!visibles.contains(a.route)) a,
               ];
+              final sigle = ref.watch(etablissementProvider
+                  .select((e) => e.valueOrNull?.court ?? ''));
               final raccourcis = [if (utiles.isNotEmpty) _Raccourcis(utiles)];
               return CustomScrollView(
                 slivers: [
                   _Entete(
                     titre: salutationDuMoment(
                         user.prenom, ref.watch(horlogeProvider)()),
-                    sousTitre: sousTitre(user),
+                    sousTitre: [
+                      if (sigle.isNotEmpty) sigle,
+                      ref.watch(anneeEnCoursProvider),
+                      sousTitre(user),
+                    ].join(' · '),
                     marge: cote,
                   ),
                   SliverPadding(

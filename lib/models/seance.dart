@@ -1,3 +1,6 @@
+import 'package:timezone/timezone.dart' as tz;
+
+import 'calendrier_model.dart';
 import 'edt_model.dart';
 import 'parse.dart';
 
@@ -13,6 +16,10 @@ class Seance {
   /// Vide pour une séance saisie librement (conférence, examen blanc…).
   final String matiereId;
 
+  /// Donné à la création et gardé quand la séance change d'heure ou de jour :
+  /// un agenda déjà importé la déplace au lieu de la dupliquer.
+  final String id;
+
   const Seance({
     required this.heure,
     required this.fin,
@@ -21,6 +28,7 @@ class Seance {
     required this.type,
     required this.colorIdx,
     this.matiereId = '',
+    this.id = '',
   });
 
   factory Seance.fromMap(Map<String, dynamic> map) => Seance(
@@ -31,6 +39,11 @@ class Seance {
         type: map['type']?.toString() ?? 'Cours',
         colorIdx: lireInt(map['colorIdx']) ?? 0,
         matiereId: map['matiereId']?.toString() ?? '',
+        // Séance antérieure : sa place d'origine l'identifie, puis cette valeur
+        // est enregistrée à la prochaine publication.
+        id: map['id']?.toString() ??
+            '${map['jour'] ?? 0}-${'${map['heure'] ?? ''}'.replaceAll(':', '')}-'
+                '${map['matiereId'] ?? ''}',
       );
 
   Map<String, dynamic> toMap() => {
@@ -41,6 +54,7 @@ class Seance {
         'type': type,
         'colorIdx': colorIdx,
         'matiereId': matiereId,
+        if (id.isNotEmpty) 'id': id,
       };
 
   bool get estTdOuTp => type == 'TD' || type == 'TP';
@@ -50,16 +64,12 @@ class Seance {
       heure.compareTo(autre.fin) < 0 && autre.heure.compareTo(fin) < 0;
 }
 
-/// Semaine type : jour (0 = lundi … 4 = vendredi) → séances triées par heure.
+/// Semaine type : jour (0 = lundi … 6 = dimanche) → séances triées par heure.
 typedef Semaine = Map<int, List<Seance>>;
 
 abstract final class SemaineType {
-  /// Jour ouvré affiché par défaut : aujourd'hui, ou lundi le week-end.
-  static int jourCourant(DateTime date) =>
-      date.weekday > 5 ? 0 : date.weekday - 1;
-
   static Semaine depuisCreneaux(List<Map<String, dynamic>> creneaux) {
-    final semaine = {for (var j = 0; j < 5; j++) j: <Seance>[]};
+    final semaine = {for (var j = 0; j < 7; j++) j: <Seance>[]};
     for (final c in creneaux) {
       final jour = lireInt(c['jour']);
       if (jour == null || !semaine.containsKey(jour)) continue;
@@ -102,7 +112,11 @@ class SeanceDatee {
     String matiereId,
     DateTime maintenant, {
     int semaines = 4,
+    CalendrierUniversitaire? calendrier,
   }) {
+    // Les séances sont à l'heure de l'établissement, pas à celle du téléphone.
+    final lieu = calendrier?.lieu;
+    if (calendrier != null) maintenant = calendrier.aHeureLocale(maintenant);
     final lundi = SemaineType.lundiDe(maintenant);
     final resultat = <SeanceDatee>[];
     for (var s = 0; s < semaines; s++) {
@@ -110,13 +124,13 @@ class SeanceDatee {
         for (final seance in entree.value) {
           if (seance.matiereId != matiereId || !seance.estTdOuTp) continue;
           final hm = seance.heure.split(':');
-          final date = DateTime(
-            lundi.year,
-            lundi.month,
-            lundi.day - 7 * s + entree.key,
-            int.tryParse(hm.first) ?? 0,
-            hm.length > 1 ? int.tryParse(hm[1]) ?? 0 : 0,
-          );
+          final jour = lundi.day - 7 * s + entree.key;
+          final h = int.tryParse(hm.first) ?? 0;
+          final m = hm.length > 1 ? int.tryParse(hm[1]) ?? 0 : 0;
+          final date = lieu == null
+              ? DateTime(lundi.year, lundi.month, jour, h, m)
+              : tz.TZDateTime(lieu, lundi.year, lundi.month, jour, h, m);
+          if (calendrier?.ferie(date) != null) continue;
           if (!date.isAfter(maintenant)) {
             resultat.add(SeanceDatee(seance, date));
           }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/langue.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/user_model.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
+import '../l10n/langue.dart';
+import '../providers/donnees_providers.dart';
+import '../utils/libelles.dart';
 import 'dashboard_widgets.dart';
 import 'note_widgets.dart';
 import 'ui.dart';
@@ -55,7 +57,7 @@ class PageProfil extends ConsumerWidget {
         ]),
         body: VueAsync(
           valeur: ref.watch(currentUserProvider),
-          reessayer: () => ref.invalidate(currentUserProvider),
+          reessayer: () => relireSession(ref),
           contenu: (user) => user == null
               ? const SizedBox.shrink()
               : ListView(
@@ -81,6 +83,13 @@ class PageProfil extends ConsumerWidget {
                           (t('Prénom'), user.prenom),
                           (t('Nom'), user.nom),
                           (t('Email'), user.email),
+                          (
+                            t('Établissement'),
+                            ref.watch(etablissementProvider
+                                .select((e) => e.valueOrNull?.nom ?? ''))
+                          ),
+                          (t('Année'), ref.watch(anneeEnCoursProvider)),
+                          (t('Rôle'), libellesRoles(user.roles)),
                           ...infos(user),
                         ])
                           _Info(label, valeur.isEmpty ? '—' : valeur),
@@ -92,6 +101,12 @@ class PageProfil extends ConsumerWidget {
                       enfants: [
                         for (final a in [
                           ...actions,
+                          (
+                            icone: Icons.swap_horiz_rounded,
+                            label: t('Changer d\'établissement'),
+                            couleur: context.accentFond,
+                            route: AppRoutes.etablissements,
+                          ),
                           (
                             icone: Icons.settings_rounded,
                             label: t('Paramètres de l\'application'),

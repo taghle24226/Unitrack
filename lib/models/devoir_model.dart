@@ -2,6 +2,20 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'parse.dart';
 
+/// Critère de correction, avec son nombre de points.
+class Critere {
+  final String nom;
+  final double sur;
+  const Critere(this.nom, this.sur);
+}
+
+/// Question d'un QCM. La bonne réponse n'est connue que du serveur.
+class QuestionQcm {
+  final String enonce;
+  final List<String> choix;
+  const QuestionQcm(this.enonce, this.choix);
+}
+
 class DevoirModel {
   final String id;
   final String matiereId;
@@ -13,7 +27,15 @@ class DevoirModel {
   final String typeNote;
   final String enseignantId;
   final String promoId;
+
+  /// Classe destinataire, vide pour toute la promotion.
+  final String classeId;
   final DateTime? createdAt;
+  final String chapitre;
+  final List<Critere> criteres;
+  final List<QuestionQcm> questions;
+
+  bool get qcm => questions.isNotEmpty;
 
   const DevoirModel({
     required this.id,
@@ -26,7 +48,11 @@ class DevoirModel {
     required this.typeNote,
     this.enseignantId = '',
     this.promoId = '',
+    this.classeId = '',
     this.createdAt,
+    this.chapitre = '',
+    this.criteres = const [],
+    this.questions = const [],
   });
 
   factory DevoirModel.fromMap(Map<String, dynamic> map, String docId) {
@@ -41,7 +67,18 @@ class DevoirModel {
       typeNote: map['typeNote'] ?? 'examen',
       enseignantId: map['enseignantId'] ?? '',
       promoId: map['promoId'] ?? '',
+      classeId: map['classeId'] ?? '',
       createdAt: lireDate(map['createdAt']),
+      chapitre: map['chapitre'] ?? '',
+      criteres: [
+        for (final c in lireMaps(map['criteres']))
+          if ((lireDouble(c['sur']) ?? 0) > 0)
+            Critere('${c['nom'] ?? ''}', lireDouble(c['sur'])!),
+      ],
+      questions: [
+        for (final q in lireMaps(map['questions']))
+          QuestionQcm('${q['enonce'] ?? ''}', lireTextes(q['choix'])),
+      ],
     );
   }
 
@@ -55,6 +92,13 @@ class DevoirModel {
         'typeNote': typeNote,
         'enseignantId': enseignantId,
         'promoId': promoId,
+        'classeId': classeId,
+        if (chapitre.isNotEmpty) 'chapitre': chapitre,
+        if (criteres.isNotEmpty)
+          'criteres': [
+            for (final c in criteres) {'nom': c.nom, 'sur': c.sur},
+          ],
+        'cible': classeId.isEmpty ? promoId : 'classe_$classeId',
         if (createdAt != null) 'createdAt': Timestamp.fromDate(createdAt!),
       };
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/langue.dart';
+import '../../models/etablissement_model.dart';
 import '../../models/matiere_model.dart';
 import '../../models/promo.dart';
 import '../constants/app_colors.dart';
+import '../l10n/langue.dart';
 
 abstract final class Valider {
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
@@ -104,14 +105,16 @@ class ChampEmail extends StatelessWidget {
       );
 }
 
-/// Choix du niveau puis de la filière correspondante.
+/// Choix du niveau puis de la filière correspondante, parmi [catalogue].
 class ChoixPromo extends StatelessWidget {
+  final List<Filiere> catalogue;
   final String niveau;
   final String filiere;
   final void Function(String niveau, String filiere) onChange;
 
   const ChoixPromo({
     super.key,
+    required this.catalogue,
     required this.niveau,
     required this.filiere,
     required this.onChange,
@@ -119,7 +122,12 @@ class ChoixPromo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filieres = Promo.filieresPour(niveau);
+    final niveaux = {for (final f in catalogue) ...f.niveaux}.toList()..sort();
+    List<Filiere> pour(String n) => [
+          for (final f in catalogue)
+            if (f.niveaux.contains(n)) f
+        ];
+    final filieres = pour(niveau);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,12 +138,16 @@ class ChoixPromo extends StatelessWidget {
             isExpanded: true,
             decoration: InputDecoration(labelText: t('Niveau')),
             items: [
-              for (final n in Promo.niveaux)
+              for (final n in niveaux)
                 DropdownMenuItem(value: n, child: Text(n)),
             ],
             onChanged: (v) {
-              final choix = Promo.filieresPour(v!);
-              onChange(v, choix.contains(filiere) ? filiere : choix.first);
+              final choix = pour(v!);
+              onChange(
+                  v,
+                  choix.any((f) => f.code == filiere)
+                      ? filiere
+                      : choix.first.code);
             },
           ),
         ),
@@ -144,15 +156,15 @@ class ChoixPromo extends StatelessWidget {
           flex: 3,
           child: DropdownButtonFormField<String>(
             // Le champ repart d'un état neuf quand la liste change.
-            key: ValueKey(filieres.first),
+            key: ValueKey(niveau),
             initialValue: filiere,
             isExpanded: true,
             decoration: InputDecoration(labelText: t('Filière')),
             items: [
               for (final f in filieres)
                 DropdownMenuItem(
-                  value: f,
-                  child: Text(f,
+                  value: f.code,
+                  child: Text(f.label,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 13)),
                 ),
@@ -167,10 +179,14 @@ class ChoixPromo extends StatelessWidget {
 
 /// Choix d'une promotion parmi toutes celles ouvertes.
 class SelecteurPromo extends StatelessWidget {
+  final List<Promo> promos;
   final Promo promo;
   final ValueChanged<Promo>? onChange;
   const SelecteurPromo(
-      {super.key, required this.promo, required this.onChange});
+      {super.key,
+      required this.promos,
+      required this.promo,
+      required this.onChange});
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<Promo>(
@@ -181,7 +197,7 @@ class SelecteurPromo extends StatelessWidget {
           prefixIcon: const Icon(Icons.groups_rounded),
         ),
         items: [
-          for (final p in Promo.toutes)
+          for (final p in promos)
             DropdownMenuItem(value: p, child: Text(p.label)),
         ],
         onChanged: onChange == null ? null : (p) => onChange!(p!),

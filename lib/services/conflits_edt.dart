@@ -33,7 +33,7 @@ List<ConflitEdt> detecterConflits(
   String salle(Seance s) =>
       s.salle.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   final conflits = <ConflitEdt>[];
-  for (var jour = 0; jour < 5; jour++) {
+  for (var jour = 0; jour < 7; jour++) {
     final du = <Occupation>[
       for (final e in semaines.entries)
         for (final s in e.value[jour] ?? const <Seance>[])

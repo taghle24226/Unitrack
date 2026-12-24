@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/langue.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/rendu_model.dart';
 import '../../models/user_model.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
+import '../l10n/langue.dart';
+import '../utils/libelles.dart';
+import 'accueil_providers.dart';
 import 'donnees_providers.dart';
 import 'settings_provider.dart';
 
@@ -101,10 +103,16 @@ List<AppNotification> _etudiant(Ref ref, String uid) {
       for (final r in ref.watch(mesRendusProvider).valueOrNull ?? const [])
         if (r.corrigeAt != null)
           AppNotification(
-            id: 'correction_${r.id}',
-            title: t('Devoir corrigé'),
-            body:
-                '${r.devoirTitre} : ${valeurLtr('${r.note?.toStringAsFixed(1) ?? '—'}/20')}',
+            // Un second retour est une nouvelle, pas la même déjà lue.
+            id: r.statut == StatutRendu.aReprendre
+                ? 'retour_${r.id}_${r.corrigeAt!.millisecondsSinceEpoch}'
+                : 'correction_${r.id}',
+            title: r.statut == StatutRendu.aReprendre
+                ? t('Travail à reprendre')
+                : t('Devoir corrigé'),
+            body: r.statut == StatutRendu.aReprendre
+                ? r.devoirTitre
+                : '${r.devoirTitre} : ${valeurLtr('${r.note?.toStringAsFixed(1) ?? '—'}/20')}',
             icon: Icons.rate_review_rounded,
             color: AppColors.secondary,
             createdAt: r.corrigeAt!,
@@ -191,13 +199,17 @@ List<AppNotification> _enseignant(Ref ref) => [
     ];
 
 List<AppNotification> _scolarite(Ref ref) => [
-      for (final u in ref.watch(personnelProvider).valueOrNull ?? const [])
-        if (!u.compteValide)
+      if (ref
+              .watch(currentUserProvider)
+              .valueOrNull
+              ?.peutUn(const ['membres.gerer', 'membres.valider']) ??
+          false)
+        for (final u
+            in ref.watch(comptesEnAttenteProvider).valueOrNull ?? const [])
           AppNotification(
             id: 'compte_${u.uid}',
             title: t('Compte à valider'),
-            body:
-                '${u.nomComplet} (${u.role == UserRole.enseignant ? t('Enseignant') : t('Scolarité')})',
+            body: '${u.nomComplet} (${libellesRoles(u.roles)})',
             icon: Icons.verified_user_rounded,
             color: AppColors.warning,
             createdAt: u.createdAt,

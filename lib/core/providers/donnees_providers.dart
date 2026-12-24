@@ -1,12 +1,17 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/langue.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/absence_model.dart';
+import '../../models/calendrier_model.dart';
 import '../../models/config_calcul_model.dart';
 import '../../models/cours_model.dart';
 import '../../models/devoir_model.dart';
 import '../../models/edt_model.dart';
+import '../../models/etablissement_model.dart';
+import '../../models/fiche.dart';
 import '../../models/matiere_model.dart';
 import '../../models/message_model.dart';
 import '../../models/module_model.dart';
@@ -21,24 +26,76 @@ import '../../services/calcul_service.dart';
 import '../../services/periode_notes.dart';
 import '../../services/publication_service.dart';
 import '../../services/unitrack_repository.dart';
+import '../l10n/langue.dart';
 import 'firebase_providers.dart';
 
-final repositoryProvider = Provider(
-  (ref) => UniTrackRepository(
+/// Établissement ouvert et périmètre de lecture du membre. En texte, pour que
+/// les flux ne repartent que si l'une de ces valeurs change vraiment.
+final _perimetreProvider = Provider<(String, String, String)>((ref) {
+  final u = ref.watch(currentUserProvider).valueOrNull;
+  return (
+    u?.institutionId ?? '',
+    (u?.cibles ?? const []).join('\n'),
+    (u?.campus ?? const []).join('\n'),
+  );
+});
+
+/// Identifiant de l'établissement ouvert, vide sinon.
+final institutionIdProvider =
+    Provider<String>((ref) => ref.watch(_perimetreProvider).$1);
+
+List<String> _lignes(String s) => s.isEmpty ? const [] : s.split('\n');
+
+final repositoryProvider = Provider((ref) {
+  final (institution, cibles, campus) = ref.watch(_perimetreProvider);
+  return UniTrackRepository(
     ref.watch(firestoreProvider),
     () => ref.read(storageProvider),
-  ),
-);
+    institutionId: institution,
+    cibles: _lignes(cibles),
+    campus: _lignes(campus),
+  );
+});
 
-final publicationServiceProvider =
-    Provider((ref) => PublicationService(ref.watch(firestoreProvider)));
+final publicationServiceProvider = Provider((ref) => PublicationService(
+    ref.watch(firestoreProvider), ref.watch(institutionIdProvider)));
+
+// ── Établissement ────────────────────────────────────────────────────────────
+
+/// Fiche de l'établissement ouvert, `null` si aucun ne l'est.
+final etablissementProvider = StreamProvider<Etablissement?>((ref) {
+  final id = ref.watch(institutionIdProvider);
+  return id.isEmpty
+      ? Stream.value(null)
+      : ref.watch(firestoreProvider).doc('institutions/$id').snapshots().map(
+          (d) =>
+              d.data() == null ? null : Etablissement.fromMap(d.data()!, id));
+});
+
+/// Calendrier de l'établissement : fuseau, jours ouvrés, semestres, fériés.
+final calendrierProvider = Provider<CalendrierUniversitaire>((ref) =>
+    ref.watch(etablissementProvider.select((e) => e.valueOrNull?.calendrier)) ??
+    const CalendrierUniversitaire());
+
+/// Formations de l'établissement, fermées comprises.
+final filieresProvider = _parUid<Filiere>((r, _) => r.filieres());
+final structuresProvider = _parUid<Structure>((r, _) => r.structures());
+
+/// Promotions ouvertes. Chaque établissement a son propre catalogue.
+final promosProvider = Provider.autoDispose<AsyncValue<List<Promo>>>(
+    (ref) => ref.watch(filieresProvider).whenData((l) => [
+          for (final f in l)
+            if (f.active) ...f.promos,
+        ]));
 
 final calculProvider = Provider((_) => CalculService());
 
 /// Tous les flux dépendent du compte connecté : ils sont fermés et vidés au
 /// changement de compte, et n'écoutent que tant qu'un écran les utilise.
-String? _uid(Ref ref) =>
-    ref.watch(currentUserProvider.select((u) => u.valueOrNull?.uid));
+///
+/// `null` aussi tant qu'aucun établissement n'est ouvert.
+String? _uid(Ref ref) => ref.watch(currentUserProvider.select((u) =>
+    (u.valueOrNull?.institutionId ?? '').isEmpty ? null : u.valueOrNull!.uid));
 
 final promoProvider = Provider<Promo?>((ref) =>
     ref.watch(currentUserProvider.select((u) => Promo.de(u.valueOrNull))));
@@ -66,7 +123,10 @@ AutoDisposeStreamProvider<List<T>> _parPromo<T>(
 // ── Étudiant ─────────────────────────────────────────────────────────────────
 
 final mesMatieresProvider = _parPromo<MatiereModel>((r, p) => r.matieresDe(p));
-final mesDevoirsProvider = _parPromo<DevoirModel>((r, p) => r.devoirsDe(p));
+final mesDevoirsProvider = StreamProvider.autoDispose<List<DevoirModel>>(
+    (ref) => ref.watch(promoProvider) == null
+        ? Stream.value(const [])
+        : ref.watch(repositoryProvider).mesDevoirs());
 final mesSallesProvider = _parPromo<SalleChatModel>((r, p) => r.salles(p));
 final mesNotesProvider = _parUid<NoteModel>((r, u) => r.notesEtudiant(u));
 final mesAbsencesProvider =
@@ -106,8 +166,25 @@ AsyncValue<T> combiner<T>(
 /// Remplacée dans les tests pour figer la date.
 final horlogeProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
-final anneeEnCoursProvider = Provider<String>(
-    (ref) => Semestre.anneeUniversitaire(ref.watch(horlogeProvider)()));
+/// Date et heure à l'horloge de l'établissement.
+final maintenantLocalProvider = Provider<DateTime Function()>((ref) {
+  final horloge = ref.watch(horlogeProvider);
+  final calendrier = ref.watch(calendrierProvider);
+  return () => calendrier.aHeureLocale(horloge());
+});
+
+final anneeEnCoursProvider = Provider<String>((ref) => ref
+    .watch(calendrierProvider)
+    .anneeUniversitaire(ref.watch(maintenantLocalProvider)()));
+
+/// Codes des semestres de l'établissement, dans l'ordre.
+final codesSemestresProvider = Provider<List<String>>(
+    (ref) => [for (final s in ref.watch(calendrierProvider).semestres) s.code]);
+
+final semestreCalendrierProvider = Provider<String>((ref) => ref
+    .watch(calendrierProvider)
+    .semestre(ref.watch(maintenantLocalProvider)())
+    .code);
 
 /// Vue de toute l'année, toujours présentée sous ce nom.
 const periodeAnnee = 'annee';
@@ -123,7 +200,7 @@ final semestresProvider = Provider.autoDispose<List<String>>((ref) => {
 /// Semestre en cours, ou le plus proche pour lequel il existe des matières.
 final semestreEnCoursProvider = Provider.autoDispose<String>((ref) {
   final disponibles = ref.watch(semestresProvider);
-  final calendrier = Semestre.enCours(ref.watch(horlogeProvider)());
+  final calendrier = ref.watch(semestreCalendrierProvider);
   return disponibles.isEmpty || disponibles.contains(calendrier)
       ? calendrier
       : disponibles.last;
@@ -288,6 +365,116 @@ final notesMatiereProvider = StreamProvider.autoDispose
 final absencesMatiereProvider = StreamProvider.autoDispose
     .family<List<AbsenceModel>, String>(
         (ref, id) => ref.watch(repositoryProvider).absencesMatiere(id));
+
+// ── Classes ──────────────────────────────────────────────────────────────────
+
+/// Une classe. Un étudiant ne peut lire que celles qu'il a rejointes.
+final classeProvider = StreamProvider.autoDispose.family<Fiche?, String>(
+    (ref, id) => _uid(ref) == null
+        ? Stream.value(null)
+        : ref.watch(repositoryProvider).dossier('classes/$id'));
+
+/// Classes de l'espace ouvert : celles qu'on gère, enseigne ou suit.
+final classesProvider = Provider.autoDispose<AsyncValue<List<Fiche>>>((ref) {
+  final u = ref.watch(currentUserProvider).valueOrNull;
+  if (u == null) return const AsyncData([]);
+  if (u.role != UserRole.etudiant) return ref.watch(_classesProvider);
+  final lues = [for (final id in u.classes) ref.watch(classeProvider(id))];
+  return combiner(
+      lues,
+      () => [
+            for (final c in lues)
+              if (c.value != null) c.value!,
+          ]);
+});
+
+final _classesProvider = StreamProvider.autoDispose<List<Fiche>>((ref) {
+  final (uid, gere) = ref.watch(currentUserProvider.select((u) => (
+        u.valueOrNull?.uid,
+        u.valueOrNull?.role == UserRole.scolarite,
+      )));
+  return uid == null
+      ? Stream.value(const [])
+      : ref.watch(repositoryProvider).classes(enseignant: gere ? '' : uid);
+});
+
+final participantsProvider = StreamProvider.autoDispose
+    .family<List<Fiche>, String>(
+        (ref, id) => ref.watch(repositoryProvider).participants(id));
+
+/// Supports d'une classe, avec les brouillons de l'enseignant connecté.
+final coursClasseProvider = Provider.autoDispose
+    .family<AsyncValue<List<CoursModel>>, String>((ref, id) {
+  final publies = ref.watch(_coursClasseProvider(id));
+  final prof = ref.watch(currentUserProvider
+      .select((u) => u.valueOrNull?.role == UserRole.enseignant));
+  final miens = prof
+      ? ref.watch(coursEnseignantProvider)
+      : const AsyncData(<CoursModel>[]);
+  return combiner(
+      [publies, miens],
+      () => [
+            for (final c in miens.requireValue)
+              if (c.classeId == id && c.statut == StatutCours.brouillon) c,
+            ...publies.requireValue,
+          ]);
+});
+
+final _coursClasseProvider = StreamProvider.autoDispose
+    .family<List<CoursModel>, String>(
+        (ref, id) => ref.watch(repositoryProvider).coursClasse(id));
+
+final devoirsClasseProvider = StreamProvider.autoDispose
+    .family<List<DevoirModel>, String>(
+        (ref, id) => ref.watch(repositoryProvider).devoirsClasse(id));
+
+/// Fil d'une classe. Un étudiant ne lit que les annonces dont l'heure est
+/// venue ; la liste est relue chaque minute pour celles qui sont programmées.
+final annoncesProvider =
+    StreamProvider.autoDispose.family<List<Fiche>, String>((ref, id) {
+  final depot = ref.watch(repositoryProvider);
+  final etudiant = ref.watch(currentUserProvider
+      .select((u) => u.valueOrNull?.role == UserRole.etudiant));
+  if (!etudiant) return depot.annonces(id);
+  final relire = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(relire.cancel);
+  return _annoncesPubliees(depot, id, ref.watch(horlogeProvider)());
+});
+
+/// Une horloge en avance demanderait des annonces à venir, que les règles
+/// refusent en bloc : la lecture reprend alors dix minutes plus tôt.
+Stream<List<Fiche>> _annoncesPubliees(
+    UniTrackRepository depot, String id, DateTime maintenant) async* {
+  try {
+    await for (final l in depot.annonces(id, jusqua: maintenant)) {
+      yield l;
+    }
+  } on FirebaseException catch (e) {
+    if (e.code != 'permission-denied') rethrow;
+    yield* depot.annonces(id,
+        jusqua: maintenant.subtract(const Duration(minutes: 10)));
+  }
+}
+
+final commentairesProvider = StreamProvider.autoDispose
+    .family<List<Fiche>, ({String classe, String annonce})>((ref, a) {
+  final prof = ref.watch(currentUserProvider
+      .select((u) => u.valueOrNull?.role == UserRole.enseignant));
+  return ref
+      .watch(repositoryProvider)
+      .commentaires(a.classe, a.annonce, moderation: prof);
+});
+
+final favorisProvider = StreamProvider.autoDispose<Set<String>>((ref) {
+  final uid = _uid(ref);
+  return uid == null
+      ? Stream.value(const {})
+      : ref.watch(repositoryProvider).favoris(uid);
+});
+
+final versionsRenduProvider = StreamProvider.autoDispose
+    .family<List<Fiche>, String>(
+        (ref, id) => ref.watch(repositoryProvider).versionsRendu(id));
 
 // ── Scolarité ────────────────────────────────────────────────────────────────
 

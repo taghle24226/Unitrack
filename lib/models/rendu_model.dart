@@ -2,7 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'parse.dart';
 
-enum StatutRendu { enCours, rendu, corrige }
+enum StatutRendu {
+  enCours,
+  rendu,
+  corrige,
+
+  /// Retourné par l'enseignant : une nouvelle version est attendue.
+  aReprendre
+}
 
 /// Où en est un dépôt vis-à-vis de l'échéance.
 ///
@@ -50,6 +57,10 @@ class RenduModel {
   final String etudiantNom;
   final String devoirTitre;
 
+  /// Points obtenus par critère, et réponses d'un QCM.
+  final List<double> criteres;
+  final List<int> reponses;
+
   const RenduModel({
     required this.id,
     required this.devoirId,
@@ -68,6 +79,8 @@ class RenduModel {
     this.matiereId = '',
     this.etudiantNom = '',
     this.devoirTitre = '',
+    this.criteres = const [],
+    this.reponses = const [],
   });
 
   factory RenduModel.fromMap(Map<String, dynamic> map, String docId,
@@ -93,6 +106,16 @@ class RenduModel {
       matiereId: map['matiereId'] ?? '',
       etudiantNom: map['etudiantNom'] ?? '',
       devoirTitre: map['devoirTitre'] ?? '',
+      criteres: [
+        for (final c
+            in map['criteres'] is List ? map['criteres'] as List : const [])
+          lireDouble(c) ?? 0,
+      ],
+      reponses: [
+        for (final r
+            in map['reponses'] is List ? map['reponses'] as List : const [])
+          lireInt(r) ?? -1,
+      ],
     );
   }
 

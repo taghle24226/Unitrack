@@ -19,6 +19,33 @@ const _encre = PdfColor.fromInt(0xFF14213D);
 const _gris = PdfColor.fromInt(0xFF5B6478);
 const _fond = PdfColor.fromInt(0xFFF4F7FC);
 
+/// Contenu d'une pièce, déjà traduit et mis en forme.
+class PieceImprimee {
+  final String titre, numero, emetteurTitre, destinataireTitre, qr;
+  final List<String> emetteur, destinataire, corps, colonnes, notes;
+  final List<(String, String)> reperes, totaux;
+  final List<List<String>> lignes;
+
+  /// Porte la mention « démonstration ».
+  final bool demonstration;
+  const PieceImprimee({
+    required this.titre,
+    required this.numero,
+    required this.emetteurTitre,
+    required this.emetteur,
+    required this.destinataireTitre,
+    required this.destinataire,
+    required this.demonstration,
+    this.reperes = const [],
+    this.corps = const [],
+    this.colonnes = const [],
+    this.lignes = const [],
+    this.totaux = const [],
+    this.notes = const [],
+    this.qr = '',
+  });
+}
+
 class PdfService {
   static final _arabe = RegExp(r'[\u0620-\u06D3\u0750-\u077F]');
   static final _lettre = RegExp(r'\p{L}', unicode: true);
@@ -35,7 +62,9 @@ class PdfService {
   /// suite de mots est donc posée séparément, dans sa police et dans son sens.
   pw.Widget _texte(String texte, [pw.TextStyle? style]) {
     // Les séparateurs invisibles de l'interface n'ont pas de glyphe.
-    final propre = texte.replaceAll(RegExp('[\u2066-\u2069]'), '');
+    final propre = texte
+        .replaceAll(RegExp('[\u2066-\u2069]'), '')
+        .replaceAll('\u202F', '\u00A0');
     if (!_arabe.hasMatch(propre)) {
       return pw.Text(propre, style: style, textDirection: pw.TextDirection.ltr);
     }
@@ -98,13 +127,8 @@ class PdfService {
     ];
   }
 
-  /// Contenu du bulletin officiel, tel qu'il a été figé à la publication. Les
-  /// polices sont embarquées : celles du format PDF ne couvrent ni l'arabe ni
-  /// tous les noms.
-  Future<Uint8List> genererBulletin({
-    required UserModel user,
-    required ResultatModel resultat,
-  }) async {
+  /// Document vide, polices embarquées.
+  Future<(pw.Document, pw.TextStyle)> _document(String titre) async {
     Future<pw.Font> police(String nom) async =>
         pw.Font.ttf(await rootBundle.load('assets/fonts/$nom.ttf'));
     final [base, gras, arabe, arabeGras] = await Future.wait([
@@ -118,7 +142,7 @@ class PdfService {
     final titreGras = pw.TextStyle(
         font: gras, fontFallback: [arabeGras], fontWeight: pw.FontWeight.bold);
     final pdf = pw.Document(
-      title: 'Bulletin ${user.nomComplet}',
+      title: titre,
       theme:
           pw.ThemeData.withFont(base: base, bold: gras, fontFallback: [arabe])
               .copyWith(
@@ -130,6 +154,17 @@ class PdfService {
             fontSize: 11),
       ),
     );
+    return (pdf, titreGras);
+  }
+
+  /// Contenu du bulletin officiel, tel qu'il a été figé à la publication. Les
+  /// polices sont embarquées : celles du format PDF ne couvrent ni l'arabe ni
+  /// tous les noms.
+  Future<Uint8List> genererBulletin({
+    required UserModel user,
+    required ResultatModel resultat,
+  }) async {
+    final (pdf, titreGras) = await _document('Bulletin ${user.nomComplet}');
     final admis = resultat.statut == 'Admis';
 
     pdf.addPage(pw.MultiPage(
@@ -326,12 +361,145 @@ class PdfService {
         ],
       );
 
+  /// Pièce commerciale ou administrative : devis, facture, reçu, avoir, bon,
+  /// certificat. Rien n'y est calculé : elle reprend ce que le serveur a figé.
+  Future<Uint8List> genererPiece(PieceImprimee p) async {
+    final (pdf, gras) = await _document('${p.titre} ${p.numero}'.trim());
+    const petit = pw.TextStyle(fontSize: 9, color: _gris);
+    pw.Widget bloc(String titre, List<String> lignes) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            _texte(titre, petit),
+            pw.SizedBox(height: 3),
+            for (final (i, l) in lignes.where((l) => l.isNotEmpty).indexed)
+              _texte(l, i == 0 ? gras : null),
+          ],
+        );
+    pdf.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(40),
+      textDirection: Langue.arabe ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+      footer: (ctx) => pw.Container(
+        alignment: pw.Alignment.center,
+        padding: const pw.EdgeInsets.only(top: 12),
+        child: _texte(
+            '${p.titre} ${p.numero} · ${ctx.pageNumber}/${ctx.pagesCount}',
+            petit),
+      ),
+      build: (_) => [
+        if (p.demonstration) ...[
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(8),
+            color: const PdfColor.fromInt(0xFFFFF1D6),
+            child: _texte(
+                t('Document de démonstration, sans valeur. Aucune somme réelle.'),
+                gras.copyWith(fontSize: 10)),
+          ),
+          pw.SizedBox(height: 16),
+        ],
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(child: bloc(p.emetteurTitre, p.emetteur)),
+            pw.SizedBox(width: 24),
+            pw.Expanded(child: bloc(p.destinataireTitre, p.destinataire)),
+          ],
+        ),
+        pw.SizedBox(height: 24),
+        _texte(p.titre, gras.copyWith(fontSize: 22, color: _indigo)),
+        if (p.numero.isNotEmpty) _texte(p.numero, gras.copyWith(fontSize: 13)),
+        pw.SizedBox(height: 10),
+        for (final (label, valeur) in p.reperes)
+          if (valeur.isNotEmpty)
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(vertical: 2),
+              child: pw.Row(children: [
+                pw.SizedBox(width: 150, child: _texte(label, petit)),
+                pw.Expanded(child: _texte(valeur)),
+              ]),
+            ),
+        if (p.corps.isNotEmpty) ...[
+          pw.SizedBox(height: 18),
+          for (final l in p.corps)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 8),
+              child: _texte(l, const pw.TextStyle(fontSize: 12)),
+            ),
+        ],
+        if (p.colonnes.isNotEmpty) ...[
+          pw.SizedBox(height: 18),
+          pw.Table(
+            border: const pw.TableBorder(
+                horizontalInside: pw.BorderSide(color: _fond, width: 1)),
+            columnWidths: {
+              for (var i = 0; i < p.colonnes.length; i++)
+                i: pw.FlexColumnWidth(i == 0 ? 4 : 2),
+            },
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: _fond),
+                children: [
+                  for (final c in p.colonnes)
+                    pw.Padding(
+                        padding: const pw.EdgeInsets.all(7),
+                        child: _texte(c, gras.copyWith(fontSize: 9))),
+                ],
+              ),
+              for (final l in p.lignes)
+                pw.TableRow(children: [
+                  for (final c in l)
+                    pw.Padding(
+                        padding: const pw.EdgeInsets.all(7),
+                        child: _texte(c, const pw.TextStyle(fontSize: 10))),
+                ]),
+            ],
+          ),
+        ],
+        if (p.totaux.isNotEmpty) ...[
+          pw.SizedBox(height: 14),
+          for (final (label, valeur) in p.totaux)
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(vertical: 2),
+              child: pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.end,
+                children: [
+                  _texte(label, petit),
+                  pw.SizedBox(width: 16),
+                  pw.SizedBox(width: 130, child: _texte(valeur, gras)),
+                ],
+              ),
+            ),
+        ],
+        if (p.notes.isNotEmpty) ...[
+          pw.SizedBox(height: 22),
+          for (final n in p.notes.where((n) => n.isNotEmpty))
+            pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 6),
+                child: _texte(n, petit)),
+        ],
+        if (p.qr.isNotEmpty) ...[
+          pw.SizedBox(height: 18),
+          pw.BarcodeWidget(
+              data: p.qr,
+              barcode: pw.Barcode.qrCode(),
+              width: 84,
+              height: 84,
+              drawText: false),
+        ],
+      ],
+    ));
+    return pdf.save();
+  }
+
   /// Ouvre la feuille de partage (enregistrer, imprimer, envoyer).
   /// [origine] est obligatoire sur iPad, où la feuille est ancrée au bouton.
   Future<void> partager(
     Uint8List pdf, {
     required String nom,
     required Rect? origine,
+    String? sujet,
   }) async {
     // Dossier temporaire : un relevé de notes n'a pas à rester sur l'appareil.
     // Sur le web, le fichier est téléchargé si le navigateur ne sait pas le partager.
@@ -340,7 +508,7 @@ class PdfService {
         XFile.fromData(pdf, name: '$nom.pdf', mimeType: 'application/pdf')
       ],
       fileNameOverrides: ['$nom.pdf'],
-      subject: t('Bulletin UniTrack'),
+      subject: sujet ?? t('Bulletin UniTrack'),
       sharePositionOrigin: origine,
     ));
   }

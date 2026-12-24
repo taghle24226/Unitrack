@@ -5,8 +5,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/l10n/langue.dart';
-import '../models/user_model.dart';
+import 'backend.dart';
 import 'publication_service.dart';
+import 'refus_backend.dart';
 
 /// Erreur d'authentification formulée pour l'utilisateur.
 class AuthErreur implements Exception {
@@ -21,6 +22,7 @@ class AuthErreur implements Exception {
 String messageErreur(Object erreur) {
   if (erreur is AuthErreur) return erreur.message;
   if (erreur is PublicationRefusee) return _messagePublication(erreur);
+  if (erreur is RefusBackend) return messageRefus(erreur);
   if (erreur is TimeoutException) {
     return t('Le serveur ne répond pas. Vérifiez votre connexion.');
   }
@@ -31,6 +33,9 @@ String messageErreur(Object erreur) {
       'user-not-found' ||
       'INVALID_LOGIN_CREDENTIALS' =>
         t('Email ou mot de passe incorrect.'),
+      'invalid-verification-code' ||
+      'invalid-multi-factor-session' =>
+        t('Code incorrect ou expiré.'),
       'invalid-email' => t('Adresse email invalide.'),
       'email-already-in-use' => t('Un compte existe déjà avec cet email.'),
       'weak-password' => t('Mot de passe trop faible (6 caractères minimum).'),
@@ -71,6 +76,21 @@ String _messagePublication(PublicationRefusee erreur) => switch (erreur) {
           {'recus': recus, 'attendus': attendus}),
     };
 
+/// Identité d'une personne, commune à tous ses établissements.
+class Identite {
+  final String prenom, nom, email;
+  const Identite(
+      {required this.prenom, required this.nom, required this.email});
+}
+
+/// Clé à enregistrer dans une application d'authentification.
+class PreparationTotp {
+  final TotpSecret _secret;
+  final String adresse;
+  const PreparationTotp(this._secret, this.adresse);
+  String get cle => _secret.secretKey;
+}
+
 class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -81,109 +101,190 @@ class AuthService {
 
   static const _delai = Duration(seconds: 15);
 
-  DocumentReference<Map<String, dynamic>> _profil(String uid) =>
-      _db.collection('utilisateurs').doc(uid);
+  DocumentReference<Map<String, dynamic>> _identite(String uid) =>
+      _db.collection('users').doc(uid);
 
   /// Identifiant du compte connecté, `null` après une déconnexion.
   Stream<String?> get uidStream =>
       _auth.authStateChanges().map((u) => u?.uid).distinct();
 
-  /// Profil en temps réel. Émet `null` tant que le document n'existe pas, puis
-  /// le profil dès sa création : l'inscription n'est donc plus interrompue.
-  Stream<UserModel?> profilStream(String uid) => _profil(uid)
+  Stream<Identite?> identiteStream(String uid) => _identite(uid)
       .snapshots()
-      // Hors connexion, un profil absent du cache n'est pas un profil absent.
+      // Hors connexion, un document absent du cache peut exister.
       .where((d) => d.exists || !d.metadata.isFromCache)
       .map((d) => d.data() == null
           ? null
-          : UserModel.fromMap({...d.data()!, 'uid': uid}));
+          : Identite(
+              prenom: d.data()!['prenom']?.toString() ?? '',
+              nom: d.data()!['nom']?.toString() ?? '',
+              email: d.data()!['email']?.toString() ?? '',
+            ));
 
-  Future<UserModel?> getCurrentUserModel() async {
-    final user = _auth.currentUser;
-    if (user == null) return null;
-    final doc = await _profil(user.uid).get().timeout(_delai);
-    return doc.data() == null
-        ? null
-        : UserModel.fromMap({...doc.data()!, 'uid': user.uid});
+  Future<void> _creerIdentite(User user, String prenom, String nom) =>
+      _identite(user.uid).set({
+        'prenom': prenom,
+        'nom': nom,
+        'email': user.email ?? '',
+        'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(_delai);
+
+  /// Compte ouvert avant les établissements, ou inscription interrompue.
+  Future<void> _assurerIdentite(User user) async {
+    if ((await _identite(user.uid).get().timeout(_delai)).exists) return;
+    final noms = (user.displayName ?? '').trim().split(' ');
+    await _creerIdentite(
+      user,
+      noms.first.isEmpty
+          ? (user.email ?? 'Compte').split('@').first
+          : noms.first,
+      noms.skip(1).join(' '),
+    );
   }
 
-  Future<UserModel> login(String email, String password) async {
-    await _auth
-        .signInWithEmailAndPassword(email: email, password: password)
-        .timeout(_delai);
+  /// [demanderCode] reçoit l'indice du second facteur et rend le code saisi,
+  /// ou `null` pour abandonner. Sans second facteur, il n'est pas appelé.
+  Future<void> login(String email, String password,
+      {Future<String?> Function(String indice)? demanderCode}) async {
     try {
-      final profil = await getCurrentUserModel();
-      if (profil != null) return profil;
-      throw AuthErreur(
-          t('Ce compte n\'a pas de profil UniTrack. Contactez la scolarité.'));
+      await _auth
+          .signInWithEmailAndPassword(email: email, password: password)
+          .timeout(_delai);
+    } on FirebaseAuthMultiFactorException catch (e) {
+      if (demanderCode == null) rethrow;
+      await e.resolver
+          .resolveSignIn(await _secondFacteur(e.resolver, demanderCode));
+    }
+    try {
+      await _assurerIdentite(_auth.currentUser!);
     } catch (_) {
-      // Sans profil, la session est inutilisable : on ne la laisse pas ouverte.
+      // Sans identité, la session est inutilisable : on ne la laisse pas
+      // ouverte.
       await _auth.signOut();
       rethrow;
     }
   }
 
-  /// `null` si l'utilisateur ferme la fenêtre Google.
-  Future<UserModel?> signInWithGoogle() async {
+  Future<MultiFactorAssertion> _secondFacteur(MultiFactorResolver resolver,
+      Future<String?> Function(String indice) demanderCode) async {
+    Future<String> code(String indice) async {
+      final c = (await demanderCode(indice))?.trim();
+      if (c == null || c.isEmpty) {
+        throw AuthErreur(t('Connexion annulée.'));
+      }
+      return c;
+    }
+
+    final facteur = resolver.hints.first;
+    if (facteur is! PhoneMultiFactorInfo) {
+      return TotpMultiFactorGenerator.getAssertionForSignIn(
+          facteur.uid, await code(facteur.displayName ?? ''));
+    }
+    final envoye = Completer<String>();
+    await _auth.verifyPhoneNumber(
+      multiFactorSession: resolver.session,
+      multiFactorInfo: facteur,
+      verificationCompleted: (_) {},
+      verificationFailed: (e) {
+        if (!envoye.isCompleted) envoye.completeError(e);
+      },
+      codeSent: (id, _) {
+        if (!envoye.isCompleted) envoye.complete(id);
+      },
+      codeAutoRetrievalTimeout: (_) {},
+    );
+    final id = await envoye.future.timeout(const Duration(seconds: 60));
+    return PhoneMultiFactorGenerator.getAssertion(PhoneAuthProvider.credential(
+        verificationId: id, smsCode: await code(facteur.phoneNumber)));
+  }
+
+  /// Confirme l'identité avant une opération sensible.
+  Future<void> reauthentifier(String password,
+      {Future<String?> Function(String indice)? demanderCode}) async {
+    final user = _auth.currentUser;
+    if (user?.email == null) throw AuthErreur(t('Reconnectez-vous.'));
+    try {
+      await user!
+          .reauthenticateWithCredential(EmailAuthProvider.credential(
+              email: user.email!, password: password))
+          .timeout(_delai);
+    } on FirebaseAuthMultiFactorException catch (e) {
+      if (demanderCode == null) rethrow;
+      await e.resolver
+          .resolveSignIn(await _secondFacteur(e.resolver, demanderCode));
+    }
+    await _auth.currentUser!.getIdToken(true);
+  }
+
+  /// La console du propriétaire n'accepte qu'une session à deux facteurs.
+  Future<bool> aSecondFacteur() async {
+    final user = _auth.currentUser;
+    return user != null &&
+        (await user.multiFactor.getEnrolledFactors()).isNotEmpty;
+  }
+
+  /// Vrai si cette session a été ouverte avec un second facteur.
+  Future<bool> sessionDeuxFacteurs() async {
+    final jeton = await _auth.currentUser?.getIdTokenResult().timeout(_delai);
+    final firebase = jeton?.claims?['firebase'];
+    return firebase is Map && firebase['sign_in_second_factor'] != null;
+  }
+
+  /// Prépare une application d'authentification (TOTP).
+  Future<PreparationTotp> preparerSecondFacteur() async {
+    final user = _auth.currentUser!;
+    final secret = await TotpMultiFactorGenerator.generateSecret(
+        await user.multiFactor.getSession());
+    return PreparationTotp(
+        secret,
+        await secret.generateQrCodeUrl(
+            accountName: user.email, issuer: 'UniTrack'));
+  }
+
+  Future<void> activerSecondFacteur(PreparationTotp p, String code) async {
+    await _auth.currentUser!.multiFactor.enroll(
+        await TotpMultiFactorGenerator.getAssertionForEnrollment(
+            p._secret, code),
+        displayName: 'Application');
+    await _auth.currentUser!.getIdToken(true);
+  }
+
+  bool get emailVerifie => _auth.currentUser?.emailVerified ?? false;
+
+  Future<void> envoyerVerification() =>
+      _auth.currentUser!.sendEmailVerification().timeout(_delai);
+
+  /// Faux si l'utilisateur ferme la fenêtre Google.
+  Future<bool> signInWithGoogle() async {
     final compte = await _google().signIn();
-    if (compte == null) return null;
+    if (compte == null) return false;
     final jetons = await compte.authentication;
     final cred = await _auth.signInWithCredential(GoogleAuthProvider.credential(
       accessToken: jetons.accessToken,
       idToken: jetons.idToken,
     ));
-    final existant = await getCurrentUserModel();
-    if (existant != null) return existant;
-
-    final noms = (cred.user!.displayName ?? 'Utilisateur').split(' ');
-    final nouveau = UserModel(
-      uid: cred.user!.uid,
-      email: cred.user!.email ?? '',
-      prenom: noms.first,
-      nom: noms.skip(1).join(' '),
-      role: UserRole.etudiant,
-      filiere: '',
-      niveau: '',
-      createdAt: DateTime.now(),
-    );
-    await _profil(nouveau.uid).set(nouveau.toMap()).timeout(_delai);
-    return nouveau;
+    await _assurerIdentite(cred.user!);
+    return true;
   }
 
-  Future<UserModel> register({
+  /// Crée une identité, sans aucun droit : ceux-ci viennent ensuite d'une
+  /// invitation ou d'une demande acceptée par un établissement.
+  Future<void> register({
     required String email,
     required String password,
     required String nom,
     required String prenom,
-    required UserRole role,
-    required String filiere,
-    required String niveau,
   }) async {
     final cred = await _auth
         .createUserWithEmailAndPassword(email: email, password: password)
         .timeout(_delai);
-    final user = UserModel(
-      uid: cred.user!.uid,
-      email: email,
-      nom: nom,
-      prenom: prenom,
-      role: role,
-      filiere: filiere,
-      niveau: niveau,
-      createdAt: DateTime.now(),
-      // Un compte enseignant ou scolarité donne accès aux données des autres :
-      // il doit être validé par la scolarité.
-      compteValide: role == UserRole.etudiant,
-    );
     try {
-      await _profil(user.uid).set(user.toMap()).timeout(_delai);
+      await _creerIdentite(cred.user!, prenom, nom);
     } catch (_) {
-      // Sans profil, l'adresse serait réservée par un compte inutilisable.
+      // Sans identité, l'adresse serait réservée par un compte inutilisable.
       await cred.user!.delete().catchError((_) {});
       await _auth.signOut();
       rethrow;
     }
-    return user;
   }
 
   Future<void> resetPassword(String email) =>

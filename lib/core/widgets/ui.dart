@@ -113,18 +113,34 @@ class GardeSaisie extends StatelessWidget {
       );
 }
 
+/// Largeur prise par la navigation latérale autour des écrans.
+class LargeurNavigation extends InheritedWidget {
+  final double largeur;
+  const LargeurNavigation(
+      {super.key, required this.largeur, required super.child});
+
+  static double de(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<LargeurNavigation>()
+          ?.largeur ??
+      0;
+
+  @override
+  bool updateShouldNotify(LargeurNavigation ancien) =>
+      largeur != ancien.largeur;
+}
+
 /// Marges d'une page : encoche, barre d'accueil iOS, et colonne centrée sur
-/// tablette.
+/// tablette. [colonne] : largeur utile d'une page de gestion ou de lecture.
 EdgeInsets margesPage(BuildContext context,
-    {double haut = 8, bool sousBarre = false}) {
+    {double haut = 8, bool sousBarre = false, double colonne = 760}) {
   final largeur = MediaQuery.sizeOf(context).width;
   // La navigation latérale occupe déjà une partie de l'écran.
-  final ecran =
-      largeur - switch (largeur) { < 600 => 0, < 1100 => 88, _ => 264 };
+  final ecran = largeur - LargeurNavigation.de(context);
   final zone = MediaQuery.paddingOf(context);
   double cote(double encoche) => [
         (ecran < 600 ? 16 : 24) + encoche,
-        (ecran - 760) / 2
+        (ecran - colonne) / 2
       ].reduce((a, b) => a > b ? a : b);
   return EdgeInsets.fromLTRB(
       cote(zone.left),

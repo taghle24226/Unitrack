@@ -30,9 +30,10 @@ final maSemaineProvider = Provider.autoDispose<AsyncValue<Semaine>>((ref) => ref
 final monProchainCoursProvider =
     Provider.autoDispose<AsyncValue<SeancePrevue?>>((ref) {
   final maintenant = _maintenant(ref);
+  final calendrier = ref.watch(calendrierProvider);
   return ref
       .watch(maSemaineProvider)
-      .whenData((s) => Agenda.prochaine(s, maintenant));
+      .whenData((s) => Agenda.prochaine(s, maintenant, calendrier));
 });
 
 final devoirsARendreProvider =
@@ -61,9 +62,10 @@ final semaineEnseignantProvider =
 final prochaineSeanceEnseignantProvider =
     Provider.autoDispose<AsyncValue<SeancePrevue?>>((ref) {
   final maintenant = _maintenant(ref);
+  final calendrier = ref.watch(calendrierProvider);
   return ref
       .watch(semaineEnseignantProvider)
-      .whenData((s) => Agenda.prochaine(s, maintenant));
+      .whenData((s) => Agenda.prochaine(s, maintenant, calendrier));
 });
 
 /// Les plus anciens d'abord : ce sont eux qui attendent depuis longtemps.
@@ -79,11 +81,17 @@ final rendusACorrigerProvider =
 // ── Scolarité ────────────────────────────────────────────────────────────────
 
 final comptesEnAttenteProvider =
-    Provider.autoDispose<AsyncValue<List<UserModel>>>(
-        (ref) => ref.watch(personnelProvider).whenData((l) => [
-              for (final u in l)
-                if (!u.compteValide) u,
-            ]..sort((a, b) => a.createdAt.compareTo(b.createdAt))));
+    Provider.autoDispose<AsyncValue<List<UserModel>>>((ref) {
+  final personnel = ref.watch(personnelProvider);
+  final etudiants = ref.watch(etudiantsProvider);
+  return combiner([personnel, etudiants], () {
+    final vus = <String>{};
+    return [
+      for (final u in [...personnel.requireValue, ...etudiants.requireValue])
+        if (u.statut == 'enAttente' && vus.add(u.uid)) u,
+    ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  });
+});
 
 final toutesLesMatieresProvider =
     StreamProvider.autoDispose<List<MatiereModel>>(
@@ -120,7 +128,7 @@ final resultatsAVerifierProvider =
     Provider.autoDispose<AsyncValue<List<ResultatsAVerifier>>>((ref) {
   final matieres = ref.watch(toutesLesMatieresProvider);
   final publications = ref.watch(publicationsAnneeProvider);
-  final semestre = Semestre.enCours(ref.watch(horlogeProvider)());
+  final semestre = ref.watch(semestreCalendrierProvider);
   return combiner([matieres, publications], () {
     final parCle = {
       for (final p in publications.requireValue) (p.promoId, p.semestre): p,

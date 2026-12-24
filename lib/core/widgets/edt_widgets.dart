@@ -97,8 +97,9 @@ String detailConflit(ConflitEdt c) {
 
 // ── Semaine ───────────────────────────────────────────────────────────────────
 
-/// Sélecteur du lundi au vendredi, avec le nombre de séances par jour.
-class SelecteurJours extends StatelessWidget {
+/// Jours ouvrés de l'établissement, avec le nombre de séances. Un jour fermé
+/// reste affiché tant qu'il a des séances : aucune n'est cachée.
+class SelecteurJours extends ConsumerWidget {
   final int jour;
   final ValueChanged<int> onChange;
   final Semaine semaine;
@@ -111,19 +112,25 @@ class SelecteurJours extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Carte(
-        padding: const EdgeInsets.all(6),
-        child: Row(
-          children: [
-            for (var i = 0; i < 5; i++)
-              Expanded(child: _jour(context, i, semaine[i]?.length ?? 0)),
-          ],
-        ),
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ouvres = ref.watch(calendrierProvider).joursOuvres;
+    final aujourdhui = ref.watch(maintenantLocalProvider)().weekday - 1;
+    return Carte(
+      padding: const EdgeInsets.all(6),
+      child: Row(
+        children: [
+          for (var i = 0; i < 7; i++)
+            if (ouvres.contains(i) || i == jour || semaine[i]!.isNotEmpty)
+              Expanded(
+                  child:
+                      _jour(context, i, semaine[i]!.length, i == aujourdhui)),
+        ],
+      ),
+    );
+  }
 
-  Widget _jour(BuildContext context, int i, int nombre) {
+  Widget _jour(BuildContext context, int i, int nombre, bool aujourdhui) {
     final choisi = jour == i;
-    final aujourdhui = i == DateTime.now().weekday - 1;
     final encre = choisi ? Colors.white : context.textPrimaryColor;
     return Semantics(
       button: true,

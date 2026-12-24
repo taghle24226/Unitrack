@@ -1,14 +1,16 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 
 import '../models/absence_model.dart';
 import '../models/config_calcul_model.dart';
 import '../models/cours_model.dart';
 import '../models/devoir_model.dart';
 import '../models/edt_model.dart';
+import '../models/etablissement_model.dart';
+import '../models/fiche.dart';
 import '../models/matiere_model.dart';
 import '../models/message_model.dart';
 import '../models/module_model.dart';
@@ -44,12 +46,43 @@ class UniTrackRepository {
   final FirebaseFirestore _db;
   final FirebaseStorage Function() _storage;
 
-  UniTrackRepository(this._db, this._storage);
+  /// Établissement ouvert. Chaque lecture et chaque écriture passe par lui :
+  /// un envoi gardé hors connexion garde donc son établissement d'origine.
+  final String institutionId;
+
+  /// Promotion et classes du membre, exigées par les règles dans les requêtes.
+  final List<String> cibles;
+
+  /// Campus d'une délégation limitée.
+  final List<String> campus;
+
+  UniTrackRepository(this._db, this._storage,
+      {required this.institutionId,
+      this.cibles = const [],
+      this.campus = const []});
+
+  /// Au-delà, l'écran demande de choisir une promotion.
+  static const limiteDossiers = 1000;
 
   static const tailleMaxFichier = 20 * 1024 * 1024;
 
-  CollectionReference<Map<String, dynamic>> _col(String nom) =>
-      _db.collection(nom);
+  CollectionReference<Map<String, dynamic>> _col(String nom) {
+    if (institutionId.isEmpty) throw StateError('Aucun établissement ouvert');
+    return _db.collection('institutions/$institutionId/$nom');
+  }
+
+  /// Une délégation limitée à des campus ne peut lire que les siens.
+  Query<Map<String, dynamic>> _campus(Query<Map<String, dynamic>> q) =>
+      campus.isEmpty ? q : q.where('campusId', whereIn: campus);
+
+  // ── Établissement ──────────────────────────────────────────────────────────
+
+  Stream<List<Filiere>> filieres() => _liste(_col('filieres'), Filiere.fromMap)
+      .map((l) => l..sort((a, b) => a.code.compareTo(b.code)));
+
+  Stream<List<Structure>> structures() =>
+      _liste(_col('structures'), Structure.fromMap)
+          .map((l) => l..sort((a, b) => a.nom.compareTo(b.nom)));
 
   static Stream<List<T>> _liste<T>(
     Query<Map<String, dynamic>> requete,
@@ -59,38 +92,62 @@ class UniTrackRepository {
             (s) => [for (final d in s.docs) lire(d.data(), d.id)],
           );
 
+  /// Dossiers administratifs, écrits par le serveur seulement. [parCampus] :
+  /// la collection porte un campus et la délégation peut s'y limiter.
+  Stream<List<Fiche>> dossiers(String collection,
+      {Map<String, Object> egal = const {}, bool parCampus = false}) {
+    Query<Map<String, dynamic>> q = _col(collection);
+    for (final e in egal.entries) {
+      q = q.where(e.key, isEqualTo: e.value);
+    }
+    if (parCampus) q = _campus(q);
+    return _liste(q.limit(limiteDossiers), (m, id) => Fiche(id, m));
+  }
+
+  Stream<Fiche?> dossier(String chemin) => _col(chemin.split('/').first)
+      .firestore
+      .doc('institutions/$institutionId/$chemin')
+      .snapshots()
+      .map((d) => d.data() == null ? null : Fiche(d.id, d.data()!));
+
   // ── Utilisateurs ───────────────────────────────────────────────────────────
 
+  UserModel _membre(Map<String, dynamic> m, String id) =>
+      UserModel.fromMap(m, uid: id, institutionId: institutionId);
+
+  static List<UserModel> _presents(List<UserModel> l) => _parNom([
+        for (final u in l)
+          if (const {'actif', 'enAttente', 'suspendu'}.contains(u.statut)) u,
+      ]);
+
   Stream<List<UserModel>> etudiants() => _liste(
-        _col('utilisateurs').where('role', isEqualTo: UserRole.etudiant.name),
-        (m, id) => UserModel.fromMap({...m, 'uid': id}),
-      ).map(_parNom);
+        _campus(_col('members').where('roles', arrayContains: 'etudiant')),
+        _membre,
+      ).map(_presents);
 
   Stream<List<UserModel>> etudiantsDe(Promo promo) => _liste(
-        _col('utilisateurs')
-            .where('role', isEqualTo: UserRole.etudiant.name)
-            .where('niveau', isEqualTo: promo.niveau),
-        (m, id) => UserModel.fromMap({...m, 'uid': id}),
-      ).map((l) => _parNom(l.where((u) => Promo.de(u) == promo).toList()));
+        _campus(_col('members')
+            .where('roles', arrayContains: 'etudiant')
+            .where('promoId', isEqualTo: promo.id)),
+        _membre,
+      ).map((l) => _presents(l).where((u) => u.compteValide).toList());
 
   Stream<List<UserModel>> personnel() => _liste(
-        _col('utilisateurs').where('role',
-            whereIn: [UserRole.enseignant.name, UserRole.scolarite.name]),
-        (m, id) => UserModel.fromMap({...m, 'uid': id}),
-      ).map(_parNom);
+        _campus(_col('members').where('roles', arrayContainsAny: const [
+          'enseignant',
+          'scolarite',
+          'administrateur',
+          'direction',
+          'pedagogie',
+          'finances',
+        ])),
+        _membre,
+      ).map(_presents);
 
   static List<UserModel> _parNom(List<UserModel> l) => l
     ..sort((a, b) => '${a.nom} ${a.prenom}'
         .toLowerCase()
         .compareTo('${b.nom} ${b.prenom}'.toLowerCase()));
-
-  Future<void> validerCompte(String uid) =>
-      _col('utilisateurs').doc(uid).update({'compteValide': true});
-
-  Future<void> completerPromo(String uid, String filiere, String niveau) =>
-      _col('utilisateurs')
-          .doc(uid)
-          .update({'filiere': filiere, 'niveau': niveau});
 
   // ── Modules et matières ────────────────────────────────────────────────────
 
@@ -128,12 +185,18 @@ class UniTrackRepository {
 
   // ── Cours ──────────────────────────────────────────────────────────────────
 
-  Stream<List<CoursModel>> coursPublies(String matiereId) => _liste(
-        _col('cours')
-            .where('matiereId', isEqualTo: matiereId)
-            .where('statut', isEqualTo: StatutCours.publie.name),
-        CoursModel.fromMap,
-      ).map((l) => l..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+  /// Une requête « l'une de ces valeurs » doit en avoir au moins une.
+  Stream<List<T>> _pourMoi<T>(Stream<List<T>> Function() lire) =>
+      cibles.isEmpty ? Stream.value(<T>[]) : lire();
+
+  Stream<List<CoursModel>> coursPublies(String matiereId) =>
+      _pourMoi(() => _liste(
+            _col('cours')
+                .where('matiereId', isEqualTo: matiereId)
+                .where('statut', isEqualTo: StatutCours.publie.name)
+                .where('cible', whereIn: cibles),
+            CoursModel.fromMap,
+          ).map((l) => l..sort((a, b) => b.createdAt.compareTo(a.createdAt))));
 
   Stream<List<CoursModel>> coursEnseignant(String uid) => _liste(
           _col('cours').where('enseignantId', isEqualTo: uid),
@@ -147,10 +210,10 @@ class UniTrackRepository {
 
   // ── Devoirs et rendus ──────────────────────────────────────────────────────
 
-  Stream<List<DevoirModel>> devoirsDe(Promo promo) => _liste(
-          _col('devoirs').where('promoId', isEqualTo: promo.id),
-          DevoirModel.fromMap)
-      .map((l) => l..sort((a, b) => a.deadline.compareTo(b.deadline)));
+  /// Devoirs de la promotion et des classes rejointes.
+  Stream<List<DevoirModel>> mesDevoirs() => _pourMoi(() => _liste(
+          _col('devoirs').where('cible', whereIn: cibles), DevoirModel.fromMap)
+      .map((l) => l..sort((a, b) => a.deadline.compareTo(b.deadline))));
 
   Stream<List<DevoirModel>> devoirsEnseignant(String uid) => _liste(
           _col('devoirs').where('enseignantId', isEqualTo: uid),
@@ -183,17 +246,78 @@ class UniTrackRepository {
   /// L'heure de réception est fixée par le serveur, y compris quand le rendu
   /// part plus tard, au retour du réseau. [RenduModel.deposeLocalAt] garde
   /// l'heure de l'appareil à titre indicatif.
-  Future<void> soumettreRendu(RenduModel rendu) =>
-      _col('rendus').doc(idRendu(rendu.devoirId, rendu.etudiantId)).set({
-        ...rendu.toMap(),
-        'rendusAt': FieldValue.serverTimestamp(),
-        'horodatage': 'serveur',
-      });
+  ///
+  /// La version remplacée est copiée dans l'historique avec le même envoi.
+  Future<void> soumettreRendu(RenduModel rendu, {RenduModel? remplace}) {
+    final ref = _col('rendus').doc(idRendu(rendu.devoirId, rendu.etudiantId));
+    final lot = _db.batch();
+    if (remplace != null) _versionner(lot, ref, remplace);
+    lot.set(ref, {
+      ...rendu.toMap(),
+      'rendusAt': FieldValue.serverTimestamp(),
+      'horodatage': 'serveur',
+    });
+    return lot.commit();
+  }
 
-  Future<void> corrigerRendu(String id, double note, String feedback) =>
+  /// Copie fidèle, numérotée par les heures de réception et de correction : un
+  /// même dépôt retourné deux fois donne deux copies. Une version encore en
+  /// attente du réseau n'a pas d'heure : elle n'a jamais été reçue.
+  static void _versionner(WriteBatch lot,
+      DocumentReference<Map<String, dynamic>> ref, RenduModel r) {
+    final recu = r.rendusAt;
+    if (recu == null || r.enAttente) return;
+    final id = '${recu.microsecondsSinceEpoch}'
+        '_${r.corrigeAt?.microsecondsSinceEpoch ?? 0}';
+    lot.set(ref.collection('versions').doc(id), {
+      if (r.texte != null) 'texte': r.texte,
+      if (r.fichier != null) 'fichier': r.fichier,
+      if (r.note != null) 'note': r.note,
+      if (r.feedback != null) 'feedback': r.feedback,
+      'statut': r.statut.name,
+      'rendusAt': Timestamp.fromDate(recu),
+    });
+  }
+
+  Stream<List<Fiche>> versionsRendu(String id) => _liste(
+          _col('rendus').doc(id).collection('versions'), (m, v) => Fiche(v, m))
+      .map((l) => l..sort((a, b) => b.id.compareTo(a.id)));
+
+  // ── Correction ─────────────────────────────────────────────────────────────
+
+  DocumentReference<Map<String, dynamic>> _brouillon(String id) =>
+      _col('rendus').doc(id).collection('prive').doc('brouillon');
+
+  /// Brouillon de correction, lu par l'enseignant seulement.
+  Future<Fiche?> brouillon(String id) async {
+    final d = await _brouillon(id).get();
+    return d.data() == null ? null : Fiche(d.id, d.data()!);
+  }
+
+  Future<void> garderBrouillon(String id, Map<String, Object?> valeurs) =>
+      _brouillon(id).set({...valeurs, 'le': FieldValue.serverTimestamp()});
+
+  /// Rend le travail à l'étudiant, sans note, pour une nouvelle version.
+  Future<void> retournerRendu(RenduModel rendu, String feedback) {
+    final ref = _col('rendus').doc(rendu.id);
+    final lot = _db.batch();
+    _versionner(lot, ref, rendu);
+    lot.update(ref, {
+      'note': FieldValue.delete(),
+      'criteres': FieldValue.delete(),
+      'feedback': feedback,
+      'statut': StatutRendu.aReprendre.name,
+      'corrigeAt': FieldValue.serverTimestamp(),
+    });
+    return lot.commit();
+  }
+
+  Future<void> corrigerRendu(String id, double note, String feedback,
+          {List<double> criteres = const []}) =>
       _col('rendus').doc(id).update({
         'note': note,
         'feedback': feedback,
+        if (criteres.isNotEmpty) 'criteres': criteres,
         'statut': StatutRendu.corrige.name,
         'corrigeAt': FieldValue.serverTimestamp(),
       });
@@ -410,7 +534,7 @@ class UniTrackRepository {
   // ── État de lecture, partagé entre les appareils ───────────────────────────
 
   DocumentReference<Map<String, dynamic>> _prive(String uid, String doc) =>
-      _col('utilisateurs').doc(uid).collection('prive').doc(doc);
+      _col('members').doc(uid).collection('prive').doc(doc);
 
   Stream<Set<String>> notificationsLues(String uid) =>
       _prive(uid, 'notifications')
@@ -433,22 +557,143 @@ class UniTrackRepository {
       _prive(uid, 'salles')
           .set({salleId: Timestamp.now()}, SetOptions(merge: true));
 
+  /// Contenus adressés à une classe. Seuls les cours publiés : un brouillon
+  /// n'est lu que par son auteur.
+  Stream<List<CoursModel>> coursClasse(String classeId) => _liste(
+          _col('cours')
+              .where('cible', isEqualTo: 'classe_$classeId')
+              .where('statut', isEqualTo: StatutCours.publie.name),
+          CoursModel.fromMap)
+      .map((l) => l..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+
+  Stream<List<DevoirModel>> devoirsClasse(String classeId) => _liste(
+          _col('devoirs').where('cible', isEqualTo: 'classe_$classeId'),
+          DevoirModel.fromMap)
+      .map((l) => l..sort((a, b) => a.deadline.compareTo(b.deadline)));
+
+  // ── Classes ────────────────────────────────────────────────────────────────
+
+  /// Classes d'un enseignant, ou toutes pour qui les gère.
+  Stream<List<Fiche>> classes({String enseignant = ''}) => _liste(
+      enseignant.isEmpty
+          ? _col('classes').limit(limiteDossiers)
+          : _col('classes').where('enseignants', arrayContains: enseignant),
+      (m, id) => Fiche(id, m)).map((l) => l
+    ..sort((a, b) =>
+        a.texte('nom').toLowerCase().compareTo(b.texte('nom').toLowerCase())));
+
+  CollectionReference<Map<String, dynamic>> _annonces(String classeId) =>
+      _col('classes').doc(classeId).collection('annonces');
+
+  /// [jusqua] : un étudiant ne lit que ce qui est déjà publié. Les règles
+  /// exigent que la requête le dise.
+  Stream<List<Fiche>> annonces(String classeId, {DateTime? jusqua}) {
+    Query<Map<String, dynamic>> q = _annonces(classeId);
+    if (jusqua != null) {
+      q = q.where('publieLe', isLessThanOrEqualTo: Timestamp.fromDate(jusqua));
+    }
+    return _liste(q.orderBy('publieLe', descending: true).limit(200),
+        (m, id) => Fiche(id, m));
+  }
+
+  Future<void> publierAnnonce(String classeId,
+          {required String texte,
+          required String auteurId,
+          required String auteurNom,
+          required DateTime? publieLe,
+          required bool commentaires,
+          required bool epingle}) =>
+      _annonces(classeId).add({
+        'texte': texte,
+        'auteurId': auteurId,
+        'auteurNom': auteurNom,
+        'publieLe': publieLe == null
+            ? FieldValue.serverTimestamp()
+            : Timestamp.fromDate(publieLe),
+        'commentaires': commentaires,
+        'epingle': epingle,
+        'creeLe': FieldValue.serverTimestamp(),
+      });
+
+  Future<void> modifierAnnonce(
+          String classeId, String id, Map<String, Object?> champs) =>
+      _annonces(classeId).doc(id).update(champs);
+
+  Future<void> retirerAnnonce(String classeId, String id) =>
+      _annonces(classeId).doc(id).delete();
+
+  /// [moderation] : l'enseignant voit aussi les commentaires masqués.
+  Stream<List<Fiche>> commentaires(String classeId, String annonceId,
+      {required bool moderation}) {
+    Query<Map<String, dynamic>> q =
+        _annonces(classeId).doc(annonceId).collection('commentaires');
+    if (!moderation) q = q.where('masque', isEqualTo: false);
+    return _liste(q.limit(300), (m, id) => Fiche(id, m)).map((l) => l
+      ..sort((a, b) => (a.date('le') ?? DateTime(9999))
+          .compareTo(b.date('le') ?? DateTime(9999))));
+  }
+
+  Future<void> commenter(String classeId, String annonceId,
+          {required String texte,
+          required String auteurId,
+          required String auteurNom}) =>
+      _annonces(classeId).doc(annonceId).collection('commentaires').add({
+        'texte': texte,
+        'auteurId': auteurId,
+        'auteurNom': auteurNom,
+        'le': FieldValue.serverTimestamp(),
+        'masque': false,
+      });
+
+  Future<void> masquerCommentaire(
+          String classeId, String annonceId, String id, bool masque) =>
+      _annonces(classeId)
+          .doc(annonceId)
+          .collection('commentaires')
+          .doc(id)
+          .update({'masque': masque});
+
+  Stream<List<Fiche>> participants(String classeId) => _liste(
+      _col('classes').doc(classeId).collection('participants'),
+      (m, id) => Fiche(id, m)).map((l) => l
+    ..sort((a, b) =>
+        a.texte('nom').toLowerCase().compareTo(b.texte('nom').toLowerCase())));
+
+  /// Cours mis en favori, dans l'espace privé du membre.
+  DocumentReference<Map<String, dynamic>> _favoris(String uid) =>
+      _col('members').doc(uid).collection('prive').doc('favoris');
+
+  Stream<Set<String>> favoris(String uid) =>
+      _favoris(uid).snapshots().map((d) => {...lireTextes(d.data()?['cours'])});
+
+  Future<void> definirFavori(String uid, String coursId, bool favori) =>
+      _favoris(uid).set({
+        'cours': favori
+            ? FieldValue.arrayUnion([coursId])
+            : FieldValue.arrayRemove([coursId]),
+      }, SetOptions(merge: true));
+
   // ── Fichiers ───────────────────────────────────────────────────────────────
 
-  /// Envoie un fichier dans l'espace de [uid] et renvoie son adresse.
+  /// Envoie un fichier dans l'espace de [uid] et renvoie son chemin. Il n'a pas
+  /// d'adresse publique : le serveur remet un lien court à qui y a droit.
   Future<String> envoyerFichier({
     required String dossier,
     required String uid,
     required Uint8List octets,
     required String nom,
+    String salleId = '',
   }) async {
+    if (institutionId.isEmpty) throw StateError('Aucun établissement ouvert');
     final nomSur = nom.replaceAll(RegExp(r'[^\w.\-À-ÿ ]'), '_');
-    final ref = _storage()
-        .ref('$dossier/$uid/${DateTime.now().millisecondsSinceEpoch}_$nomSur');
-    await ref
+    final chemin = 'institutions/$institutionId/$dossier/$uid/'
+        '${salleId.isEmpty ? '' : '$salleId~'}'
+        '${DateTime.now().millisecondsSinceEpoch}_$nomSur';
+    await _storage()
+        .ref(chemin)
         .putData(octets, SettableMetadata(contentType: typeMime(nom)))
         .timeout(const Duration(minutes: 2));
-    return ref.getDownloadURL();
+    return chemin;
   }
 
   /// Type du fichier d'après son extension : le navigateur l'utilise pour
@@ -468,11 +713,12 @@ class UniTrackRepository {
         _ => null,
       };
 
-  /// Nom d'origine à partir de l'adresse renvoyée par [envoyerFichier].
+  /// Nom d'origine, d'après le chemin renvoyé par [envoyerFichier] ou une
+  /// ancienne adresse.
   static String nomFichier(String url) {
     final segments = Uri.tryParse(url)?.pathSegments ?? const [];
     if (segments.isEmpty) return 'Fichier';
     final nom = segments.last.split('/').last;
-    return nom.replaceFirst(RegExp(r'^\d{10,}_'), '');
+    return nom.replaceFirst(RegExp(r'^(?:[^~]*~)?\d{10,}_'), '');
   }
 }
