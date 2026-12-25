@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/depot_fichiers.dart';
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/cours_model.dart';
 import '../../models/devoir_model.dart';
@@ -18,7 +19,6 @@ import '../../services/recherche/index_lexical.dart';
 import '../../services/recherche/modele_e5.dart';
 import '../../services/recherche/passage.dart';
 import '../../services/recherche/texte_pdf.dart';
-import '../../services/unitrack_repository.dart';
 import '../constants/app_routes.dart';
 import '../widgets/fichiers.dart' show adresseFichier;
 import 'donnees_providers.dart';
@@ -85,8 +85,8 @@ final contenusProvider = Provider.autoDispose<AsyncValue<List<Contenu>>>((ref) {
           for (final url in c.fichiers)
             (
               source: source(
-                  '${c.id}/${UniTrackRepository.nomFichier(url)}',
-                  '${c.titre} · ${UniTrackRepository.nomFichier(url)}',
+                  '${c.id}/${DepotFichiers.nomFichier(url)}',
+                  '${c.titre} · ${DepotFichiers.nomFichier(url)}',
                   c.matiereId,
                   TypeSource.ressource,
                   url: url),
@@ -134,7 +134,7 @@ Future<Uint8List> telecharger(Backend backend, String chemin) async {
       .get(await adresseFichier(backend, chemin))
       .timeout(const Duration(seconds: 60));
   if (reponse.statusCode != 200 ||
-      reponse.bodyBytes.length > UniTrackRepository.tailleMaxFichier) {
+      reponse.bodyBytes.length > DepotFichiers.tailleMaxFichier) {
     throw StateError('Document illisible (${reponse.statusCode})');
   }
   return reponse.bodyBytes;
@@ -362,7 +362,7 @@ class IndexNotifier extends AutoDisposeNotifier<AsyncValue<EtatIndex>> {
 
   Future<DocumentLu> _lire(String url) async {
     final extension =
-        UniTrackRepository.nomFichier(url).split('.').last.toLowerCase();
+        DepotFichiers.nomFichier(url).split('.').last.toLowerCase();
     if (!const {'pdf', 'txt', 'md'}.contains(extension)) {
       return const DocumentLu(EtatDocument.nonPris);
     }

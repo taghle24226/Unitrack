@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/depot_fichiers.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
@@ -12,7 +13,6 @@ import '../../../core/widgets/ui.dart';
 import '../../../models/message_model.dart';
 import '../../../models/salle_chat_model.dart';
 import '../../../services/auth_service.dart';
-import '../../../services/unitrack_repository.dart';
 import '../../auth/providers/session_provider.dart';
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
@@ -343,7 +343,7 @@ class _Bulle extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                     message.fichier?['nom']?.toString() ??
-                                        UniTrackRepository.nomFichier(url),
+                                        DepotFichiers.nomFichier(url),
                                     style: TextStyle(
                                         fontSize: 14,
                                         color: encre,

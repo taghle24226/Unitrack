@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uni_track/core/data/depot_fichiers.dart';
 import 'package:uni_track/core/utils/dates.dart';
 import 'package:uni_track/core/widgets/formulaire.dart';
 import 'package:uni_track/models/absence_model.dart';
@@ -185,10 +186,10 @@ void main() {
 
   test('nom de fichier retrouvé depuis l\'adresse', () {
     expect(
-        UniTrackRepository.nomFichier(
+        DepotFichiers.nomFichier(
             'https://x/v0/b/b/o/rendus%2Fe%2F1765000000000_mon%20tp.pdf?alt=media'),
         'mon tp.pdf');
-    expect(UniTrackRepository.nomFichier(''), 'Fichier');
+    expect(DepotFichiers.nomFichier(''), 'Fichier');
   });
 
   test('une écriture hors connexion rend la main', () async {

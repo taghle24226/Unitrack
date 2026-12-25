@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/depot_fichiers.dart';
 import '../../services/auth_service.dart';
 import '../../services/backend.dart';
-import '../../services/unitrack_repository.dart';
 import '../constants/app_colors.dart';
 import '../l10n/langue.dart';
 import '../providers/firebase_providers.dart';
@@ -27,7 +27,7 @@ Future<FichierChoisi?> choisirFichier(BuildContext context) async {
     final resultat = await FilePicker.platform.pickFiles(withData: true);
     final choix = resultat?.files.single;
     if (choix == null) return null;
-    if (choix.size > UniTrackRepository.tailleMaxFichier) {
+    if (choix.size > DepotFichiers.tailleMaxFichier) {
       if (context.mounted) {
         afficherMessage(context, t('Fichier trop volumineux (20 Mo maximum).'),
             erreur: true);
@@ -106,7 +106,7 @@ class LienFichier extends StatelessWidget {
             Icon(Icons.attach_file_rounded, color: context.accent),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(nom ?? UniTrackRepository.nomFichier(url),
+              child: Text(nom ?? DepotFichiers.nomFichier(url),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
