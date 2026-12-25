@@ -65,6 +65,85 @@ service cloud.firestore {
     }
     match /{chemin=**}/tickets/{id} { allow read: if equipe('assistance'); }
 
+    // ── UniTrack Connect ────────────────────────────────────────────────────
+    // Réseau commun entre enseignants et établissements. Rien n'y est public et
+    // rien ne s'y écrit directement. Un recruteur révoqué, ou retiré d'un fil,
+    // cesse aussitôt de le lire.
+    match /reseau/v1 {
+      function recruteurDe(m, droit) {
+        return m.statut == 'actif'
+          && (m.get('accesDu', null) == null || m.accesDu <= request.time)
+          && (m.get('accesAu', null) == null || m.accesAu > request.time)
+          && !('etudiant' in m.roles)
+          && ('recruteur' in m.roles || droit in m.get('droits', []));
+      }
+      function reseauOuvert(e) { return e.acces == 'complet' && e.get('recrutement', {}).get('actif', false) == true; }
+      function membreDe(inst) { return get(/databases/$(database)/documents/institutions/$(inst)/members/$(request.auth.uid)).data; }
+      function recrute(inst, droit) {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/institutions/$(inst)/members/$(request.auth.uid))
+          && recruteurDe(membreDe(inst), droit)
+          && reseauOuvert(get(/databases/$(database)/documents/institutions/$(inst)).data);
+      }
+      function sonCampus(d) {
+        return membreDe(d.institutionId).get('campus', []).size() == 0 || d.get('campusId', '') in membreDe(d.institutionId).campus;
+      }
+      function verifie() {
+        return request.auth != null && get(/databases/$(database)/documents/reseau/v1/profils/$(request.auth.uid)).data.verifie == true;
+      }
+      function participe(f, droit) {
+        return jeSuis(f.enseignantId) || (request.auth.uid in f.recruteurs && recrute(f.institutionId, droit));
+      }
+      function fil(id) { return get(/databases/$(database)/documents/reseau/v1/fils/$(id)).data; }
+
+      match /profils/{id} { allow get: if jeSuis(id); }
+      match /disponibilites/{id} {
+        allow read: if jeSuis(resource.data.uid);
+        match /destinataires/{inst} { allow read: if jeSuis(get(/databases/$(database)/documents/reseau/v1/disponibilites/$(id)).data.uid); }
+      }
+      match /equipes/{inst}/disponibilites/{id} { allow read: if recrute(inst, 'recrutement.consulter'); }
+      match /equipes/{inst}/favoris/{id} { allow read: if recrute(inst, 'recrutement.repondre'); }
+      match /offres/{id} {
+        allow read: if (resource.data.statut == 'publiee' && verifie())
+          || (recrute(resource.data.institutionId, 'recrutement.publier') && sonCampus(resource.data));
+      }
+      match /candidatures/{id} {
+        allow read: if jeSuis(resource.data.uid)
+          || (request.auth.uid in resource.data.recruteurs && recrute(resource.data.institutionId, 'recrutement.repondre'));
+      }
+      match /fils/{id} {
+        allow read: if participe(resource.data, 'recrutement.repondre');
+        match /messages/{m} { allow read: if participe(fil(id), 'recrutement.repondre'); }
+        match /propositions/{p} { allow read: if participe(fil(id), 'recrutement.repondre'); }
+        match /entretiens/{e} { allow read: if participe(fil(id), 'recrutement.repondre'); }
+        // Compte rendu interne : jamais montré à l'enseignant.
+        match /internes/{n} { allow read: if request.auth.uid in fil(id).recruteurs && recrute(fil(id).institutionId, 'recrutement.repondre'); }
+      }
+      match /engagements/{id} {
+        function gere(d) {
+          return recrute(d.institutionId, 'recrutement.publier') && sonCampus(d);
+        }
+        // L'administration valide le rattachement d'un vacataire.
+        function administre(d) {
+          return request.auth != null
+            && exists(/databases/$(database)/documents/institutions/$(d.institutionId)/members/$(request.auth.uid))
+            && membreDe(d.institutionId).statut == 'actif'
+            && (membreDe(d.institutionId).get('accesAu', null) == null || membreDe(d.institutionId).accesAu > request.time)
+            && ('administrateur' in membreDe(d.institutionId).roles || 'membres.gerer' in membreDe(d.institutionId).get('droits', []))
+            && sonCampus(d);
+        }
+        allow read: if jeSuis(resource.data.uid) || gere(resource.data) || administre(resource.data);
+        match /heures_vacation/{h} { allow read: if jeSuis(resource.data.uid) || recrute(resource.data.institutionId, 'recrutement.repondre'); }
+      }
+      match /cvs/{id} { allow read: if jeSuis(resource.data.uid); }
+      match /partages/{id} {
+        allow read: if jeSuis(resource.data.uid)
+          || (request.auth.uid in fil(resource.data.filId).recruteurs && recrute(resource.data.institutionId, 'recrutement.cv'));
+        match /acces/{a} { allow read: if jeSuis(get(/databases/$(database)/documents/reseau/v1/partages/$(id)).data.uid); }
+      }
+      match /boites/{id}/{c}/{x} { allow read: if jeSuis(id) && c in ['notifications', 'fils', 'offres']; }
+    }
+
     match /institutions/{inst} {
       function ici() { return /databases/$(database)/documents/institutions/$(inst); }
       function espace() { return get(ici()).data; }

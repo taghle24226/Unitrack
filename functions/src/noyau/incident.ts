@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomInt } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
-import { DocumentReference, Query, Transaction } from 'firebase-admin/firestore';
+import { Firestore, Query, Transaction } from 'firebase-admin/firestore';
 
 // Journal technique. Une ligne par appel, sans contenu : ni texte saisi, ni
 // email, ni jeton, ni chemin de fichier. Le journal métier (qui a fait quoi) est
@@ -48,7 +48,8 @@ const cout = (r: unknown): number => {
   const taille = (r as { size?: unknown } | null)?.size;
   return typeof taille === 'number' ? Math.max(1, taille) : 1;
 };
-for (const [classe, noms] of [[Query, ['get']], [DocumentReference, ['get']], [Transaction, ['get', 'getAll']]] as const) {
+// La lecture d'un document passe elle-même par Firestore.getAll.
+for (const [classe, noms] of [[Query, ['get']], [Firestore, ['getAll']], [Transaction, ['get', 'getAll']]] as const) {
   const proto = classe.prototype as unknown as Record<string, Methode>;
   for (const nom of noms) {
     const avant = proto[nom];

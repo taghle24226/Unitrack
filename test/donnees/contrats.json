@@ -78,6 +78,49 @@
   "acces": "connecte",
   "contexte": []
  },
+ "agenda.lire": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "du": "texte",
+   "au": "texte"
+  },
+  "fichier": "functions/src/recrutement/agenda.ts",
+  "erreurs": [
+   "periode-longue"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "agenda.suggerer": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/recrutement/agenda.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "aide.demander": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "cle": "texte",
+   "message": "texte",
+   "parcours": "texte",
+   "consentement": "booleen",
+   "reference": "texte?",
+   "version": "texte?",
+   "plateforme": "texte?",
+   "ecran": "texte?"
+  },
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [
+   "invalide"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
  "bon.traiter": {
   "version": 1,
   "repetition": "refusee",
@@ -302,6 +345,74 @@
    "connexion récente"
   ]
  },
+ "cv.deposer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "nom": "texte",
+   "base64": "texte",
+   "cle": "texte"
+  },
+  "fichier": "functions/src/recrutement/cv.ts",
+  "erreurs": [
+   "cv-nombre",
+   "cv-taille"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "cv.ouvrir": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "cvId": "texte?",
+   "partageId": "texte?"
+  },
+  "fichier": "functions/src/recrutement/cv.ts",
+  "erreurs": [
+   "cv-rejete"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "cv.partager": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "cvId": "texte",
+   "filId": "texte",
+   "confirme": "booleen"
+  },
+  "fichier": "functions/src/recrutement/cv.ts",
+  "erreurs": [
+   "confirmation",
+   "cv-attente"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "cv.revoquer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/cv.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "cv.supprimer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/cv.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
  "devis.creer": {
   "version": 1,
   "repetition": "nouvelle",
@@ -343,6 +454,85 @@
   "acces": "connecte",
   "contexte": []
  },
+ "disponibilite.apercu": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "cible": "texte?",
+   "institutions": "textes?",
+   "exclus": "textes?"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [
+   "destinataires"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "disponibilite.enregistrer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "disciplines": "textes",
+   "matieres": "textes?",
+   "niveaux": "textes?",
+   "ville": "texte?",
+   "modalites": "textes?",
+   "langues": "textes?",
+   "presentation": "texte?",
+   "hebdoMax": "entier?",
+   "masquerOrigine": "booleen?",
+   "cible": "texte?",
+   "institutions": "textes?",
+   "exclus": "textes?",
+   "fuseau": "texte?",
+   "du": "texte",
+   "au": "texte",
+   "plages": "objets",
+   "exceptions": "textes?",
+   "id": "texte?",
+   "cle": "texte?"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [
+   "destinataires",
+   "disponibilite-close",
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "disponibilite.statut": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "statut": "texte",
+   "expireLe": "texte?"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [
+   "disponibilite-close",
+   "introuvable",
+   "periode-passee"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "disponibilite.supprimer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [
+   "disponibilite-close",
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
  "document.annuler": {
   "version": 1,
   "repetition": "identique",
@@ -370,6 +560,85 @@
    "sortie"
   ],
   "acces": "établissement : documents.emettre",
+  "contexte": []
+ },
+ "engagement.annuler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "motif": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "engagement.heures": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "date": "texte",
+   "minutes": "entier",
+   "note": "texte?"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "etat",
+   "heures-validees",
+   "introuvable",
+   "seance",
+   "seance-avenir"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "engagement.heures.valider": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "date": "texte",
+   "minutes": "entier?",
+   "motif": "texte?"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "etat",
+   "introuvable",
+   "motif"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "engagement.liberer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "engagement.rejoindre": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "introuvable",
+   "rattachement"
+  ],
+  "acces": "connecte",
   "contexte": []
  },
  "essai.ouvrir": {
@@ -555,6 +824,223 @@
   "contexte": [
    "ouverte en lecture seule"
   ]
+ },
+ "fil.accepter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "accepter": "booleen"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "contact-attente",
+   "fil-ferme"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.bloquer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "bloquer": "booleen"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "fil-ferme"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.compteRendu": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "texte": "texte?"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "etat"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.confirmer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "propositionId": "texte",
+   "accepter": "booleen"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "accord-attendu",
+   "affiliation",
+   "introuvable",
+   "offre-close",
+   "periode-passee",
+   "proposition-close"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.entretien": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "filId": "texte",
+   "cle": "texte",
+   "creneaux": "objets",
+   "lieu": "texte?",
+   "lien": "texte?",
+   "message": "texte?"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "echeance",
+   "lien"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.entretien.repondre": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "filId": "texte",
+   "entretienId": "texte",
+   "choix": "entier?",
+   "annuler": "booleen?"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "echeance",
+   "entretien-clos"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.envoyer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "filId": "texte",
+   "texte": "texte",
+   "cle": "texte"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.etat": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "etat": "texte",
+   "message": "texte?"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "candidature-close",
+   "etat"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.favori": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "actif": "booleen"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "etat",
+   "favori"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.lire": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "filId": "texte"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.lu": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "n": "entier"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.proposer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "filId": "texte",
+   "cle": "texte",
+   "du": "texte",
+   "au": "texte",
+   "plages": "objets",
+   "exceptions": "textes?",
+   "matiere": "texte?",
+   "modalite": "texte?",
+   "lieu": "texte?",
+   "message": "texte?",
+   "remplace": "texte?"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "candidature-close",
+   "periode-passee"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.signaler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte",
+   "motif": "texte"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "fil.verifier": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "filId": "texte",
+   "propositionId": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "introuvable",
+   "periode-passee"
+  ],
+  "acces": "connecte",
+  "contexte": []
  },
  "filiere.enregistrer": {
   "version": 1,
@@ -954,6 +1440,19 @@
   "acces": "établissement : parametres.gerer",
   "contexte": []
  },
+ "parametres.recrutement": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "actif": "booleen"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [
+   "reseau-ferme"
+  ],
+  "acces": "établissement : parametres.gerer",
+  "contexte": []
+ },
  "plateforme.acces.demander": {
   "version": 1,
   "repetition": "nouvelle",
@@ -1149,6 +1648,39 @@
   "erreurs": [
    "introuvable"
   ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "plateforme.reseau": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "plateforme.reseau.regler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "actif": "booleen",
+   "cvMaxMo": "entier",
+   "cvJours": "entier"
+  },
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : proprietaire",
+  "contexte": []
+ },
+ "plateforme.reseau.signalement": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [],
   "acces": "équipe UniTrack : assistance",
   "contexte": []
  },
@@ -1450,6 +1982,367 @@
    "reclamation-close"
   ],
   "acces": "établissement : reclamations.traiter",
+  "contexte": []
+ },
+ "recrutement.affecter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filId": "texte?",
+   "offreId": "texte?",
+   "recruteurs": "textes"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "campus",
+   "recruteurs",
+   "soi-meme"
+  ],
+  "acces": "établissement : recrutement.affecter",
+  "contexte": []
+ },
+ "recrutement.apercu": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "recrutement.bord": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [],
+  "acces": "établissement : recrutement.consulter ou recrutement.publier",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "recrutement.cloturer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "id": "texte",
+   "statut": "texte"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable",
+   "offre-close"
+  ],
+  "acces": "établissement : recrutement.cloturer",
+  "contexte": []
+ },
+ "recrutement.contacter": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "disponibiliteId": "texte?",
+   "favoriId": "texte?",
+   "offreId": "texte?",
+   "message": "texte",
+   "cle": "texte"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "contact-impossible",
+   "disponibilite-close",
+   "fil-suivi",
+   "invalide",
+   "offre-close"
+  ],
+  "acces": "établissement : recrutement.repondre",
+  "contexte": []
+ },
+ "recrutement.disponibilite": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : recrutement.consulter",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "recrutement.dupliquer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "id": "texte",
+   "cle": "texte",
+   "decalageJours": "entier?",
+   "modele": "booleen?"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": []
+ },
+ "recrutement.heures": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "mois": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [],
+  "acces": "établissement : recrutement.repondre ou recrutement.publier",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "recrutement.offre": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "flexible": "booleen?",
+   "remuneration": "montant?",
+   "uniteRemuneration": "texte?",
+   "du": "texte",
+   "au": "texte",
+   "plages": "objets?",
+   "exceptions": "textes?",
+   "disciplines": "textes",
+   "matiere": "texte",
+   "niveaux": "textes?",
+   "type": "texte",
+   "volumeTotal": "entier?",
+   "volumeHebdo": "entier?",
+   "ville": "texte?",
+   "lieu": "texte?",
+   "modalite": "texte?",
+   "langues": "textes?",
+   "limite": "texte",
+   "pieces": "textes?",
+   "details": "texte?",
+   "reponseHeures": "entier?",
+   "campusId": "texte?",
+   "cle": "texte?",
+   "id": "texte?",
+   "modele": "booleen?"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "campus",
+   "introuvable",
+   "offre-close"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": []
+ },
+ "recrutement.publier": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "version": "entier"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "echeance",
+   "introuvable",
+   "offre-close",
+   "version-offre"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": []
+ },
+ "recrutement.recruteurs": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [],
+  "acces": "établissement : recrutement.affecter ou recrutement.publier",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "recrutement.remplacer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "engagement-actif",
+   "introuvable",
+   "periode-passee"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": []
+ },
+ "recrutement.supprimer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable",
+   "offre-close"
+  ],
+  "acces": "établissement : recrutement.publier",
+  "contexte": []
+ },
+ "recrutement.vacataire": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "accepter": "booleen"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [
+   "introuvable",
+   "rattachement",
+   "soi-meme"
+  ],
+  "acces": "établissement : membres.gerer",
+  "contexte": []
+ },
+ "reseau.appareil": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "jeton": "texte",
+   "plateforme": "texte",
+   "langue": "texte?",
+   "actif": "booleen?"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.etat": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.heures": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "mois": "texte"
+  },
+  "fichier": "functions/src/recrutement/propositions.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.lu": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte?"
+  },
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.marquer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "marque": "texte?"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.offre": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/recrutement/offres.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.ouvrir": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {},
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.profil": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "disciplines": "textes?",
+   "matieres": "textes?",
+   "niveaux": "textes?",
+   "ville": "texte?",
+   "villes": "textes?",
+   "modalites": "textes?",
+   "langues": "textes?",
+   "presentation": "texte?",
+   "hebdoMax": "entier?",
+   "trajetMinutes": "entier?",
+   "fuseau": "texte?",
+   "alertes": "booleen?",
+   "mode": "texte?",
+   "accuses": "booleen?",
+   "favori": "booleen?",
+   "exclus": "textes?"
+  },
+  "fichier": "functions/src/recrutement/profil.ts",
+  "erreurs": [],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "reseau.repondre": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "offreId": "texte",
+   "message": "texte",
+   "genre": "texte?",
+   "cle": "texte"
+  },
+  "fichier": "functions/src/recrutement/fils.ts",
+  "erreurs": [
+   "candidature-close",
+   "contact-impossible",
+   "introuvable",
+   "offre-close"
+  ],
+  "acces": "connecte",
   "contexte": []
  },
  "structure.enregistrer": {

@@ -17,7 +17,8 @@ abstract final class Droits {
       'rapports.lire',
       'abonnement.gerer',
       'assistance.gerer',
-      'export.lire'
+      'export.lire',
+      'recrutement.affecter'
     },
     'direction': {
       'etudiants.lire',
@@ -51,6 +52,13 @@ abstract final class Droits {
       'finances.lire',
       'finances.gerer',
       'rapports.lire'
+    },
+    'recruteur': {
+      'recrutement.consulter',
+      'recrutement.publier',
+      'recrutement.repondre',
+      'recrutement.cv',
+      'recrutement.cloturer'
     },
     'enseignant': {'classes.enseigner'},
     'etudiant': {'classes.rejoindre', 'reclamations.deposer'},

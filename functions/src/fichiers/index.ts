@@ -1,6 +1,7 @@
 import type { Request } from 'firebase-functions/v2/https';
 import type { Response } from 'express';
-import { Action, Ctx, dans, db, empreinte, id, interdit, jeton, membreActif, pf, plusJours, refus, seau, texte, ts, versDate } from '../noyau';
+import { Action, Ctx, dans, db, empreinte, id, interdit, membreActif, pf, refus, seau, texte, versDate } from '../noyau';
+import { billet, partageValable } from './billets';
 
 const TYPES: Record<string, number[]> = {
   'application/pdf': [0x25, 0x50, 0x44, 0x46], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/jpeg': [0xff, 0xd8, 0xff],
@@ -47,12 +48,6 @@ async function autorise(ctx: Ctx, chemin: string): Promise<boolean> {
   }
 }
 
-const billet = async (ctx: Ctx, chemin: string) => {
-  const secret = jeton();
-  await pf('billets').doc(empreinte(secret)).create({ chemin, uid: ctx.uid, expireLe: ts(plusJours(ctx.maintenant, 5 / 1440)) });
-  return { billet: secret };
-};
-
 /** Lien de cinq minutes, remis après vérification des droits. */
 const ouvrir: Action = {
   acces: { etablissement: [] }, lecture: true,
@@ -93,11 +88,13 @@ export async function telecharger(req: Request, res: Response) {
     const m = await db.doc(`institutions/${chemin.split('/')[1]}/members/${b.get('uid')}`).get();
     if (!membreActif(m.data(), new Date())) return void res.status(403).send('Accès retiré.');
   }
+  // Un CV retiré depuis la remise du lien ne se télécharge plus.
+  if (b.get('partageId') && !await partageValable(b.get('uid'), b.get('partageId'))) return void res.status(403).send('Accès retiré.');
   const f = seau().file(chemin);
   const [existe] = await f.exists();
   if (!existe) return void res.status(404).send('Fichier introuvable.');
   const [meta] = await f.getMetadata();
-  const nom = encodeURIComponent(chemin.split('/').pop()!.replace(/^(.*~)?\d{10,}_/, ''));
+  const nom = chemin.startsWith('reseau/cv/') ? 'CV.pdf' : encodeURIComponent(chemin.split('/').pop()!.replace(/^(.*~)?\d{10,}_/, ''));
   const type = meta.contentType ?? 'application/octet-stream';
   // Seuls les formats sans script s'affichent ; le reste se télécharge.
   const affichable = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/plain)$/.test(type);

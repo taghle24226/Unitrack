@@ -1,4 +1,4 @@
-import { DocumentData, Transaction } from 'firebase-admin/firestore';
+import { DocumentData, DocumentSnapshot, Timestamp, Transaction } from 'firebase-admin/firestore';
 import { inviter } from './activation';
 import { ciblesDe, inscrire, promoDe } from './inscriptions';
 import {
@@ -11,7 +11,7 @@ import { indexer } from '../noyau/recherche';
 
 const JOUR_MOIS = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 /** Rôles qui donnent accès aux données des autres : direction seulement. */
-const PRIVILEGIES = ['administrateur', 'direction', 'scolarite', 'finances', 'pedagogie'];
+const PRIVILEGIES = ['administrateur', 'direction', 'scolarite', 'finances', 'pedagogie', 'recruteur'];
 
 const jourMois = (d: Donnees, champ: string) => {
   const v = texte(d, champ, { max: 5 });
@@ -150,6 +150,23 @@ const infoInvitation: Action = {
 function verifierInvitation(ctx: Ctx, i: DocumentData | undefined): asserts i is DocumentData {
   if (!i || i.statut !== 'enAttente') throw refus('invitation', 'Cette invitation n\'est plus valable.', 'not-found');
   if (versDate(i.expireLe)! <= ctx.maintenant) throw refus('invitation-expiree', 'Cette invitation a expiré. Demandez-en une nouvelle.');
+}
+
+/**
+ * Accès d'enseignant vacataire, borné dans le temps. Une appartenance durable
+ * n'est jamais raccourcie ; un accès expiré est rouvert sans ses anciens rôles.
+ */
+export function rattacher(tx: Transaction, ctx: Ctx, membre: DocumentSnapshot, inst: DocumentSnapshot, identite: { prenom: string; nom: string }, i: { roles: string[]; campus: string[]; accesAu: Timestamp }) {
+  const m = membre.data();
+  if (m?.statut === 'suspendu') throw refus('membre-suspendu', 'Votre accès à cet établissement est suspendu.', 'permission-denied');
+  if (inst.get('acces') !== 'complet') throw refus('espace-ferme', 'Cet espace est fermé. Contactez votre administration.');
+  const actif = membreActif(m, ctx.maintenant), durable = actif && !versDate(m.accesAu);
+  const fin = actif && !durable && versDate(m.accesAu)! > i.accesAu.toDate() ? m.accesAu : i.accesAu;
+  tx.set(membre.ref, indexer('members', {
+    uid: ctx.uid, promoId: '', filiere: '', niveau: '', groupe: '', campusId: '', matricule: '', classes: [], cibles: [], createdAt: ts(ctx.maintenant), ...m,
+    email: ctx.email, emailVerifie: ctx.emailVerifie, etablissement: inst.get('nom'), prenom: identite.prenom || m?.prenom || '', nom: identite.nom || m?.nom || '', statut: 'actif',
+    roles: [...new Set([...(actif ? m.roles : []), ...i.roles])], droits: actif ? m.droits ?? [] : [], campus: actif ? m.campus ?? [] : i.campus, accesDu: actif ? m.accesDu ?? null : null, accesAu: durable ? null : fin,
+  }));
 }
 
 const nomDe = async (ctx: Ctx, tx: Transaction) => {

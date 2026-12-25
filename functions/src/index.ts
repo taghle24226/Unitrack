@@ -1,4 +1,4 @@
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { CallableRequest, HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -18,11 +18,12 @@ import * as scolarite from './scolarite';
 import * as examens from './pedagogie/examens';
 import * as heures from './pedagogie/heures';
 import * as fichiers from './fichiers';
+import * as recrutement from './recrutement';
 import * as prestataire from './facturation/prestataire';
 
 setGlobalOptions({ region: 'europe-west1', maxInstances: 20 });
 
-const MODULES = { facturation, plateforme, technique, etablissement, classes, scolarite, examens, heures, fichiers };
+const MODULES = { facturation, plateforme, technique, etablissement, classes, scolarite, examens, heures, fichiers, recrutement };
 export const ACTIONS: Record<string, Action> = assembler(MODULES);
 const moduleDe = Object.fromEntries(Object.entries(MODULES).flatMap(([m, { actions }]) => Object.keys(actions).map((a) => [a, m])));
 
@@ -118,10 +119,16 @@ export const api = onCall((req) => compter(async () => {
 export const evenement = onDocumentCreated('file_attente/{id}', async (e) => { if (e.data) await traiter(e.data.ref, await lireHorloge()); });
 export const file = onSchedule({ schedule: 'every 1 minutes', timeZone: 'Africa/Nouakchott' }, async () => { await balayer(await lireHorloge()); });
 
+/** Départ, suspension ou nouveau rôle : les accès au réseau suivent. */
+export const membre = onDocumentWritten('institutions/{inst}/members/{uid}', async (e) => {
+  if (recrutement.toucheReseau(e.data?.before.data(), e.data?.after.data())) await recrutement.membreModifie(e.params.inst, e.params.uid, e.id, await lireHorloge());
+});
+
 export const fichier = onRequest(fichiers.telecharger);
 export const paiementEvenement = onRequest(prestataire.recevoir);
 export const quotidien = onSchedule({ schedule: 'every day 03:00', timeZone: 'Africa/Nouakchott' }, async () => {
   const ctx = { uid: 'systeme', email: 'systeme', maintenant: await lireHorloge() } as Ctx;
   await facturation.echeances(ctx);
+  await recrutement.quotidien(ctx.maintenant);
   await purger(ctx.maintenant);
 });

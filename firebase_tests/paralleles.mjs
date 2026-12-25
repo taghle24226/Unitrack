@@ -12,7 +12,8 @@ const racine = fileURLToPath(new URL('..', import.meta.url));
 const ici = `${racine}firebase_tests`;
 const LOTS = [
   ['regles', 'migration', 'plateforme'],
-  ['migration_institution', 'listes', 'pedagogie', 'technique'],
+  ['migration_institution', 'listes', 'pedagogie', 'technique', 'recrutement_charge'],
+  ['recrutement'],
 ];
 const filtres = process.argv.slice(2);
 const lots = LOTS.map((l) => l.filter((s) => !filtres.length || filtres.some((f) => s.includes(f)))).filter((l) => l.length);

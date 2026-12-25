@@ -14,6 +14,9 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `adhesion.accepter` | 1 | connecte | jeton : texte | même état | invitation, invitation-autre, invitation-expiree, membre-suspendu | `etablissement/index.ts` |
 | `adhesion.demander` | 1 | connecte | role : texte?, filiere : texte?, niveau : texte?, code : texte | même état | code-etablissement, deja-membre, membre-suspendu, promotion | `etablissement/index.ts` |
 | `adhesion.quitter` | 1 | connecte | – | même état | responsable | `etablissement/index.ts` |
+| `agenda.lire` | 1 | connecte | du : texte, au : texte | ne modifie rien | periode-longue | `recrutement/agenda.ts` |
+| `agenda.suggerer` | 1 | connecte | – | ne modifie rien | – | `recrutement/agenda.ts` |
+| `aide.demander` | 1 | connecte | cle : texte, message : texte, parcours : texte, consentement : booleen, reference : texte?, version : texte?, plateforme : texte?, ecran : texte? | reconnu par sa clé | invalide | `recrutement/console.ts` |
 | `bon.traiter` | 1 | équipe UniTrack : facturation ; connexion récente | accepte : booleen?, motif : texte?, contratId : texte | refusé | bon-clos, introuvable | `facturation/devis.ts` |
 | `candidature.statuer` | 1 | établissement : admissions.gerer | decision : texte, motif : texte?, candidatureId : texte | refusé | candidature-close | `scolarite/index.ts` |
 | `carnet.reporter` | 1 | établissement : classes.enseigner | matiereId : texte, champ : texte, devoirs : textes?, simulation : booleen? | même état | devoirs, volume | `pedagogie/classes.ts` |
@@ -27,10 +30,24 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `classe.rejoindre` | 1 | établissement : classes.rejoindre | code : texte | même état | classe-archivee, classe-exclu, classe-fermee, classe-promo, classes-max, code-classe, introuvable | `pedagogie/classes.ts` |
 | `contrat.renouveler` | 1 | équipe UniTrack : facturation | contratId : texte | même état | introuvable, resilie | `facturation/contrats.ts` |
 | `contrat.resilier` | 1 | équipe UniTrack : facturation ; connexion récente | motif : texte, contratId : texte | refusé | introuvable, resilie | `facturation/contrats.ts` |
+| `cv.deposer` | 1 | connecte | nom : texte, base64 : texte, cle : texte | reconnu par sa clé | cv-nombre, cv-taille | `recrutement/cv.ts` |
+| `cv.ouvrir` | 1 | connecte | cvId : texte?, partageId : texte? | nouvel élément | cv-rejete | `recrutement/cv.ts` |
+| `cv.partager` | 1 | connecte | cvId : texte, filId : texte, confirme : booleen | même état | confirmation, cv-attente | `recrutement/cv.ts` |
+| `cv.revoquer` | 1 | connecte | id : texte | même état | – | `recrutement/cv.ts` |
+| `cv.supprimer` | 1 | connecte | id : texte | même état | – | `recrutement/cv.ts` |
 | `devis.creer` | 1 | équipe UniTrack : facturation | demandeId : texte, offreId : texte, etudiants : entier?, modules : textes?, validiteJours : entier?, retard : texte?, demarrage : texte?, depassementAutorise : booleen?, conditions : texte?, echeanceJours : entier?, lignes : objets? | nouvel élément | contact, introuvable, montant, offre, option, sur-devis | `facturation/devis.ts` |
 | `diagnostic.incident` | 1 | connecte | texte : texte? | ne modifie rien | demo | `plateforme/technique.ts` |
+| `disponibilite.apercu` | 1 | connecte | cible : texte?, institutions : textes?, exclus : textes? | ne modifie rien | destinataires | `recrutement/profil.ts` |
+| `disponibilite.enregistrer` | 1 | connecte | disciplines : textes, matieres : textes?, niveaux : textes?, ville : texte?, modalites : textes?, langues : textes?, presentation : texte?, hebdoMax : entier?, masquerOrigine : booleen?, cible : texte?, institutions : textes?, exclus : textes?, fuseau : texte?, du : texte, au : texte, plages : objets, exceptions : textes?, id : texte?, cle : texte? | reconnu par sa clé | destinataires, disponibilite-close, introuvable | `recrutement/profil.ts` |
+| `disponibilite.statut` | 1 | connecte | id : texte, statut : texte, expireLe : texte? | même état | disponibilite-close, introuvable, periode-passee | `recrutement/profil.ts` |
+| `disponibilite.supprimer` | 1 | connecte | id : texte | même état | disponibilite-close, introuvable | `recrutement/profil.ts` |
 | `document.annuler` | 1 | établissement : documents.emettre | motif : texte, documentId : texte | même état | introuvable | `scolarite/index.ts` |
 | `document.emettre` | 1 | établissement : documents.emettre | type : texte, matricule : texte | nouvel élément | introuvable, sortie | `scolarite/index.ts` |
+| `engagement.annuler` | 1 | connecte | id : texte, motif : texte | même état | introuvable | `recrutement/propositions.ts` |
+| `engagement.heures` | 1 | connecte | id : texte, date : texte, minutes : entier, note : texte? | même état | etat, heures-validees, introuvable, seance, seance-avenir | `recrutement/propositions.ts` |
+| `engagement.heures.valider` | 1 | connecte | id : texte, date : texte, minutes : entier?, motif : texte? | même état | etat, introuvable, motif | `recrutement/propositions.ts` |
+| `engagement.liberer` | 1 | connecte | id : texte | même état | introuvable | `recrutement/propositions.ts` |
+| `engagement.rejoindre` | 1 | connecte | id : texte | même état | introuvable, rattachement | `recrutement/propositions.ts` |
 | `essai.ouvrir` | 1 | équipe UniTrack : facturation ; connexion récente | demandeId : texte, jours : entier? | même état | contact, introuvable | `facturation/essais.ts` |
 | `etudiant.orienter` | 1 | établissement : etudiants.gerer | filiere : texte, niveau : texte, nature : texte, groupe : texte?, annee : texte?, matricule : texte | même état | annee, introuvable, sortie | `scolarite/index.ts` |
 | `etudiant.sortir` | 1 | établissement : etudiants.gerer | motif : texte, matricule : texte | même état | introuvable | `scolarite/index.ts` |
@@ -42,6 +59,20 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `facture.avoir` | 1 | équipe UniTrack : facturation ; connexion récente | montant : montant, motif : texte, cle : texte, factureId : texte | reconnu par sa clé | introuvable, montant | `facturation/paiements.ts` |
 | `facture.relancer` | 1 | équipe UniTrack : facturation | factureId : texte | nouvel élément | facture-close | `facturation/paiements.ts` |
 | `fichier.ouvrir` | 1 | établissement : tout membre actif ; ouverte en lecture seule | chemin : texte | ne modifie rien | – | `fichiers/index.ts` |
+| `fil.accepter` | 1 | connecte | filId : texte, accepter : booleen | même état | contact-attente, fil-ferme | `recrutement/fils.ts` |
+| `fil.bloquer` | 1 | connecte | filId : texte, bloquer : booleen | même état | fil-ferme | `recrutement/fils.ts` |
+| `fil.compteRendu` | 1 | connecte | filId : texte, texte : texte? | même état | etat | `recrutement/fils.ts` |
+| `fil.confirmer` | 1 | connecte | filId : texte, propositionId : texte, accepter : booleen | même état | accord-attendu, affiliation, introuvable, offre-close, periode-passee, proposition-close | `recrutement/propositions.ts` |
+| `fil.entretien` | 1 | connecte | filId : texte, cle : texte, creneaux : objets, lieu : texte?, lien : texte?, message : texte? | reconnu par sa clé | echeance, lien | `recrutement/fils.ts` |
+| `fil.entretien.repondre` | 1 | connecte | filId : texte, entretienId : texte, choix : entier?, annuler : booleen? | refusé | echeance, entretien-clos | `recrutement/fils.ts` |
+| `fil.envoyer` | 1 | connecte | filId : texte, texte : texte, cle : texte | reconnu par sa clé | – | `recrutement/fils.ts` |
+| `fil.etat` | 1 | connecte | filId : texte, etat : texte, message : texte? | même état | candidature-close, etat | `recrutement/fils.ts` |
+| `fil.favori` | 1 | connecte | filId : texte, actif : booleen | même état | etat, favori | `recrutement/fils.ts` |
+| `fil.lire` | 1 | connecte | filId : texte | ne modifie rien | – | `recrutement/fils.ts` |
+| `fil.lu` | 1 | connecte | filId : texte, n : entier | même état | – | `recrutement/fils.ts` |
+| `fil.proposer` | 1 | connecte | filId : texte, cle : texte, du : texte, au : texte, plages : objets, exceptions : textes?, matiere : texte?, modalite : texte?, lieu : texte?, message : texte?, remplace : texte? | reconnu par sa clé | candidature-close, periode-passee | `recrutement/propositions.ts` |
+| `fil.signaler` | 1 | connecte | filId : texte, motif : texte | même état | – | `recrutement/fils.ts` |
+| `fil.verifier` | 1 | connecte | filId : texte, propositionId : texte | ne modifie rien | introuvable, periode-passee | `recrutement/propositions.ts` |
 | `filiere.enregistrer` | 1 | établissement : structure.gerer | code : texte, niveaux : textes?, campusId : texte?, nom : texte, departementId : texte?, active : booleen? | même état | code-filiere, niveaux | `etablissement/index.ts` |
 | `frais.annuler` | 1 | établissement : finances.gerer ; connexion récente | motif : texte, encaissementId : texte | refusé | cloture, encaissement-clos, introuvable, module | `scolarite/index.ts` |
 | `frais.cloturer` | 1 | établissement : finances.gerer ; connexion récente | jour : texte | refusé | campus, cloture, date, module | `scolarite/index.ts` |
@@ -64,6 +95,7 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `parametres.enregistrer` | 1 | établissement : parametres.gerer | langue : texte?, ville : texte?, inscriptionEtudiants : texte?, calendrier : objet? | même état | calendrier, date, periode | `etablissement/index.ts` |
 | `parametres.frais` | 1 | établissement : parametres.gerer | actif : booleen? | même état | module | `etablissement/index.ts` |
 | `parametres.logo` | 1 | établissement : parametres.gerer | png : texte? | même état | logo | `pedagogie/examens.ts` |
+| `parametres.recrutement` | 1 | établissement : parametres.gerer | actif : booleen | même état | reseau-ferme | `recrutement/profil.ts` |
 | `plateforme.acces.demander` | 1 | équipe UniTrack : assistance ; connexion récente | motif : texte, heures : entier? | nouvel élément | introuvable | `plateforme/index.ts` |
 | `plateforme.acces.diagnostic` | 1 | équipe UniTrack : assistance ; connexion récente | demandeId : texte | ne modifie rien | acces-support, introuvable | `plateforme/index.ts` |
 | `plateforme.annonce` | 1 | équipe UniTrack : assistance | institutions : textes?, titre : texte, texte : texte, niveau : texte?, jours : entier? | nouvel élément | – | `plateforme/index.ts` |
@@ -78,6 +110,9 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `plateforme.indicateurs` | 1 | équipe UniTrack : facturation | jours : entier? | ne modifie rien | – | `plateforme/index.ts` |
 | `plateforme.invitation` | 1 | équipe UniTrack : etablissements ; connexion récente | email : texte, contact : texte | nouvel élément | introuvable | `plateforme/index.ts` |
 | `plateforme.relancer` | 1 | équipe UniTrack : assistance | id : texte | refusé | introuvable | `plateforme/technique.ts` |
+| `plateforme.reseau` | 1 | équipe UniTrack : assistance | – | ne modifie rien | – | `recrutement/console.ts` |
+| `plateforme.reseau.regler` | 1 | équipe UniTrack : proprietaire | actif : booleen, cvMaxMo : entier, cvJours : entier | même état | – | `recrutement/console.ts` |
+| `plateforme.reseau.signalement` | 1 | équipe UniTrack : assistance | id : texte | même état | – | `recrutement/console.ts` |
 | `plateforme.societe` | 1 | équipe UniTrack : proprietaire ; connexion récente | – | même état | – | `plateforme/index.ts` |
 | `plateforme.technique` | 1 | équipe UniTrack : assistance | – | ne modifie rien | – | `plateforme/technique.ts` |
 | `plateforme.ticket` | 1 | équipe UniTrack : assistance | ticketId : texte, texte : texte, statut : texte? | nouvel élément | introuvable | `plateforme/index.ts` |
@@ -97,6 +132,29 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `rapports.lire` | 1 | établissement : rapports.lire | annee : texte?, campusId : texte?, filiere : texte? | ne modifie rien | annee | `scolarite/index.ts` |
 | `reclamation.deposer` | 1 | établissement : reclamations.deposer | objet : texte, reference : texte?, texte : texte | nouvel élément | – | `scolarite/index.ts` |
 | `reclamation.traiter` | 1 | établissement : reclamations.traiter | reclamationId : texte, statut : texte, reponse : texte? | refusé | introuvable, reclamation-close | `scolarite/index.ts` |
+| `recrutement.affecter` | 1 | établissement : recrutement.affecter | filId : texte?, offreId : texte?, recruteurs : textes | même état | campus, recruteurs, soi-meme | `recrutement/fils.ts` |
+| `recrutement.apercu` | 1 | établissement : recrutement.publier ; ouverte en lecture seule | id : texte | ne modifie rien | introuvable | `recrutement/offres.ts` |
+| `recrutement.bord` | 1 | établissement : recrutement.consulter ou recrutement.publier ; ouverte en lecture seule | – | ne modifie rien | – | `recrutement/propositions.ts` |
+| `recrutement.cloturer` | 1 | établissement : recrutement.cloturer | id : texte, statut : texte | refusé | introuvable, offre-close | `recrutement/offres.ts` |
+| `recrutement.contacter` | 1 | établissement : recrutement.repondre | disponibiliteId : texte?, favoriId : texte?, offreId : texte?, message : texte, cle : texte | reconnu par sa clé | contact-impossible, disponibilite-close, fil-suivi, invalide, offre-close | `recrutement/fils.ts` |
+| `recrutement.disponibilite` | 1 | établissement : recrutement.consulter ; ouverte en lecture seule | id : texte | ne modifie rien | introuvable | `recrutement/offres.ts` |
+| `recrutement.dupliquer` | 1 | établissement : recrutement.publier | id : texte, cle : texte, decalageJours : entier?, modele : booleen? | reconnu par sa clé | introuvable | `recrutement/offres.ts` |
+| `recrutement.heures` | 1 | établissement : recrutement.repondre ou recrutement.publier ; ouverte en lecture seule | mois : texte | ne modifie rien | – | `recrutement/propositions.ts` |
+| `recrutement.offre` | 1 | établissement : recrutement.publier | flexible : booleen?, remuneration : montant?, uniteRemuneration : texte?, du : texte, au : texte, plages : objets?, exceptions : textes?, disciplines : textes, matiere : texte, niveaux : textes?, type : texte, volumeTotal : entier?, volumeHebdo : entier?, ville : texte?, lieu : texte?, modalite : texte?, langues : textes?, limite : texte, pieces : textes?, details : texte?, reponseHeures : entier?, campusId : texte?, cle : texte?, id : texte?, modele : booleen? | reconnu par sa clé | campus, introuvable, offre-close | `recrutement/offres.ts` |
+| `recrutement.publier` | 1 | établissement : recrutement.publier | id : texte, version : entier | même état | echeance, introuvable, offre-close, version-offre | `recrutement/offres.ts` |
+| `recrutement.recruteurs` | 1 | établissement : recrutement.affecter ou recrutement.publier ; ouverte en lecture seule | – | ne modifie rien | – | `recrutement/fils.ts` |
+| `recrutement.remplacer` | 1 | établissement : recrutement.publier | id : texte | même état | engagement-actif, introuvable, periode-passee | `recrutement/propositions.ts` |
+| `recrutement.supprimer` | 1 | établissement : recrutement.publier | id : texte | même état | introuvable, offre-close | `recrutement/offres.ts` |
+| `recrutement.vacataire` | 1 | établissement : membres.gerer | id : texte, accepter : booleen | même état | introuvable, rattachement, soi-meme | `recrutement/propositions.ts` |
+| `reseau.appareil` | 1 | connecte | jeton : texte, plateforme : texte, langue : texte?, actif : booleen? | même état | – | `recrutement/profil.ts` |
+| `reseau.etat` | 1 | connecte | – | ne modifie rien | – | `recrutement/profil.ts` |
+| `reseau.heures` | 1 | connecte | mois : texte | ne modifie rien | – | `recrutement/propositions.ts` |
+| `reseau.lu` | 1 | connecte | id : texte? | même état | – | `recrutement/console.ts` |
+| `reseau.marquer` | 1 | connecte | id : texte, marque : texte? | même état | introuvable | `recrutement/offres.ts` |
+| `reseau.offre` | 1 | connecte | id : texte | ne modifie rien | introuvable | `recrutement/offres.ts` |
+| `reseau.ouvrir` | 1 | connecte | – | même état | – | `recrutement/profil.ts` |
+| `reseau.profil` | 1 | connecte | disciplines : textes?, matieres : textes?, niveaux : textes?, ville : texte?, villes : textes?, modalites : textes?, langues : textes?, presentation : texte?, hebdoMax : entier?, trajetMinutes : entier?, fuseau : texte?, alertes : booleen?, mode : texte?, accuses : booleen?, favori : booleen?, exclus : textes? | même état | – | `recrutement/profil.ts` |
+| `reseau.repondre` | 1 | connecte | offreId : texte, message : texte, genre : texte?, cle : texte | reconnu par sa clé | candidature-close, contact-impossible, introuvable, offre-close | `recrutement/fils.ts` |
 | `structure.enregistrer` | 1 | établissement : structure.gerer | type : texte, id : texte?, parentId : texte?, nom : texte, places : entier?, active : booleen?, campusId : texte? | nouvel élément | quota-campus | `etablissement/index.ts` |
 | `support.repondre` | 1 | établissement : parametres.gerer ; connexion récente | accorde : booleen?, demandeId : texte | refusé | acces-clos | `etablissement/index.ts` |
 | `ticket.ecrire` | 1 | établissement : assistance.gerer ; ouverte même suspendu | texte : texte, ticketId : texte?, sujet : texte?, priorite : texte? | nouvel élément | – | `etablissement/index.ts` |
