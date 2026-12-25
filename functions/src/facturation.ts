@@ -4,7 +4,7 @@ import { Ligne, deviseConnue, montantValide, prixTranche, solde, statutFacture, 
 import { accesPour, activerContrat, creerEtablissement } from './activation';
 import {
   Action, Ctx, Donnees, EMULATEUR, booleen, choix, courriel, date, db, email, empreinte, entier, etab, id, jeton,
-  journaliser, limiter, objets, pf, plusJours, refus, reserver, texte, textes, ts, versDate,
+  journaliser, limiter, objets, pf, plusJours, refus, reserver, texte, textes, transaction, ts, versDate,
 } from './noyau';
 import { deposerJustificatif } from './fichiers';
 
@@ -56,7 +56,7 @@ const offreEnregistrer: Action = {
     const tarif = lireTarif(d);
     const modules = textes(d, 'modules').filter((m) => MODULES.includes(m as never));
     const quotas = { campus: entier(d, 'campusMax', 1, 1000, 1), stockageMo: entier(d, 'stockageMo', 100, 10_000_000, 5000) };
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const actuelle = await tx.get(ref);
       const version = ((actuelle.get('version') as number | undefined) ?? 0) + 1;
       const contenu = {
@@ -150,7 +150,7 @@ const confirmerContact: Action = {
   async faire(ctx, d) {
     const ref = pf('demandes').doc(id(d, 'demandeId'));
     const saisi = empreinte(ref.id + texte(d, 'code', { max: 10 }));
-    const ok = await db.runTransaction(async (tx) => {
+    const ok = await transaction(async (tx) => {
       const [dem, acces] = await tx.getAll(ref, ref.collection('prive').doc('acces'));
       if (!acces.exists) throw refus('introuvable', 'Demande introuvable.', 'not-found');
       if (dem.get('statut') !== 'aConfirmer') return true;
@@ -244,7 +244,7 @@ const devisCreer: Action = {
     const modules = [...new Set([...offre.modules as string[], ...textes(d, 'modules').filter((m) => MODULES.includes(m as never))])];
     const lignes = lignesDevis(d, offre, etudiants, modules);
     const validite = entier(d, 'validiteJours', 1, 365, 30);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const num = await reserver(tx, compteurs(), 'D', annee(ctx));
       const ref = pf('devis').doc();
       tx.create(ref, {
@@ -273,7 +273,7 @@ const devisRepondre: Action = {
     const accepte = booleen(d, 'accepte');
     if (accepte && d.conditionsAcceptees !== true) throw refus('conditions', 'Les conditions doivent être acceptées.');
     const signataire = accepte ? texte(d, 'signataire', { max: 100 }) : '';
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const devis = await tx.get(pf('devis').doc(id(d, 'devisId')));
       const v = devis.data();
       if (!v || v.demandeId !== dem.id) throw refus('introuvable', 'Devis introuvable.', 'not-found');
@@ -313,7 +313,7 @@ const bonTransmettre: Action = {
     if (contrat.get('demandeId') !== dem.id) throw refus('introuvable', 'Contrat introuvable.', 'not-found');
     const numero = texte(d, 'numero', { max: 80 }), dateBon = date(d, 'date');
     const chemin = await deposerJustificatif(`plateforme/bons/${contrat.id}/${pf('contrats').doc().id}`, d.fichier);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await tx.get(contrat.ref);
       if (c.get('bonCommande.statut') === 'valide') throw refus('bon-clos', 'Le bon de commande est déjà validé.');
       tx.update(c.ref, { bonCommande: { numero, date: ts(dateBon), fichier: chemin, statut: 'transmis', transmisLe: ts(ctx.maintenant) } });
@@ -327,7 +327,7 @@ const bonTraiter: Action = {
   async faire(ctx, d) {
     const accepte = booleen(d, 'accepte');
     const motif = accepte ? '' : texte(d, 'motif', { max: 500 });
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const c = await tx.get(pf('contrats').doc(id(d, 'contratId')));
       const bon = c.get('bonCommande');
       if (!bon) throw refus('introuvable', 'Aucun bon de commande transmis.', 'not-found');
@@ -369,7 +369,7 @@ async function emettre(tx: Transaction, ctx: Ctx, contratId: string, c: Document
 }
 
 export async function renouvelerContrat(ctx: Ctx, contratId: string) {
-  return db.runTransaction(async (tx) => {
+  return transaction(async (tx) => {
     const c = await tx.get(pf('contrats').doc(contratId));
     if (!c.exists || !c.get('institutionId')) throw refus('introuvable', 'Contrat introuvable.', 'not-found');
     if (c.get('statut') === 'resilie') throw refus('resilie', 'Ce contrat est résilié.');
@@ -396,7 +396,7 @@ const resilier: Action = {
   acces: { plateforme: 'facturation' }, recente: true,
   async faire(ctx, d) {
     const motif = texte(d, 'motif', { max: 500 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await tx.get(pf('contrats').doc(id(d, 'contratId')));
       if (!c.exists || !c.get('institutionId')) throw refus('introuvable', 'Contrat introuvable.', 'not-found');
       if (c.get('statut') === 'resilie') throw refus('resilie', 'Ce contrat est résilié.');
@@ -438,7 +438,7 @@ async function declarer(ctx: Ctx, d: Donnees, facture: DocumentSnapshot, par: st
   const reference = texte(d, 'reference', { max: 80 });
   const ref = pf('paiements').doc();
   const chemin = await deposerJustificatif(`plateforme/justificatifs/${facture.id}/${ref.id}`, d.justificatif);
-  await db.runTransaction(async (tx) => {
+  await transaction(async (tx) => {
     const cle = pf('references').doc(cleReference('virement', reference));
     if ((await tx.get(cle)).exists) throw refus('reference', 'Cette référence de virement a déjà été déclarée.', 'already-exists');
     tx.create(cle, { paiementId: ref.id });
@@ -517,7 +517,7 @@ const paiementValider: Action = {
   acces: { plateforme: 'facturation' }, recente: true,
   async faire(ctx, d) {
     const attendu = montant(d, 'montant', 1);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const e = await lireEncaissement(tx, id(d, 'paiementId'));
       if (e.paiement.get('statut') === 'valide') return { dejaValide: true, recu: e.paiement.get('recu') };
       if (e.paiement.get('statut') !== 'declare') throw refus('paiement-clos', 'Ce paiement a déjà été traité.');
@@ -532,7 +532,7 @@ const paiementRejeter: Action = {
   acces: { plateforme: 'facturation' },
   async faire(ctx, d) {
     const motif = texte(d, 'motif', { max: 500 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const p = await tx.get(pf('paiements').doc(id(d, 'paiementId')));
       if (p.get('statut') !== 'declare') throw refus('paiement-clos', 'Ce paiement a déjà été traité.');
       tx.update(p.ref, { statut: 'rejete', motifRejet: motif, rejeteLe: ts(ctx.maintenant), rejetePar: ctx.uid });
@@ -547,7 +547,7 @@ const avoirCreer: Action = {
   acces: { plateforme: 'facturation' }, recente: true,
   async faire(ctx, d) {
     const m = montant(d, 'montant', 1), motif = texte(d, 'motif', { max: 500 }), cle = id(d, 'cle');
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const f = await tx.get(pf('factures').doc(id(d, 'factureId')));
       if (!f.exists) throw refus('introuvable', 'Facture introuvable.', 'not-found');
       const ref = pf('avoirs').doc(cle);
@@ -575,7 +575,7 @@ const rembourser: Action = {
   async faire(ctx, d) {
     const m = montant(d, 'montant', 1), motif = texte(d, 'motif', { max: 500 }), cle = id(d, 'cle');
     const reference = texte(d, 'reference', { max: 80 });
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const ref = pf('remboursements').doc(cle);
       const [p, deja] = await tx.getAll(pf('paiements').doc(id(d, 'paiementId')), ref);
       if (deja.exists) return { dejaFait: true };
@@ -617,7 +617,7 @@ const relancer: Action = {
 const essaiOuvrir: Action = {
   acces: { plateforme: 'facturation' }, recente: true,
   async faire(ctx, d) {
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const dem = await tx.get(pf('demandes').doc(id(d, 'demandeId')));
       if (!dem.exists) throw refus('introuvable', 'Demande introuvable.', 'not-found');
       if (dem.get('essaiContratId')) return { institutionId: dem.get('essaiContratId'), dejaOuvert: true };
@@ -651,7 +651,7 @@ export interface EvenementPaiement {
 
 /** Un événement ne fait foi que signé, et concordant sur tous ses champs. */
 export async function traiterEvenement(ctx: Ctx, fournisseur: string, beneficiaire: string, ev: EvenementPaiement) {
-  return db.runTransaction(async (tx) => {
+  return transaction(async (tx) => {
     const trace = pf('evenements').doc(`${fournisseur}_${empreinte(ev.id)}`);
     const pid = `${fournisseur}_${empreinte(ev.transaction)}`;
     const [deja, paiement, facture] = await tx.getAll(trace, pf('paiements').doc(pid), pf('factures').doc(ev.factureId || '_'));
@@ -709,7 +709,7 @@ export async function echeances(ctx: Ctx) {
   const contrats = await pf('contrats').where('statut', 'in', ['essai', 'actif', 'grace']).get();
   for (const { ref } of contrats.docs) {
     let aRenouveler = false;
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await tx.get(ref);
       const fin = versDate(c.get('fin'));
       if (!fin) return;

@@ -262,16 +262,34 @@ class _CommentairesState extends ConsumerState<_Commentaires> {
           Flexible(
             child: VueAsync(
               valeur: ref.watch(commentairesProvider(cle)),
-              reessayer: () => ref.invalidate(commentairesProvider(cle)),
-              contenu: (l) => l.isEmpty
+              reessayer: () => ref.invalidate(filCommentairesProvider(cle)),
+              contenu: (f) => f.elements.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Text(t('Aucun commentaire pour le moment.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: context.textSecondaryColor)))
-                  : ListView(
+                  // Ouvert sur le plus récent : remonter fait lire la suite
+                  // sans déplacer ce qui est affiché.
+                  : ListView.builder(
+                      reverse: true,
                       shrinkWrap: true,
-                      children: [for (final x in l) _ligne(x, depot)]),
+                      itemCount: f.elements.length + (f.encore ? 1 : 0),
+                      itemBuilder: (context, i) => i == f.elements.length
+                          ? Center(
+                              child: TextButton(
+                                onPressed: f.charge
+                                    ? null
+                                    : ref
+                                        .read(filCommentairesProvider(cle))
+                                        .precedents,
+                                child: Text(f.charge
+                                    ? t('Chargement')
+                                    : t('Voir les précédents')),
+                              ),
+                            )
+                          : _ligne(
+                              f.elements[f.elements.length - 1 - i], depot)),
             ),
           ),
           if (ouverts) ...[

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show Uint8List;
 
+import '../core/listes/fil_pagine.dart';
 import '../models/absence_model.dart';
 import '../models/config_calcul_model.dart';
 import '../models/cours_model.dart';
@@ -61,9 +62,6 @@ class UniTrackRepository {
       this.cibles = const [],
       this.campus = const []});
 
-  /// Au-delà, l'écran demande de choisir une promotion.
-  static const limiteDossiers = 1000;
-
   static const tailleMaxFichier = 20 * 1024 * 1024;
 
   CollectionReference<Map<String, dynamic>> _col(String nom) {
@@ -92,18 +90,7 @@ class UniTrackRepository {
             (s) => [for (final d in s.docs) lire(d.data(), d.id)],
           );
 
-  /// Dossiers administratifs, écrits par le serveur seulement. [parCampus] :
-  /// la collection porte un campus et la délégation peut s'y limiter.
-  Stream<List<Fiche>> dossiers(String collection,
-      {Map<String, Object> egal = const {}, bool parCampus = false}) {
-    Query<Map<String, dynamic>> q = _col(collection);
-    for (final e in egal.entries) {
-      q = q.where(e.key, isEqualTo: e.value);
-    }
-    if (parCampus) q = _campus(q);
-    return _liste(q.limit(limiteDossiers), (m, id) => Fiche(id, m));
-  }
-
+  /// Un document de l'établissement, désigné par son chemin.
   Stream<Fiche?> dossier(String chemin) => _col(chemin.split('/').first)
       .firestore
       .doc('institutions/$institutionId/$chemin')
@@ -119,11 +106,6 @@ class UniTrackRepository {
         for (final u in l)
           if (const {'actif', 'enAttente', 'suspendu'}.contains(u.statut)) u,
       ]);
-
-  Stream<List<UserModel>> etudiants() => _liste(
-        _campus(_col('members').where('roles', arrayContains: 'etudiant')),
-        _membre,
-      ).map(_presents);
 
   Stream<List<UserModel>> etudiantsDe(Promo promo) => _liste(
         _campus(_col('members')
@@ -574,10 +556,9 @@ class UniTrackRepository {
   // ── Classes ────────────────────────────────────────────────────────────────
 
   /// Classes d'un enseignant, ou toutes pour qui les gère.
-  Stream<List<Fiche>> classes({String enseignant = ''}) => _liste(
-      enseignant.isEmpty
-          ? _col('classes').limit(limiteDossiers)
-          : _col('classes').where('enseignants', arrayContains: enseignant),
+  /// Classes d'un enseignant. La scolarité, elle, lit la liste page par page.
+  Stream<List<Fiche>> classesDe(String enseignant) => _liste(
+      _col('classes').where('enseignants', arrayContains: enseignant),
       (m, id) => Fiche(id, m)).map((l) => l
     ..sort((a, b) =>
         a.texte('nom').toLowerCase().compareTo(b.texte('nom').toLowerCase())));
@@ -623,14 +604,27 @@ class UniTrackRepository {
       _annonces(classeId).doc(id).delete();
 
   /// [moderation] : l'enseignant voit aussi les commentaires masqués.
-  Stream<List<Fiche>> commentaires(String classeId, String annonceId,
+  FilPagine commentaires(String classeId, String annonceId,
       {required bool moderation}) {
     Query<Map<String, dynamic>> q =
         _annonces(classeId).doc(annonceId).collection('commentaires');
     if (!moderation) q = q.where('masque', isEqualTo: false);
-    return _liste(q.limit(300), (m, id) => Fiche(id, m)).map((l) => l
-      ..sort((a, b) => (a.date('le') ?? DateTime(9999))
-          .compareTo(b.date('le') ?? DateTime(9999))));
+    return FilPagine(q);
+  }
+
+  /// Examens à partir de [depuis]. [promoId] : ceux qu'un étudiant peut lire.
+  Stream<List<Fiche>> examens({required DateTime depuis, String promoId = ''}) {
+    Query<Map<String, dynamic>> q = _col('examens');
+    if (promoId.isNotEmpty) {
+      q = q
+          .where('visible', isEqualTo: true)
+          .where('promoId', isEqualTo: promoId);
+    }
+    return _liste(
+        q
+            .where('debut', isGreaterThanOrEqualTo: Timestamp.fromDate(depuis))
+            .orderBy('debut'),
+        (m, id) => Fiche(id, m));
   }
 
   Future<void> commenter(String classeId, String annonceId,

@@ -1,12 +1,46 @@
 {
   "indexes": [
-    { "collectionGroup": "tickets", "queryScope": "COLLECTION_GROUP", "fields": [{ "fieldPath": "statut", "order": "ASCENDING" }, { "fieldPath": "majLe", "order": "DESCENDING" }] },
-    { "collectionGroup": "cours", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "matiereId", "order": "ASCENDING" }, { "fieldPath": "statut", "order": "ASCENDING" }, { "fieldPath": "cible", "order": "ASCENDING" }] }
+    {"collectionGroup": "tickets", "queryScope": "COLLECTION_GROUP", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "majLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "cours", "queryScope": "COLLECTION", "fields": [{"fieldPath": "matiereId", "order": "ASCENDING"}, {"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "cible", "order": "ASCENDING"}]},
+    {"collectionGroup": "commentaires", "queryScope": "COLLECTION", "fields": [{"fieldPath": "masque", "order": "ASCENDING"}, {"fieldPath": "le", "order": "DESCENDING"}]},
+    {"collectionGroup": "examens", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visible", "order": "ASCENDING"}, {"fieldPath": "promoId", "order": "ASCENDING"}, {"fieldPath": "debut", "order": "ASCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "solde", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "promoId", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "groupe", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "members", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "members", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "members", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "members", "queryScope": "COLLECTION", "fields": [{"fieldPath": "roles", "arrayConfig": "CONTAINS"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "classes", "queryScope": "COLLECTION", "fields": [{"fieldPath": "archivee", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "classes", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
+    {"collectionGroup": "candidatures", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "candidatures", "queryScope": "COLLECTION", "fields": [{"fieldPath": "filiere", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "candidatures", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "documents", "queryScope": "COLLECTION", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "emisLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "documents", "queryScope": "COLLECTION", "fields": [{"fieldPath": "etudiantId", "order": "ASCENDING"}, {"fieldPath": "emisLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "documents", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "emisLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "reclamations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "reclamations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "objet", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "reclamations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "etudiantId", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "reclamations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "reclamations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "deposeeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "creeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "promoId", "order": "ASCENDING"}, {"fieldPath": "creeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "etudiantId", "order": "ASCENDING"}, {"fieldPath": "creeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "creeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "creeLe", "order": "DESCENDING"}]},
+    {"collectionGroup": "encaissements", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "le", "order": "DESCENDING"}]},
+    {"collectionGroup": "encaissements", "queryScope": "COLLECTION", "fields": [{"fieldPath": "etudiantId", "order": "ASCENDING"}, {"fieldPath": "le", "order": "DESCENDING"}]},
+    {"collectionGroup": "encaissements", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "le", "order": "DESCENDING"}]},
+    {"collectionGroup": "encaissements", "queryScope": "COLLECTION", "fields": [{"fieldPath": "recherche", "arrayConfig": "CONTAINS"}, {"fieldPath": "le", "order": "DESCENDING"}]},
+    {"collectionGroup": "tickets", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "majLe", "order": "DESCENDING"}]}
   ],
   "fieldOverrides": [
-    { "collectionGroup": "members", "fieldPath": "uid", "indexes": [
-      { "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] },
-    { "collectionGroup": "tickets", "fieldPath": "majLe", "indexes": [
-      { "order": "DESCENDING", "queryScope": "COLLECTION" }, { "order": "DESCENDING", "queryScope": "COLLECTION_GROUP" }] }
+    {"collectionGroup": "members", "fieldPath": "uid", "indexes": [{"order": "ASCENDING", "queryScope": "COLLECTION"}, {"order": "ASCENDING", "queryScope": "COLLECTION_GROUP"}]},
+    {"collectionGroup": "tickets", "fieldPath": "majLe", "indexes": [{"order": "DESCENDING", "queryScope": "COLLECTION"}, {"order": "DESCENDING", "queryScope": "COLLECTION_GROUP"}]}
   ]
 }

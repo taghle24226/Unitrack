@@ -9,6 +9,7 @@ import '../../models/seance.dart';
 import '../../models/user_model.dart';
 import '../../services/agenda.dart';
 import '../../services/conflits_edt.dart';
+import '../listes/liste_serveur.dart';
 import 'donnees_providers.dart';
 
 /// Heure courante, rafraîchie chaque minute tant qu'un écran l'affiche.
@@ -80,18 +81,19 @@ final rendusACorrigerProvider =
 
 // ── Scolarité ────────────────────────────────────────────────────────────────
 
+/// Demandes d'accès à l'établissement.
+final membresEnAttente =
+    RequeteListe('members', filtres: const {'statut': 'enAttente'});
+
+/// Les demandes à traiter, les plus anciennes d'abord. Le total vient de
+/// [totalListeProvider] : la page s'arrête à cinquante.
 final comptesEnAttenteProvider =
-    Provider.autoDispose<AsyncValue<List<UserModel>>>((ref) {
-  final personnel = ref.watch(personnelProvider);
-  final etudiants = ref.watch(etudiantsProvider);
-  return combiner([personnel, etudiants], () {
-    final vus = <String>{};
-    return [
-      for (final u in [...personnel.requireValue, ...etudiants.requireValue])
-        if (u.statut == 'enAttente' && vus.add(u.uid)) u,
-    ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-  });
-});
+    Provider.autoDispose<AsyncValue<List<UserModel>>>((ref) => ref
+        .watch(pageListeProvider(
+            (requete: membresEnAttente, apres: null, parPage: 50)))
+        .whenData((p) => [
+              for (final f in p.fiches) UserModel.fromMap(f.donnees, uid: f.id),
+            ]..sort((a, b) => a.createdAt.compareTo(b.createdAt))));
 
 final toutesLesMatieresProvider =
     StreamProvider.autoDispose<List<MatiereModel>>(

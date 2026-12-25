@@ -422,6 +422,8 @@ const traductionsEn = <String, String>{
   'Chargement impossible': 'Could not load',
   'Chercher dans les documents de la classe': 'Search the class documents',
   'Cherchez dans vos contenus': 'Search your content',
+  'Cherchez le début d\'un nom, d\'un matricule ou d\'un numéro.':
+      'Search for the start of a name, student number or reference.',
   'Choisir l\'échéance': 'Choose the due date',
   'Choisir une image': 'Choose an image',
   'Choisissez au moins un devoir.': 'Choose at least one assignment.',
@@ -1197,8 +1199,6 @@ const traductionsEn = <String, String>{
   'Les supports et devoirs de la classe apparaîtront ici.':
       'The class resources and assignments will appear here.',
   'Les tranches doivent être croissantes.': 'Tiers must be in ascending order.',
-  'Les {n} premiers dossiers sont affichés. Choisissez une promotion pour voir les siens.':
-      'The first {n} files are shown. Choose a year group to see its files.',
   'Les étudiants apparaîtront ici dès leur inscription.':
       'Students will appear here once enrolled.',
   'Les étudiants verront leur échéancier et leurs reçus.':
@@ -1408,6 +1408,7 @@ const traductionsEn = <String, String>{
   'Page introuvable': 'Page not found',
   'Page précédente': 'Previous page',
   'Page suivante': 'Next page',
+  'Page {n}': 'Page {n}',
   'Page {n} sur {total}': 'Page {n} of {total}',
   'Paiement rejeté': 'Payment rejected',
   'Paiement validé': 'Payment validated',
@@ -1997,6 +1998,7 @@ const traductionsEn = <String, String>{
   'Voir dans le cours': 'See in the course',
   'Voir l\'abonnement': 'See the subscription',
   'Voir la semaine': 'See the week',
+  'Voir les précédents': 'Show earlier ones',
   'Voir mes notes': 'See my grades',
   'Voir tous les accès': 'See all access',
   'Vos certificats et attestations apparaîtront ici dès leur émission.':

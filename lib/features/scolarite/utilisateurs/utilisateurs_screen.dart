@@ -6,6 +6,8 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
+import '../../../core/listes/liste_serveur.dart';
+import '../../../core/providers/accueil_providers.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/libelles.dart';
 import '../../../core/widgets/identite.dart';
@@ -180,8 +182,8 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
     final code =
         ref.watch(etablissementProvider.select((e) => e.valueOrNull?.code)) ??
             '';
-    final etudiants = ref.watch(etudiantsProvider);
-    final personnel = ref.watch(personnelProvider);
+    final enAttente = ref.watch(comptesEnAttenteProvider);
+    final nombre = ref.watch(totalListeProvider(membresEnAttente)).valueOrNull;
     return PageListe(
       titre: t('Équipe et accès'),
       accueil: AppRoutes.dashboardScolarite,
@@ -193,58 +195,56 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
             )
           : null,
       body: VueAsync(
-        valeur: combiner([etudiants, personnel], () {
-          final vus = <String>{};
-          return [
-            for (final u in [
-              ...personnel.requireValue,
-              ...etudiants.requireValue
-            ])
-              // Une personne peut être enseignante et étudiante.
-              if (vus.add(u.uid)) u,
-          ];
-        }),
-        reessayer: () {
-          ref.invalidate(etudiantsProvider);
-          ref.invalidate(personnelProvider);
+        valeur: enAttente,
+        reessayer: () => ref.invalidate(comptesEnAttenteProvider),
+        contenu: (attente) {
+          final entete = _entete(attente, nombre ?? attente.length, code);
+          if (_attenteSeule) {
+            return ListView(
+              padding: margesPage(context, sousBarre: true),
+              children: [
+                ...entete,
+                Center(
+                  child: TextButton(
+                    onPressed: () => setState(() => _attenteSeule = false),
+                    child: Text(t('Voir tous les accès')),
+                  ),
+                ),
+              ],
+            );
+          }
+          return ListeServeur(
+            source: SourceListe(
+                'acces',
+                RequeteListe('members', filtres: const {
+                  'statut': ['actif', 'suspendu'],
+                }),
+                [
+                  FiltreServeur('roles', t('Rôle'), [
+                    for (final r in [...rolesPersonnel, 'etudiant'])
+                      (r, libelleRole(r)),
+                  ]),
+                  FiltreServeur('statut', t('État'), [
+                    for (final s in ['actif', 'suspendu'])
+                      (s, etatAffiche(s).$1),
+                  ]),
+                ]),
+            entete: entete,
+            vide: EtatVide(
+                icone: Icons.people_outline_rounded,
+                titre: t('Aucun autre accès'),
+                message: gere
+                    ? t('Invitez votre équipe et vos enseignants.')
+                    : null),
+            ligne: (context, f) => _ligne(
+                UserModel.fromMap(f.donnees, uid: f.id), gere, moi?.uid ?? ''),
+          );
         },
-        contenu: (tous) => _page(tous, gere, moi?.uid ?? '', code),
       ),
     );
   }
 
-  Widget _page(List<UserModel> tous, bool gere, String moi, String code) {
-    final enAttente = tous.where((u) => u.statut == 'enAttente').toList();
-    final liste = _attenteSeule
-        ? const <UserModel>[]
-        : tous.where((u) => u.statut != 'enAttente').toList();
-    return ListeDonnees<UserModel>(
-      cle: 'acces',
-      elements: liste,
-      texte: (u) => '${u.nomComplet} ${u.email} ${u.matricule}',
-      filtres: [
-        Filtre(
-            'role',
-            t('Rôle'),
-            [
-              for (final r in [...rolesPersonnel, 'etudiant'])
-                (r, libelleRole(r)),
-            ],
-            (u, r) => u.roles.contains(r)),
-      ],
-      vide: _attenteSeule
-          ? Center(
-              child: TextButton(
-                onPressed: () => setState(() => _attenteSeule = false),
-                child: Text(t('Voir tous les accès')),
-              ),
-            )
-          : EtatVide(
-              icone: Icons.people_outline_rounded,
-              titre: t('Aucun autre accès'),
-              message:
-                  gere ? t('Invitez votre équipe et vos enseignants.') : null),
-      entete: [
+  List<Widget> _entete(List<UserModel> enAttente, int nombre, String code) => [
         if (code.isNotEmpty) ...[
           CarteInfos(lignes: [
             (t('Code de l\'établissement'), code),
@@ -263,8 +263,7 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
           const SizedBox(height: 16),
         ],
         if (enAttente.isNotEmpty) ...[
-          TitreSection(
-              t('À valider ({enAttente})', {'enAttente': enAttente.length})),
+          TitreSection(t('À valider ({enAttente})', {'enAttente': nombre})),
           const SizedBox(height: 10),
           for (final u in enAttente) ...[
             _AValider(u, actif: !envoi, statuer: (s) => _statut(u, s)),
@@ -275,8 +274,9 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
           EtatVide(
               icone: Icons.verified_user_rounded,
               titre: t('Aucun compte à valider')),
-      ],
-      ligne: (context, u) => LigneDonnee(
+      ];
+
+  Widget _ligne(UserModel u, bool gere, String moi) => LigneDonnee(
         avatar: Avatar(u.nomComplet),
         titre: u.nomComplet.isEmpty ? u.email : u.nomComplet,
         detail: [libellesRoles(u.roles), u.email].join('\n'),
@@ -303,9 +303,7 @@ class _UtilisateursScreenState extends ConsumerState<UtilisateursScreen>
                     PopupMenuItem(value: 'actif', child: Text(t('Rétablir'))),
                 ],
               ),
-      ),
-    );
-  }
+      );
 }
 
 class _LienPublic extends StatelessWidget {

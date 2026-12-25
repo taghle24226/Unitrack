@@ -3,8 +3,8 @@ import { mensualise, solde } from './argent';
 import { accesPour, inviter } from './activation';
 import { echeances } from './facturation';
 import {
-  Action, Ctx, EMULATEUR, PermissionPlateforme, auth, booleen, choix, dans, db, email, entier, etab, id, journaliser, pf,
-  plusJours, refus, texte, textes, ts, versDate,
+  Action, Ctx, EMULATEUR, PermissionPlateforme, auth, booleen, choix, dans, db, email, entier, etab, id, journaliser,
+  pf, plusJours, refus, texte, textes, transaction, ts, versDate,
 } from './noyau';
 
 const PERMISSIONS: PermissionPlateforme[] = ['proprietaire', 'etablissements', 'offres', 'facturation', 'assistance', 'audit'];
@@ -24,7 +24,7 @@ const changerEtat: Action = {
     const vers = choix(d, 'etat', ['actif', 'suspendu', 'archive'] as const);
     const motif = texte(d, 'motif', { max: 500 });
     const e = await lireEtab(d);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const inst = await tx.get(e.ref);
       const contrat = await tx.get(pf('contrats').doc(inst.get('contratId')));
       if (inst.get('etat') === vers) throw refus('etat', 'L\'établissement est déjà dans cet état.');
@@ -56,7 +56,7 @@ const renvoyerInvitation: Action = {
   async faire(ctx, d) {
     const e = await lireEtab(d);
     const enCours = await pf('invitations').where('institutionId', '==', e.id).where('statut', '==', 'enAttente').get();
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       // L'ancien lien ne marche plus dès qu'un nouveau est envoyé.
       for (const i of enCours.docs) if (i.get('roles')?.includes('administrateur')) tx.update(i.ref, { statut: 'revoquee' });
       inviter(tx, ctx, e.id, e.get('nom'), { email: email(d), roles: ['administrateur'], nom: texte(d, 'contact', { max: 100 }), prenom: '' });
@@ -222,7 +222,7 @@ const equipeEnregistrer: Action = {
     const compte = await auth.getUserByEmail(email(d)).catch(() => null);
     if (!compte) throw refus('compte', 'Cette personne doit d\'abord créer son compte UniTrack.', 'not-found');
     const ref = pf('equipe').doc(compte.uid);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const m = await tx.get(ref);
       if ((m.get('permissions') ?? []).includes('proprietaire')) throw refus('proprietaire', 'Le propriétaire ne se modifie pas ici.');
       tx.set(ref, { email: compte.email, nom: texte(d, 'nom', { max: 100 }), permissions: perms, actif: booleen(d, 'actif', true), majLe: ts(ctx.maintenant) });

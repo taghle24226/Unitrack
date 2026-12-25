@@ -28,6 +28,7 @@ import '../../services/periode_notes.dart';
 import '../../services/publication_service.dart';
 import '../../services/unitrack_repository.dart';
 import '../l10n/langue.dart';
+import '../listes/fil_pagine.dart';
 import '../utils/dates.dart';
 import 'firebase_providers.dart';
 
@@ -382,7 +383,8 @@ final classeProvider = StreamProvider.autoDispose.family<Fiche?, String>(
         ? Stream.value(null)
         : ref.watch(repositoryProvider).dossier('classes/$id'));
 
-/// Classes de l'espace ouvert : celles qu'on gère, enseigne ou suit.
+/// Classes que la personne enseigne ou suit. La scolarité parcourt toutes
+/// celles de l'établissement avec une liste paginée.
 final classesProvider = Provider.autoDispose<AsyncValue<List<Fiche>>>((ref) {
   final u = ref.watch(currentUserProvider).valueOrNull;
   if (u == null) return const AsyncData([]);
@@ -396,15 +398,7 @@ final classesProvider = Provider.autoDispose<AsyncValue<List<Fiche>>>((ref) {
           ]);
 });
 
-final _classesProvider = StreamProvider.autoDispose<List<Fiche>>((ref) {
-  final (uid, gere) = ref.watch(currentUserProvider.select((u) => (
-        u.valueOrNull?.uid,
-        u.valueOrNull?.role == UserRole.scolarite,
-      )));
-  return uid == null
-      ? Stream.value(const [])
-      : ref.watch(repositoryProvider).classes(enseignant: gere ? '' : uid);
-});
+final _classesProvider = _parUid<Fiche>((r, uid) => r.classesDe(uid));
 
 final participantsProvider = StreamProvider.autoDispose
     .family<List<Fiche>, String>(
@@ -464,14 +458,23 @@ Stream<List<Fiche>> _annoncesPubliees(
   }
 }
 
-final commentairesProvider = StreamProvider.autoDispose
-    .family<List<Fiche>, ({String classe, String annonce})>((ref, a) {
+typedef FilAnnonce = ({String classe, String annonce});
+
+/// Commentaires d'une annonce, lus par la fin.
+final filCommentairesProvider =
+    Provider.autoDispose.family<FilPagine, FilAnnonce>((ref, a) {
   final prof = ref.watch(currentUserProvider
       .select((u) => u.valueOrNull?.role == UserRole.enseignant));
-  return ref
+  final fil = ref
       .watch(repositoryProvider)
       .commentaires(a.classe, a.annonce, moderation: prof);
+  ref.onDispose(fil.fermer);
+  return fil;
 });
+
+final commentairesProvider = StreamProvider.autoDispose
+    .family<EtatFil, FilAnnonce>(
+        (ref, a) => ref.watch(filCommentairesProvider(a)).etats);
 
 final favorisProvider = StreamProvider.autoDispose<Set<String>>((ref) {
   final uid = _uid(ref);
@@ -486,7 +489,6 @@ final versionsRenduProvider = StreamProvider.autoDispose
 
 // ── Scolarité ────────────────────────────────────────────────────────────────
 
-final etudiantsProvider = _parUid<UserModel>((r, _) => r.etudiants());
 final personnelProvider = _parUid<UserModel>((r, _) => r.personnel());
 
 final modulesPromoProvider = StreamProvider.autoDispose

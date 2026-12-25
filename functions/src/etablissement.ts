@@ -7,6 +7,7 @@ import {
   id, interdit, journaliser, journalLocal, limiter, membreActif, objets, pf, plusJours, refus, texte, textes,
   transaction, ts, verifierCampus, versDate,
 } from './noyau';
+import { indexer } from './recherche';
 
 const JOUR_MOIS = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 /** Rôles qui donnent accès aux données des autres : direction seulement. */
@@ -177,13 +178,13 @@ const accepter: Action = {
       const p = i.promotion as DocumentData | undefined;
       const promoId = p ? promoDe(p.filiere, p.niveau) : m?.promoId ?? '';
       const roles = [...new Set([...(m?.statut === 'actif' ? m.roles : []), ...i.roles])];
-      tx.set(membre.ref, {
+      tx.set(membre.ref, indexer('members', {
         ...m, uid: ctx.uid, email: ctx.email, emailVerifie: ctx.emailVerifie, etablissement: inst.get('nom'), prenom: identite.prenom || i.prenom || '', nom: identite.nom || i.nom || '', roles, statut: 'actif',
         droits: [...new Set([...(m?.droits ?? []), ...(i.droits ?? [])])], campus: i.campus ?? m?.campus ?? [], classes: m?.classes ?? [],
         cibles: ciblesDe(promoId, m?.classes ?? []), promoId, filiere: p?.filiere ?? m?.filiere ?? '', niveau: p?.niveau ?? m?.niveau ?? '',
         groupe: p?.groupe ?? m?.groupe ?? '', campusId: p?.campusId ?? m?.campusId ?? '', matricule: i.inscriptionId ?? m?.matricule ?? '',
         createdAt: m?.createdAt ?? ts(ctx.maintenant),
-      });
+      }));
       if (i.inscriptionId) tx.update(dans(i.institutionId, 'inscriptions').doc(i.inscriptionId), { uid: ctx.uid });
       tx.update(ref, { statut: 'acceptee', uid: ctx.uid, accepteeLe: ts(ctx.maintenant) });
       if (i.roles.includes('administrateur')) journaliser(tx, ctx, 'responsable.arrivee', ctx.uid, {}, i.institutionId);
@@ -238,7 +239,7 @@ const demanderAdhesion: Action = {
         const [e] = await inscrire(tx, local, [{ ...identite, email: ctx.email.toLowerCase(), matricule: '', filiere: f, niveau: n, groupe: '', campusId: offre?.campusId ?? '', uid: ctx.uid }]);
         base.matricule = e.matricule;
       }
-      tx.set(ref, base);
+      tx.set(ref, indexer('members', base));
       return { institutionId: inst.id, statut: base.statut };
     });
   },
@@ -259,6 +260,7 @@ const changerStatut: Action = {
       if (vers === 'actif' && m.roles.includes('etudiant') && !m.matricule) {
         const [e] = await inscrire(tx, ctx, [{ prenom: m.prenom, nom: m.nom, email: m.email.toLowerCase(), matricule: '', filiere: m.filiere, niveau: m.niveau, groupe: '', campusId: m.campusId ?? '', uid }]);
         maj.matricule = e.matricule;
+        maj.recherche = indexer('members', { ...m, matricule: e.matricule }).recherche;
       }
       tx.update(ref, maj);
       journalLocal(tx, ctx, `membre.${vers}`, uid, { avant: m.statut, roles: m.roles });
@@ -279,7 +281,7 @@ const changerRoles: Action = {
       if (!m) throw refus('introuvable', 'Membre introuvable.', 'not-found');
       if (roles.includes('etudiant') !== m.roles.includes('etudiant')) throw refus('roles', 'Le rôle étudiant dépend de l\'inscription.', 'invalid-argument');
       const apres = { roles, droits: lireDroits(d), campus: textes(d, 'campus'), accesDu: du ? ts(du) : null, accesAu: au ? ts(au) : null };
-      tx.update(ref, apres);
+      tx.update(ref, { ...apres, recherche: indexer('members', { ...m, roles }).recherche });
       journalLocal(tx, ctx, 'membre.roles', uid, { avant: m.roles, apres: roles, droits: apres.droits, campus: apres.campus });
     });
   },
@@ -356,7 +358,7 @@ const exporter: Action = {
     const s = await q.get();
     const lignes = s.docs.filter((x) => !ctx.membre.campus?.length || ctx.membre.campus.includes(x.get('campusId')));
     if (!d.apres) await journalLocal(null, ctx, 'export', collection);
-    return { lignes: lignes.map((x) => ({ id: x.id, ...(serialiser(x.data()) as object) })), suite: s.size === 1000 ? s.docs[999].id : null };
+    return { lignes: lignes.map((x) => ({ id: x.id, ...(serialiser(x.data()) as object), recherche: undefined })), suite: s.size === 1000 ? s.docs[999].id : null };
   },
 };
 

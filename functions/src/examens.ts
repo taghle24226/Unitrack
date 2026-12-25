@@ -1,5 +1,8 @@
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { Action, Ctx, booleen, choix, dans, date, db, entier, etab, id, journalLocal, refus, texte, ts, versDate } from './noyau';
+import {
+  Action, Ctx, booleen, choix, dans, date, db, entier, etab, id, journalLocal, refus, texte, transaction, ts,
+  versDate,
+} from './noyau';
 
 // Calendrier des examens et des rattrapages. Aucune règle de jury : une session
 // de rattrapage est ouverte par l'établissement, jamais déduite d'une note.
@@ -30,7 +33,7 @@ const enregistrer: Action = {
     const salle = texte(d, 'salle', { max: 120, facultatif: true });
     const surveillantId = d.surveillantId ? id(d, 'surveillantId') : '';
     const visible = booleen(d, 'visible');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       // Deux agents qui planifient en même temps passent l'un après l'autre.
       const verrou = dans(ctx.institutionId, 'compteurs').doc('examens');
       await tx.get(verrou);
@@ -66,7 +69,7 @@ const annuler: Action = {
   acces: { etablissement: 'structure.gerer' },
   async faire(ctx, d) {
     const ref = dans(ctx.institutionId, 'examens').doc(id(d, 'id'));
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const e = await tx.get(ref);
       if (!e.exists) throw refus('introuvable', 'Examen introuvable.', 'not-found');
       if (e.get('visible') === true) tx.update(ref, { annule: true, majLe: ts(ctx.maintenant), majPar: ctx.uid });

@@ -179,6 +179,29 @@ export const exiger = (ctx: Ctx, droit: Droit) => {
   if (!ctx.droits.has(droit)) throw interdit();
 };
 
+// ── Transactions ─────────────────────────────────────────────────────────────
+
+/**
+ * Le serveur ferme une transaction restée trop longtemps derrière une autre.
+ * Rien n'a été écrit : on recommence au lieu de répondre « erreur interne ».
+ * La bibliothèque ne reprend d'elle-même que les conflits ordinaires.
+ */
+export const transactionFermee = (e: unknown): boolean => {
+  const { code: c, message: m } = (e ?? {}) as { code?: unknown; message?: unknown };
+  return c === 3 && typeof m === 'string' && /transaction (is invalid or closed|has expired|was already)/i.test(m);
+};
+
+export async function transaction<T>(faire: (tx: Transaction) => Promise<T>, essais = 4): Promise<T> {
+  for (let n = 1; ; n++) {
+    try {
+      return await db.runTransaction(faire);
+    } catch (e) {
+      if (n >= essais || !transactionFermee(e)) throw e;
+      await new Promise((r) => setTimeout(r, 50 * n + Math.random() * 100));
+    }
+  }
+}
+
 // ── Écritures communes ───────────────────────────────────────────────────────
 
 type Ecrivain = Transaction | FirebaseFirestore.WriteBatch;
@@ -225,7 +248,7 @@ export async function reserver(tx: Transaction, compteurs: FirebaseFirestore.Col
 /** Au plus [max] essais par [minutes] pour une même clé. */
 export async function limiter(cle: string, max: number, minutes: number, a: Date) {
   const ref = pf('limites').doc(empreinte(cle));
-  await db.runTransaction(async (tx) => {
+  await transaction(async (tx) => {
     const d = (await tx.get(ref)).data();
     const depuis = versDate(d?.depuis);
     const recent = depuis !== null && a.getTime() - depuis.getTime() < minutes * 60_000;

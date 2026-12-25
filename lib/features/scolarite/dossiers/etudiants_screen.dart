@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/libelles.dart';
 import '../../../core/widgets/fichiers.dart';
@@ -41,17 +42,11 @@ List<Champ> champsPromotion(List<Filiere> filieres, Valeurs v,
 }
 
 /// Registre des étudiants inscrits.
-class EtudiantsScreen extends ConsumerStatefulWidget {
+class EtudiantsScreen extends ConsumerWidget {
   const EtudiantsScreen({super.key});
 
-  @override
-  ConsumerState<EtudiantsScreen> createState() => _EtudiantsScreenState();
-}
-
-class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
-  String _promo = '';
-
-  Future<void> _ajouter(List<Filiere> filieres) => ouvrirFormulaire(
+  Future<void> _ajouter(BuildContext context, List<Filiere> filieres) =>
+      ouvrirFormulaire(
         context,
         titre: t('Inscrire un étudiant'),
         message: t(
@@ -73,7 +68,7 @@ class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
           'simulation': false,
         },
       ).then((r) {
-        if (r == null || !mounted) return;
+        if (r == null || !context.mounted) return;
         final erreur = Fiche.reponse(r).fiches('erreurs').firstOrNull;
         erreur == null
             ? afficherMessage(context, t('Étudiant inscrit'))
@@ -81,7 +76,7 @@ class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
       });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final gere =
         ref.watch(currentUserProvider).valueOrNull?.peut('etudiants.gerer') ??
             false;
@@ -91,7 +86,17 @@ class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
         .watch(dossierEtabProvider('compteurs/effectifs'))
         .valueOrNull
         ?.entier('etudiants');
-    final liste = ref.watch(dossiersEtabProvider(tous('inscriptions', _promo)));
+    final source = SourceListe('etudiants', RequeteListe('inscriptions'), [
+      FiltreServeur('promoId', t('Promotion'), [
+        for (final f in filieres)
+          for (final p in f.promos) (p.id, '${p.filiere} ${p.niveau}'),
+      ]),
+      FiltreServeur('statut', t('État'), [
+        for (final s in ['active', 'sortie']) (s, etatAffiche(s).$1),
+      ]),
+      FiltreServeur('uid', t('Compte'), [('non', t('Pas encore ouvert'))],
+          valeur: (_) => ''),
+    ]);
     return PageListe(
       titre: t('Étudiants'),
       accueil: AppRoutes.dashboardScolarite,
@@ -102,8 +107,8 @@ class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
             t('Matricule'), t('Nom'), t('Prénom'), t('Email'), //
             t('Filière'), t('Niveau'), t('Groupe'), t('État'),
           ],
-          lignes: () => [
-            for (final i in liste.valueOrNull ?? const <Fiche>[])
+          lignes: () async => [
+            for (final i in await source.exporter(ref))
               [
                 i.id, i.texte('nom'), i.texte('prenom'), i.texte('email'), //
                 i.texte('filiere'), i.texte('niveau'), i.texte('groupe'),
@@ -120,79 +125,42 @@ class _EtudiantsScreenState extends ConsumerState<EtudiantsScreen> {
       ],
       boutonFlottant: gere && filieres.isNotEmpty
           ? FloatingActionButton.extended(
-              onPressed: () => _ajouter(filieres),
+              onPressed: () => _ajouter(context, filieres),
               icon: const Icon(Icons.person_add_alt_rounded),
               label: Text(t('Inscrire')))
           : null,
-      body: VueAsync(
-        valeur: liste,
-        reessayer: () =>
-            ref.invalidate(dossiersEtabProvider(tous('inscriptions', _promo))),
-        contenu: (l) => ListeDonnees<Fiche>(
-          cle: 'etudiants',
-          elements: l,
-          entete: [
-            if (etab?.quotaEtudiants != null && effectif != null) ...[
-              Text(
-                  t('{n} étudiants inscrits sur {total} prévus au contrat',
-                      {'n': effectif, 'total': etab!.quotaEtudiants}),
-                  style: TextStyle(
-                      fontSize: 13, color: context.textSecondaryColor)),
-              const SizedBox(height: 10),
-            ],
-            DropdownButtonFormField<String>(
-              initialValue: _promo,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: t('Promotion')),
-              items: [
-                DropdownMenuItem(value: '', child: Text(t('Toutes'))),
-                for (final f in filieres)
-                  for (final p in f.promos)
-                    DropdownMenuItem(
-                        value: p.id, child: Text('${p.filiere} ${p.niveau}')),
-              ],
-              onChanged: (v) => setState(() => _promo = v ?? ''),
-            ),
-            const SizedBox(height: 12),
-            ...avisLimite(l.length),
+      body: ListeServeur(
+        source: source,
+        entete: [
+          if (etab?.quotaEtudiants != null && effectif != null) ...[
+            Text(
+                t('{n} étudiants inscrits sur {total} prévus au contrat',
+                    {'n': effectif, 'total': etab!.quotaEtudiants}),
+                style:
+                    TextStyle(fontSize: 13, color: context.textSecondaryColor)),
+            const SizedBox(height: 10),
           ],
-          texte: (i) =>
-              '${i.texte('prenom')} ${i.texte('nom')} ${i.id} ${i.texte('email')}',
-          filtres: [
-            Filtre(
-                'statut',
-                t('État'),
-                [
-                  for (final s in ['active', 'sortie']) (s, etatAffiche(s).$1),
-                ],
-                (i, v) => i.texte('statut') == v),
-            Filtre(
-                'compte',
-                t('Compte'),
-                [('oui', t('Ouvert')), ('non', t('Pas encore ouvert'))],
-                (i, v) => i.texte('uid').isNotEmpty == (v == 'oui')),
+        ],
+        vide: EtatVide(
+            icone: Icons.school_rounded,
+            titre: t('Aucun étudiant inscrit'),
+            message: t('Importez votre liste ou inscrivez un étudiant.')),
+        ligne: (context, i) => LigneDonnee(
+          icone: Icons.person_rounded,
+          titre: '${i.texte('nom')} ${i.texte('prenom')}',
+          detail: [
+            i.id,
+            i.texte('promoId').replaceAll('_', ' '),
+            if (i.texte('groupe').isNotEmpty) i.texte('groupe'),
+          ].join(' · '),
+          etiquettes: [
+            if (i.texte('statut') != 'active')
+              EtiquetteEtat(i.texte('statut'))
+            else if (i.texte('uid').isEmpty)
+              Etiquette(t('Invité'), couleur: AppColors.warning),
           ],
-          vide: EtatVide(
-              icone: Icons.school_rounded,
-              titre: t('Aucun étudiant inscrit'),
-              message: t('Importez votre liste ou inscrivez un étudiant.')),
-          ligne: (context, i) => LigneDonnee(
-            icone: Icons.person_rounded,
-            titre: '${i.texte('nom')} ${i.texte('prenom')}',
-            detail: [
-              i.id,
-              i.texte('promoId').replaceAll('_', ' '),
-              if (i.texte('groupe').isNotEmpty) i.texte('groupe'),
-            ].join(' · '),
-            etiquettes: [
-              if (i.texte('statut') != 'active')
-                EtiquetteEtat(i.texte('statut'))
-              else if (i.texte('uid').isEmpty)
-                Etiquette(t('Invité'), couleur: AppColors.warning),
-            ],
-            onTap: () =>
-                context.ouvrir('${AppRoutes.etudiantsScolarite}/${i.id}'),
-          ),
+          onTap: () =>
+              context.ouvrir('${AppRoutes.etudiantsScolarite}/${i.id}'),
         ),
       ),
     );

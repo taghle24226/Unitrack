@@ -1,11 +1,13 @@
-import { DocumentData, DocumentSnapshot, FieldValue, Transaction } from 'firebase-admin/firestore';
+import { DocumentData, DocumentSnapshot, FieldValue, Query, Transaction } from 'firebase-admin/firestore';
 import { montantValide } from './argent';
 import { verifierPromo } from './etablissement';
 import { NouvelEtudiant, anneeUniversitaire, ciblesDe, inscrire, promoDe } from './inscriptions';
 import {
-  Action, Ctx, Donnees, booleen, choix, code, dans, date, db, email, empreinte, id, journalLocal, limiter, objets, pf, refus, reserver, texte, textes, ts, verifierCampus,
+  Action, Ctx, Donnees, booleen, choix, code, dans, date, db, email, empreinte, id, journalLocal, limiter, objets, pf,
+  refus, reserver, texte, textes, transaction, ts, verifierCampus,
 } from './noyau';
 import { serialiser } from './facturation';
+import { indexer } from './recherche';
 
 const col = (ctx: Ctx, n: string) => dans(ctx.institutionId, n);
 
@@ -59,7 +61,7 @@ const importer: Action = {
     const quota = ctx.institution.quotas?.etudiants ?? null;
     const bilan = { erreurs: a.erreurs.sort((x, y) => x.ligne - y.ligne), valides: a.valides.length, effectif, quota, depasse: quota !== null && effectif + a.valides.length > quota };
     if (booleen(d, 'simulation', true) || !a.valides.length) return { ...bilan, importes: 0 };
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       await inscrire(tx, ctx, a.valides.map(({ ligne: _, ...e }) => e));
       journalLocal(tx, ctx, 'etudiants.import', ctx.institutionId, { importes: a.valides.length, erreurs: a.erreurs.length });
     });
@@ -87,7 +89,7 @@ const orienter: Action = {
     const groupe = texte(d, 'groupe', { max: 40, facultatif: true });
     const annee = texte(d, 'annee', { max: 9, facultatif: true }) || anneeUniversitaire(ctx);
     if (!/^\d{4}-\d{4}$/.test(annee)) throw refus('annee', 'Année attendue au format 2026-2027.', 'invalid-argument');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const i = await lireInscription(tx, ctx, id(d, 'matricule'));
       if (i.get('statut') !== 'active') throw refus('sortie', 'Cet étudiant a quitté l\'établissement.');
       const m = i.get('uid') ? await tx.get(col(ctx, 'members').doc(i.get('uid'))) : null;
@@ -107,7 +109,7 @@ const sortir: Action = {
   acces: { etablissement: 'etudiants.gerer' },
   async faire(ctx, d) {
     const motif = texte(d, 'motif', { max: 300 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const i = await lireInscription(tx, ctx, id(d, 'matricule'));
       if (i.get('statut') !== 'active') return;
       const effectifs = await tx.get(col(ctx, 'compteurs').doc('effectifs'));
@@ -135,7 +137,7 @@ const candidater: Action = {
     await verifierPromo(inst, f, n);
     const ref = dans(inst, 'candidatures').doc(empreinte(`${adresse}:${f}:${n}`).slice(0, 32));
     if ((await ref.get()).exists) throw refus('candidature', 'Une candidature existe déjà pour cette formation.', 'already-exists');
-    await ref.create({ prenom: texte(d, 'prenom', { max: 100 }), nom: texte(d, 'nom', { max: 100 }), email: adresse, telephone: texte(d, 'telephone', { max: 30, facultatif: true }), filiere: f, niveau: n, message: texte(d, 'message', { max: 2000, facultatif: true }), statut: 'deposee', deposeeLe: ts(ctx.maintenant) });
+    await ref.create(indexer('candidatures', { prenom: texte(d, 'prenom', { max: 100 }), nom: texte(d, 'nom', { max: 100 }), email: adresse, telephone: texte(d, 'telephone', { max: 30, facultatif: true }), filiere: f, niveau: n, message: texte(d, 'message', { max: 2000, facultatif: true }), statut: 'deposee', deposeeLe: ts(ctx.maintenant) }));
     return { numero: ref.id.slice(0, 8).toUpperCase() };
   },
 };
@@ -145,7 +147,7 @@ const statuer: Action = {
   async faire(ctx, d) {
     const decision = choix(d, 'decision', ['admise', 'refusee', 'complement'] as const);
     const motif = texte(d, 'motif', { max: 1000, facultatif: decision === 'admise' });
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const c = await tx.get(col(ctx, 'candidatures').doc(id(d, 'candidatureId')));
       if (!['deposee', 'complement'].includes(c.get('statut'))) throw refus('candidature-close', 'Cette candidature a déjà une décision.');
       let matricule = '';
@@ -168,7 +170,7 @@ const emettreDocument: Action = {
   acces: { etablissement: 'documents.emettre' },
   async faire(ctx, d) {
     const type = choix(d, 'type', ['certificat', 'attestation', 'carte'] as const);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const i = await lireInscription(tx, ctx, id(d, 'matricule'));
       if (type !== 'attestation' && i.get('statut') !== 'active') throw refus('sortie', 'Cet étudiant a quitté l\'établissement.');
       const num = await reserver(tx, col(ctx, 'compteurs'), type === 'certificat' ? 'CS' : type === 'carte' ? 'CE' : 'AT', Number(anneeUniversitaire(ctx).slice(0, 4)));
@@ -177,7 +179,7 @@ const emettreDocument: Action = {
         type, numero: num.numeros[0], matricule: i.id, etudiantId: i.get('uid'), prenom: i.get('prenom'), nom: i.get('nom'), promoId: i.get('promoId'),
         annee: i.get('annee'), etablissement: ctx.institution.nom, emisLe: ts(ctx.maintenant), emisPar: ctx.uid, verification, statut: 'valide',
       };
-      tx.create(ref, contenu);
+      tx.create(ref, indexer('documents', contenu));
       num.valider();
       // La page publique ne montre qu'assez pour comparer avec le papier.
       tx.create(pf('verifications').doc(verification), {
@@ -194,7 +196,7 @@ const annulerDocument: Action = {
   acces: { etablissement: 'documents.emettre' },
   async faire(ctx, d) {
     const motif = texte(d, 'motif', { max: 300 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const x = await tx.get(col(ctx, 'documents').doc(id(d, 'documentId')));
       if (!x.exists) throw refus('introuvable', 'Document introuvable.', 'not-found');
       tx.update(x.ref, { statut: 'annule', motif });
@@ -221,11 +223,11 @@ const reclamer: Action = {
   acces: { etablissement: 'reclamations.deposer' },
   async faire(ctx, d) {
     await limiter(`reclamation:${ctx.institutionId}:${ctx.uid}`, 10, 24 * 60, ctx.maintenant);
-    const ref = await col(ctx, 'reclamations').add({
+    const ref = await col(ctx, 'reclamations').add(indexer('reclamations', {
       etudiantId: ctx.uid, etudiantNom: `${ctx.membre.prenom} ${ctx.membre.nom}`.trim(), campusId: ctx.membre.campusId ?? '', promoId: ctx.membre.promoId ?? '',
       objet: choix(d, 'objet', ['note', 'resultat', 'absence', 'document', 'autre'] as const), reference: texte(d, 'reference', { max: 200, facultatif: true }),
       texte: texte(d, 'texte', { max: 3000 }), statut: 'ouverte', reponse: '', deposeeLe: ts(ctx.maintenant),
-    });
+    }));
     return { reclamationId: ref.id };
   },
 };
@@ -234,7 +236,7 @@ const reclamer: Action = {
 const traiterReclamation: Action = {
   acces: { etablissement: 'reclamations.traiter' },
   async faire(ctx, d) {
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const r = await tx.get(col(ctx, 'reclamations').doc(id(d, 'reclamationId')));
       if (!r.exists) throw refus('introuvable', 'Réclamation introuvable.', 'not-found');
       verifierCampus(ctx, r.get('campusId'));
@@ -261,31 +263,56 @@ const montant = (d: Donnees, champ: string) => {
 };
 const statutFrais = (total: number, remise: number, paye: number) => (paye >= total - remise ? 'solde' : paye > 0 ? 'partiel' : 'du');
 
+/**
+ * Un échéancier par étudiant. Les étudiants sont ceux de la liste, ou tous les
+ * inscrits d'une promotion : le serveur les parcourt alors par lots. Chaque
+ * échéancier porte la clé de la demande : la rejouer après une coupure
+ * complète ce qui manque, sans rien créer deux fois.
+ */
 const creerFrais: Action = {
   acces: { etablissement: 'finances.gerer' },
   async faire(ctx, d) {
     exigerFrais(ctx);
-    const matricules = textes(d, 'matricules', 400), libelle = texte(d, 'libelle', { max: 120 }), cle = id(d, 'cle');
+    const libelle = texte(d, 'libelle', { max: 120 }), cle = id(d, 'cle');
     const echeances = objets(d, 'echeances', 24).map((e) => ({ date: ts(date(e, 'date')), montant: montant(e, 'montant') }));
-    if (!echeances.length || !matricules.length) throw refus('echeances', 'Indiquez des étudiants et au moins une échéance.', 'invalid-argument');
+    const promoId = texte(d, 'promoId', { max: 40, facultatif: true });
+    const matricules = promoId ? [] : textes(d, 'matricules', 400);
+    if (!echeances.length || (!promoId && !matricules.length)) throw refus('echeances', 'Indiquez des étudiants et au moins une échéance.', 'invalid-argument');
     const total = echeances.reduce((s, e) => s + e.montant, 0);
-    return db.runTransaction(async (tx) => {
-      const lus = await tx.getAll(...matricules.map((m) => col(ctx, 'inscriptions').doc(id({ m }, 'm'))));
-      const deja = await tx.getAll(...matricules.map((m) => col(ctx, 'frais').doc(`${cle}_${m}`)));
+
+    const creerLot = (lot: string[]) => transaction(async (tx) => {
+      const lus = await tx.getAll(...lot.map((m) => col(ctx, 'inscriptions').doc(id({ m }, 'm'))));
+      const deja = await tx.getAll(...lot.map((m) => col(ctx, 'frais').doc(`${cle}_${m}`)));
       let crees = 0;
       lus.forEach((i, n) => {
         if (!i.exists) throw refus('introuvable', 'Étudiant introuvable.', 'not-found');
         verifierCampus(ctx, i.get('campusId'));
         if (deja[n].exists) return;
-        tx.create(deja[n].ref, {
+        tx.create(deja[n].ref, indexer('frais', {
           matricule: i.id, etudiantId: i.get('uid'), nom: `${i.get('prenom')} ${i.get('nom')}`, campusId: i.get('campusId') ?? '', promoId: i.get('promoId'), annee: i.get('annee'),
           libelle, devise: ctx.institution.devise, echeances, total, remise: 0, remises: [], paye: 0, solde: total, statut: 'du', creeLe: ts(ctx.maintenant),
-        });
+        }));
         crees++;
       });
-      journalLocal(tx, ctx, 'frais.creation', cle, { crees, total });
-      return { crees };
+      if (crees) journalLocal(tx, ctx, 'frais.creation', cle, { crees, total });
+      return crees;
     });
+    if (!promoId) return { crees: await creerLot(matricules) };
+
+    const groupe = texte(d, 'groupe', { max: 40, facultatif: true });
+    let vises: Query = col(ctx, 'inscriptions').where('promoId', '==', promoId).where('statut', '==', 'active');
+    if (groupe) vises = vises.where('groupe', '==', groupe);
+    if (ctx.membre.campus?.length) vises = vises.where('campusId', 'in', ctx.membre.campus);
+    let crees = 0, vus = 0;
+    for (let suite: DocumentSnapshot | null = null; ;) {
+      const page = await (suite ? vises.startAfter(suite) : vises).limit(150).get();
+      if (page.empty) break;
+      vus += page.size;
+      crees += await creerLot(page.docs.map((i) => i.id));
+      suite = page.docs[page.size - 1];
+    }
+    if (!vus) throw refus('echeances', 'Aucun étudiant inscrit dans cette promotion.', 'invalid-argument');
+    return { crees };
   },
 };
 
@@ -305,7 +332,7 @@ const remiseFrais: Action = {
   async faire(ctx, d) {
     exigerFrais(ctx);
     const m = montant(d, 'montant'), nature = choix(d, 'nature', ['bourse', 'remise'] as const), motif = texte(d, 'motif', { max: 300 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const f = await lireFrais(tx, ctx, id(d, 'fraisId'));
       if (m > f.get('solde')) throw refus('montant', 'La remise dépasse le solde.');
       tx.update(f.ref, { ...majFrais(f.data()!, { remise: m }), remises: FieldValue.arrayUnion({ nature, motif, montant: m, par: ctx.uid, le: ts(ctx.maintenant) }) });
@@ -321,7 +348,7 @@ const encaisserFrais: Action = {
   async faire(ctx, d) {
     exigerFrais(ctx);
     const m = montant(d, 'montant'), jour = jourLocal(ctx);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const ref = col(ctx, 'encaissements').doc(id(d, 'cle'));
       const deja = await tx.get(ref);
       if (deja.exists) return { recu: deja.get('recu') };
@@ -329,11 +356,11 @@ const encaisserFrais: Action = {
       const f = await lireFrais(tx, ctx, id(d, 'fraisId'));
       if (m > f.get('solde')) throw refus('montant', 'Le montant dépasse le solde de l\'étudiant.');
       const num = await reserver(tx, col(ctx, 'compteurs'), 'RS', Number(jour.slice(0, 4)));
-      tx.create(ref, {
+      tx.create(ref, indexer('encaissements', {
         fraisId: f.id, matricule: f.get('matricule'), etudiantId: f.get('etudiantId'), nom: f.get('nom'), campusId: f.get('campusId'), libelle: f.get('libelle'),
         montant: m, devise: f.get('devise'), moyen: choix(d, 'moyen', ['especes', 'virement', 'cheque'] as const), reference: texte(d, 'reference', { max: 80, facultatif: true }),
         recu: num.numeros[0], jour, statut: 'valide', le: ts(ctx.maintenant), par: ctx.uid,
-      });
+      }));
       num.valider();
       tx.update(f.ref, majFrais(f.data()!, { paye: m }));
       journalLocal(tx, ctx, 'frais.encaissement', ref.id, { montant: m, recu: num.numeros[0] });
@@ -347,7 +374,7 @@ const annulerEncaissement: Action = {
   async faire(ctx, d) {
     exigerFrais(ctx);
     const motif = texte(d, 'motif', { max: 300 });
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const e = await tx.get(col(ctx, 'encaissements').doc(id(d, 'encaissementId')));
       if (e.get('statut') !== 'valide') throw refus('encaissement-clos', 'Cet encaissement est déjà annulé.');
       if ((await tx.get(col(ctx, 'clotures').doc(e.get('jour')))).exists) throw refus('cloture', 'La caisse de ce jour est clôturée.');
@@ -366,7 +393,7 @@ const cloturer: Action = {
     if (ctx.membre.campus?.length) throw refus('campus', 'La clôture porte sur tout l\'établissement.', 'permission-denied');
     const jour = texte(d, 'jour', { max: 10 });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(jour) || jour > jourLocal(ctx)) throw refus('date', 'Date invalide.', 'invalid-argument');
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const ref = col(ctx, 'clotures').doc(jour);
       if ((await tx.get(ref)).exists) throw refus('cloture', 'Cette journée est déjà clôturée.', 'already-exists');
       const s = await tx.get(col(ctx, 'encaissements').where('jour', '==', jour).where('statut', '==', 'valide'));

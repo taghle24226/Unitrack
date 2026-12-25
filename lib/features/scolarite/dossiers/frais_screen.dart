@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/libelles.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/panneau_formulaire.dart';
 import '../../../core/widgets/partage.dart';
 import '../../../core/widgets/ui.dart';
+import '../../../models/etablissement_model.dart';
 import '../../../models/fiche.dart';
 import '../../auth/providers/session_provider.dart';
 import '../../plateforme/console_commun.dart' show cleUnique;
@@ -58,21 +60,23 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
       ref.read(etablissementProvider).valueOrNull?.devise ?? 'MRU';
   String get _nomEtab => ref.read(etablissementProvider).valueOrNull?.nom ?? '';
 
-  Future<void> _creer(List<Fiche> inscrits) {
+  List<(String, String)> _promotions() => [
+        for (final f
+            in ref.read(filieresProvider).valueOrNull ?? const <Filiere>[])
+          for (final p in f.promos) (p.id, '${p.filiere} ${p.niveau}'),
+      ];
+
+  Future<void> _creer() {
     final cle = cleUnique();
-    final actifs = [
-      for (final i in inscrits)
-        if (i.texte('statut') == 'active') i,
-    ];
-    final promos = {for (final i in actifs) i.texte('promoId')}.toList()
-      ..sort();
-    List<Fiche> vises(Valeurs v) => [
-          for (final i in actifs)
-            if (i.texte('promoId') == v['promo'] &&
-                ('${v['groupe'] ?? ''}'.trim().isEmpty ||
-                    i.texte('groupe') == '${v['groupe']}'.trim()))
-              i,
-        ];
+    RequeteListe vises(Valeurs v) {
+      final groupe = '${v['groupe'] ?? ''}'.trim();
+      return RequeteListe('inscriptions', filtres: {
+        'statut': 'active',
+        'promoId': '${v['promo'] ?? ''}',
+        if (groupe.isNotEmpty) 'groupe': groupe,
+      });
+    }
+
     List<({DateTime date, int montant})> plan(Valeurs v) {
       final total = v['total'], n = v['nombre'], d = v['date'];
       return total is int && n is int && n > 0 && d is String
@@ -84,8 +88,7 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
       context,
       titre: t('Créer un échéancier'),
       champs: (_) => [
-        ChampChoix('promo', t('Promotion'),
-            options: [for (final p in promos) (p, p.replaceAll('_', ' '))]),
+        ChampChoix('promo', t('Promotion'), options: _promotions()),
         ChampTexte('groupe', t('Groupe'), requis: false, max: 40),
         ChampTexte('libelle', t('Libellé'),
             initiale: t('Frais de scolarité'), max: 120),
@@ -95,20 +98,25 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
         ChampDate('date', t('Première échéance')),
       ],
       apercu: (context, v) {
-        final l = plan(v), n = vises(v).length;
+        final l = plan(v);
         if (l.isEmpty) return const SizedBox.shrink();
-        return BandeauInfo([
-          tn(n, '{n} étudiant concerné', '{n} étudiants concernés'),
-          for (final e in l)
-            '${dateCourte(e.date)} : ${montantTexte(e.montant, _devise)}',
-        ].join('\n'));
+        return Consumer(builder: (context, ref, _) {
+          final n = ref.watch(totalListeProvider(vises(v))).valueOrNull;
+          return BandeauInfo([
+            if (n != null)
+              tn(n, '{n} étudiant concerné', '{n} étudiants concernés'),
+            for (final e in l)
+              '${dateCourte(e.date)} : ${montantTexte(e.montant, _devise)}',
+          ].join('\n'));
+        });
       },
       bouton: t('Créer'),
       action: 'frais.creer',
       donnees: (v) => {
         'cle': cle,
         'libelle': v['libelle'],
-        'matricules': [for (final i in vises(v)) i.id],
+        'promoId': v['promo'],
+        'groupe': '${v['groupe'] ?? ''}'.trim(),
         'echeances': [
           for (final e in plan(v))
             {'date': jourIso(e.date), 'montant': e.montant},
@@ -208,10 +216,20 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
     final user = ref.watch(currentUserProvider).valueOrNull;
     final gere = user?.peut('finances.gerer') ?? false;
     final vue = _vue;
-    final liste = ref.watch(dossiersEtabProvider(tous(vue)));
-    final inscrits =
-        ref.watch(dossiersEtabProvider(tous('inscriptions'))).valueOrNull ??
-            const [];
+    // Chargées ici pour que le formulaire s'ouvre avec ses choix.
+    ref.watch(filieresProvider);
+    final source = SourceListe('frais-$vue', RequeteListe(vue), [
+      if (vue == 'frais') ...[
+        FiltreServeur('statut', t('État'), [
+          for (final s in ['du', 'partiel', 'solde']) (s, etatAffiche(s).$1),
+        ]),
+        FiltreServeur('promoId', t('Promotion'), _promotions()),
+      ],
+      if (vue == 'encaissements')
+        FiltreServeur('statut', t('État'), [
+          for (final s in ['valide', 'annule']) (s, etatAffiche(s).$1),
+        ]),
+    ]);
     return PageListe(
       titre: t('Frais de scolarité'),
       accueil: AppRoutes.dashboardScolarite,
@@ -230,8 +248,8 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
                       t('Référence'), t('Montant'), t('Devise'), t('État'),
                     ]
                   : [t('Jour'), t('Nombre'), t('Total'), t('Devise')],
-          lignes: () => [
-            for (final f in liste.valueOrNull ?? const <Fiche>[])
+          lignes: () async => [
+            for (final f in await source.exporter(ref))
               if (vue == 'frais')
                 [
                   f.texte('matricule'), f.texte('nom'), //
@@ -260,7 +278,7 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
           ? null
           : switch (vue) {
               'frais' => FloatingActionButton.extended(
-                  onPressed: () => _creer(inscrits),
+                  onPressed: _creer,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(t('Échéancier'))),
               'clotures' when user!.campus.isEmpty =>
@@ -270,101 +288,73 @@ class _FraisScreenState extends ConsumerState<FraisScreen> {
                     label: Text(t('Clôturer'))),
               _ => null,
             },
-      body: VueAsync(
-        valeur: liste,
-        reessayer: () => ref.invalidate(dossiersEtabProvider(tous(vue))),
-        contenu: (l) => ListeDonnees<Fiche>(
-          key: ValueKey(vue),
-          cle: 'frais-$vue',
-          elements: l,
-          entete: [
-            ChoixPastilles<String>(
-              options: [
-                ('frais', t('Étudiants')),
-                ('encaissements', t('Encaissements')),
-                if (user?.campus.isEmpty ?? false) ('clotures', t('Clôtures')),
-              ],
-              valeur: vue,
-              onChange: (v) => setState(() => _vue = v),
-            ),
-            const SizedBox(height: 12),
-            ...avisLimite(l.length),
-          ],
-          texte: (f) =>
-              '${f.texte('nom')} ${f.texte('matricule')} ${f.texte('recu')} ${f.texte('libelle')} ${f.texte('jour')}',
-          filtres: [
-            if (vue == 'frais') ...[
-              Filtre(
-                  'statut',
-                  t('État'),
-                  [
-                    for (final s in ['du', 'partiel', 'solde'])
-                      (s, etatAffiche(s).$1),
-                  ],
-                  (f, v) => f.texte('statut') == v),
-              Filtre(
-                  'promo',
-                  t('Promotion'),
-                  [
-                    for (final p in {for (final f in l) f.texte('promoId')})
-                      (p, p.replaceAll('_', ' ')),
-                  ],
-                  (f, v) => f.texte('promoId') == v),
+      body: ListeServeur(
+        key: ValueKey(vue),
+        source: source,
+        entete: [
+          ChoixPastilles<String>(
+            options: [
+              ('frais', t('Étudiants')),
+              ('encaissements', t('Encaissements')),
+              if (user?.campus.isEmpty ?? false) ('clotures', t('Clôtures')),
             ],
-          ],
-          vide: EtatVide(
-              icone: Icons.payments_rounded,
-              titre: switch (vue) {
-                'frais' => t('Aucun échéancier'),
-                'encaissements' => t('Aucun encaissement'),
-                _ => t('Aucune journée clôturée'),
-              }),
-          ligne: (context, f) => switch (vue) {
-            'frais' => LigneDonnee(
-                icone: Icons.person_rounded,
-                titre: f.texte('nom'),
-                detail:
-                    '${f.texte('libelle')} · ${f.texte('promoId').replaceAll('_', ' ')}',
-                valeur: montantTexte(f.entier('solde'), f.texte('devise')),
-                etiquettes: [EtiquetteEtat(f.texte('statut'))],
-                onTap: () => _detail(f, gere),
-              ),
-            'encaissements' => LigneDonnee(
-                icone: Icons.receipt_rounded,
-                titre: '${f.texte('recu')} · ${f.texte('nom')}',
-                detail:
-                    '${momentDe(f.date('le'))} · ${libelleMoyenFrais(f.texte('moyen'))}',
-                valeur: montantTexte(f.entier('montant'), f.texte('devise')),
-                etiquettes: [
-                  if (f.texte('statut') == 'annule')
-                    EtiquetteEtat(f.texte('statut')),
-                ],
-                action: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Builder(
-                    builder: (b) => IconButton(
-                        tooltip: t('Télécharger le PDF'),
-                        onPressed: () => partagerPiece(
-                            b, pieceRecuFrais(f, _nomEtab),
-                            logo: lireLogo(ref)),
-                        icon: const Icon(Icons.picture_as_pdf_rounded)),
-                  ),
-                  if (gere && f.texte('statut') == 'valide')
-                    IconButton(
-                        tooltip: t('Annuler l\'encaissement'),
-                        onPressed: () => _annuler(f),
-                        icon: Icon(Icons.undo_rounded,
-                            color: context.encre(AppColors.danger))),
-                ]),
-              ),
-            _ => LigneDonnee(
-                icone: Icons.lock_clock_rounded,
-                titre: dateCourte(DateTime.parse(f.texte('jour'))),
-                detail: tn(f.entier('nombre'), '{n} encaissement',
-                    '{n} encaissements'),
-                valeur: montantTexte(f.entier('total'), f.texte('devise')),
-              ),
-          },
-        ),
+            valeur: vue,
+            onChange: (v) => setState(() => _vue = v),
+          ),
+          const SizedBox(height: 12),
+        ],
+        vide: EtatVide(
+            icone: Icons.payments_rounded,
+            titre: switch (vue) {
+              'frais' => t('Aucun échéancier'),
+              'encaissements' => t('Aucun encaissement'),
+              _ => t('Aucune journée clôturée'),
+            }),
+        ligne: (context, f) => switch (vue) {
+          'frais' => LigneDonnee(
+              icone: Icons.person_rounded,
+              titre: f.texte('nom'),
+              detail:
+                  '${f.texte('libelle')} · ${f.texte('promoId').replaceAll('_', ' ')}',
+              valeur: montantTexte(f.entier('solde'), f.texte('devise')),
+              etiquettes: [EtiquetteEtat(f.texte('statut'))],
+              onTap: () => _detail(f, gere),
+            ),
+          'encaissements' => LigneDonnee(
+              icone: Icons.receipt_rounded,
+              titre: '${f.texte('recu')} · ${f.texte('nom')}',
+              detail:
+                  '${momentDe(f.date('le'))} · ${libelleMoyenFrais(f.texte('moyen'))}',
+              valeur: montantTexte(f.entier('montant'), f.texte('devise')),
+              etiquettes: [
+                if (f.texte('statut') == 'annule')
+                  EtiquetteEtat(f.texte('statut')),
+              ],
+              action: Row(mainAxisSize: MainAxisSize.min, children: [
+                Builder(
+                  builder: (b) => IconButton(
+                      tooltip: t('Télécharger le PDF'),
+                      onPressed: () => partagerPiece(
+                          b, pieceRecuFrais(f, _nomEtab),
+                          logo: lireLogo(ref)),
+                      icon: const Icon(Icons.picture_as_pdf_rounded)),
+                ),
+                if (gere && f.texte('statut') == 'valide')
+                  IconButton(
+                      tooltip: t('Annuler l\'encaissement'),
+                      onPressed: () => _annuler(f),
+                      icon: Icon(Icons.undo_rounded,
+                          color: context.encre(AppColors.danger))),
+              ]),
+            ),
+          _ => LigneDonnee(
+              icone: Icons.lock_clock_rounded,
+              titre: dateCourte(DateTime.parse(f.texte('jour'))),
+              detail: tn(
+                  f.entier('nombre'), '{n} encaissement', '{n} encaissements'),
+              valeur: montantTexte(f.entier('total'), f.texte('devise')),
+            ),
+        },
       ),
     );
   }

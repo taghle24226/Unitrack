@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
 import '../../../core/providers/accueil_providers.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/providers/firebase_providers.dart';
 import '../../../core/utils/dates.dart';
@@ -215,8 +216,7 @@ class ParametresScreen extends ConsumerWidget {
     final c = e.calendrier;
     final feries = c.feries.entries.toList()
       ..sort((a, b) => a.key.compareTo(b.key));
-    final journal =
-        ref.watch(dossiersEtabProvider(tous('journal'))).valueOrNull;
+    final journal = ref.watch(recents('journal')).valueOrNull?.fiches;
     return [
       CarteInfos(
         titre: e.nom,
@@ -454,7 +454,8 @@ final demarrageProvider =
       ref.watch(dossierEtabProvider('compteurs/effectifs')).valueOrNull;
   final matieres = ref.watch(toutesLesMatieresProvider).valueOrNull ?? const [];
   final classes =
-      ref.watch(dossiersEtabProvider(tous('classes'))).valueOrNull ?? const [];
+      ref.watch(premiersDossiers(RequeteListe('classes'), 1)).valueOrNull ??
+          const [];
   final edts = ref.watch(tousLesEdtProvider).valueOrNull ?? const [];
   final feries = ref.watch(calendrierProvider).feries;
   return [

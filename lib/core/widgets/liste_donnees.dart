@@ -143,7 +143,7 @@ class _ListeDonneesState<T> extends ConsumerState<ListeDonnees<T>> {
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final f in widget.filtres)
-                    _BoutonFiltre(
+                    BoutonFiltre(
                       label: f.label,
                       options: f.options,
                       valeur: actifs
@@ -187,23 +187,11 @@ class _ListeDonneesState<T> extends ConsumerState<ListeDonnees<T>> {
           SliverPadding(
             padding: marges.copyWith(top: 0),
             sliver: SliverToBoxAdapter(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    tooltip: t('Page précédente'),
-                    onPressed: page == 0 ? null : () => _aller(page - 1),
-                    icon: const Icon(Icons.chevron_left_rounded),
-                  ),
-                  Text(t(
-                      'Page {n} sur {total}', {'n': page + 1, 'total': pages})),
-                  IconButton(
-                    tooltip: t('Page suivante'),
-                    onPressed:
-                        page + 1 == pages ? null : () => _aller(page + 1),
-                    icon: const Icon(Icons.chevron_right_rounded),
-                  ),
-                ],
+              child: BarrePages(
+                page: page,
+                pages: pages,
+                precedente: page == 0 ? null : () => _aller(page - 1),
+                suivante: page + 1 == pages ? null : () => _aller(page + 1),
               ),
             ),
           ),
@@ -212,13 +200,48 @@ class _ListeDonneesState<T> extends ConsumerState<ListeDonnees<T>> {
   }
 }
 
-class _BoutonFiltre extends StatelessWidget {
+/// « Page 2 sur 41 », avec les deux flèches. [pages] nul : total inconnu, par
+/// exemple hors connexion.
+class BarrePages extends StatelessWidget {
+  final int page;
+  final int? pages;
+  final VoidCallback? precedente, suivante;
+  const BarrePages(
+      {super.key,
+      required this.page,
+      required this.pages,
+      required this.precedente,
+      required this.suivante});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            tooltip: t('Page précédente'),
+            onPressed: precedente,
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+          Text(pages == null
+              ? t('Page {n}', {'n': page + 1})
+              : t('Page {n} sur {total}', {'n': page + 1, 'total': pages})),
+          IconButton(
+            tooltip: t('Page suivante'),
+            onPressed: suivante,
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        ],
+      );
+}
+
+class BoutonFiltre extends StatelessWidget {
   final String label;
   final List<(String, String)> options;
   final String? valeur;
   final ValueChanged<String> onChange;
-  const _BoutonFiltre(
-      {required this.label,
+  const BoutonFiltre(
+      {super.key,
+      required this.label,
       required this.options,
       required this.valeur,
       required this.onChange});

@@ -27,13 +27,9 @@ final examensProvider = StreamProvider.autoDispose<List<Fiche>>((ref) {
       (etudiant && promo.isEmpty)) {
     return Stream.value(const []);
   }
-  return ref
-      .watch(repositoryProvider)
-      .dossiers('examens',
-          egal: etudiant ? {'visible': true, 'promoId': promo} : const {})
-      .map((l) => l
-        ..sort((a, b) => (a.date('debut') ?? DateTime(1970))
-            .compareTo(b.date('debut') ?? DateTime(1970))));
+  return ref.watch(repositoryProvider).examens(
+      depuis: ref.read(horlogeProvider)().subtract(const Duration(days: 400)),
+      promoId: etudiant ? promo : '');
 });
 
 /// Jour et heures sur l'horloge de l'établissement.

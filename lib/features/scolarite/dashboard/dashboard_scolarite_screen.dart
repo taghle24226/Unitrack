@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
 import '../../../core/providers/accueil_providers.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/router.dart';
 import '../../../core/utils/dates.dart';
@@ -46,19 +47,21 @@ class DashboardScolariteScreen extends ConsumerWidget {
     final admissions = user?.peut('admissions.gerer') ?? false;
     final plaintes = user?.peut('reclamations.traiter') ?? false;
     final reglages = user?.peut('parametres.gerer') ?? false;
-    AsyncValue<List<Fiche>> aTraiter(
-            bool droit, String collection, Set<String> statuts) =>
-        !droit
-            ? const AsyncData([])
-            : ref
-                .watch(dossiersEtabProvider(tous(collection)))
-                .whenData((l) => [
-                      for (final f in l)
-                        if (statuts.contains(f.texte('statut'))) f,
-                    ]);
-    final candidatures =
-        aTraiter(admissions, 'candidatures', const {'deposee'});
-    final reclamations = aTraiter(plaintes, 'reclamations', const {'ouverte'});
+    // Seuls les premiers dossiers sont lus ; le serveur compte les autres.
+    (AsyncValue<List<Fiche>>, int?) aTraiter(
+        bool droit, String collection, String statut) {
+      if (!droit) return (const AsyncData([]), null);
+      final r = RequeteListe(collection, filtres: {'statut': statut});
+      return (
+        ref.watch(premiersDossiers(r)),
+        ref.watch(totalListeProvider(r)).valueOrNull
+      );
+    }
+
+    final (candidatures, nCandidatures) =
+        aTraiter(admissions, 'candidatures', 'deposee');
+    final (reclamations, nReclamations) =
+        aTraiter(plaintes, 'reclamations', 'ouverte');
     final etapes = reglages ? ref.watch(demarrageProvider) : const [];
     final faites = etapes.where((e) => e.fait).length;
     return TableauDeBord(
@@ -82,7 +85,9 @@ class DashboardScolariteScreen extends ConsumerWidget {
         if (acces)
           SectionAccueil<UserModel>(
             titre: t('Comptes en attente'),
-            compteur: comptes.valueOrNull?.length,
+            compteur: acces
+                ? ref.watch(totalListeProvider(membresEnAttente)).valueOrNull
+                : null,
             onLien: () =>
                 context.ouvrir('${AppRoutes.utilisateurs}?filtre=attente'),
             valeur: comptes,
@@ -102,7 +107,7 @@ class DashboardScolariteScreen extends ConsumerWidget {
         if (admissions)
           SectionAccueil<Fiche>(
             titre: t('Candidatures à étudier'),
-            compteur: candidatures.valueOrNull?.length,
+            compteur: nCandidatures,
             onLien: () => context.ouvrir(AppRoutes.candidatures),
             valeur: candidatures,
             vide: t('Aucune candidature à étudier.'),
@@ -138,7 +143,7 @@ class DashboardScolariteScreen extends ConsumerWidget {
         if (plaintes)
           SectionAccueil<Fiche>(
             titre: t('Réclamations à traiter'),
-            compteur: reclamations.valueOrNull?.length,
+            compteur: nReclamations,
             onLien: () => context.ouvrir(AppRoutes.reclamations),
             valeur: reclamations,
             vide: t('Aucune réclamation en attente.'),
@@ -192,8 +197,11 @@ class _Indicateurs extends ConsumerWidget {
         ref.watch(dossierEtabProvider('compteurs/effectifs')).valueOrNull;
     final finances =
         (etab?.fraisActifs ?? false) && (user?.peut('finances.lire') ?? false);
-    final frais = finances
-        ? ref.watch(dossiersEtabProvider(tous('frais'))).valueOrNull
+    final reste = finances
+        ? ref
+            .watch(sommeListeProvider(
+                (requete: RequeteListe('frais'), champ: 'solde')))
+            .valueOrNull
         : null;
     void ouvrir(String route) {
       if (user != null && peutOuvrir(user, route)) context.ouvrir(route);
@@ -211,14 +219,13 @@ class _Indicateurs extends ConsumerWidget {
           valeur: '${effectif?.entier('etudiants') ?? '—'}',
           onTap: () => ouvrir(AppRoutes.etudiantsScolarite),
         ),
-        if (frais != null) ...[
+        if (reste != null) ...[
           const SizedBox(height: 8),
           LigneDonnee(
             icone: Icons.payments_rounded,
             titre: t('Reste à encaisser'),
             detail: t('Frais de scolarité de l\'établissement'),
-            valeur: montantTexte(frais.fold(0, (s, f) => s + f.entier('solde')),
-                etab?.devise ?? 'MRU'),
+            valeur: montantTexte(reste, etab?.devise ?? 'MRU'),
             onTap: () => ouvrir(AppRoutes.frais),
           ),
         ],

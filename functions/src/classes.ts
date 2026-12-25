@@ -1,9 +1,11 @@
 import { DocumentData, DocumentSnapshot, FieldValue, Transaction } from 'firebase-admin/firestore';
 import { ciblesDe } from './inscriptions';
 import {
-  Action, Ctx, booleen, choix, code, dans, db, entier, etab, date, id, interdit, journalLocal, limiter, membreActif, objets, plusJours, refus, texte, textes, ts, versDate,
+  Action, Ctx, booleen, choix, code, dans, date, db, entier, etab, id, interdit, journalLocal, limiter, membreActif,
+  objets, plusJours, refus, texte, textes, transaction, ts, versDate,
 } from './noyau';
 import { anneeUniversitaire } from './inscriptions';
+import { indexer } from './recherche';
 
 const col = (ctx: Ctx) => dans(ctx.institutionId, 'classes');
 
@@ -47,12 +49,12 @@ const creer: Action = {
     const profs = await enseignants(ctx, uids);
     const ref = col(ctx).doc();
     const lot = db.batch();
-    lot.create(ref, {
+    lot.create(ref, indexer('classes', {
       nom: texte(d, 'nom', { max: 120 }), matiereId: matiere.id, matiere: matiere.get('nom'), promoId: matiere.get('promoId'),
       anneeUniv: anneeUniversitaire(ctx), enseignants: uids, enseignantsNoms: profs.map((m) => `${m.get('prenom')} ${m.get('nom')}`.trim()),
       ouverte: true, approbation: booleen(d, 'approbation'), reservePromo: booleen(d, 'reservePromo', true), archivee: false,
       groupes: textes(d, 'groupes', 20), participants: 0, creeLe: ts(ctx.maintenant),
-    });
+    }));
     for (const m of profs) lot.update(m.ref, attacher(m, ref.id));
     journalLocal(lot, ctx, 'classe.creation', ref.id);
     await lot.commit();
@@ -63,12 +65,14 @@ const creer: Action = {
 const modifier: Action = {
   acces: { etablissement: ['classes.gerer', 'classes.enseigner'] },
   async faire(ctx, d) {
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       ouverte(c);
+      const nom = texte(d, 'nom', { max: 120 });
       tx.update(c.ref, {
-        nom: texte(d, 'nom', { max: 120 }), ouverte: booleen(d, 'ouverte', true), approbation: booleen(d, 'approbation'),
+        nom, ouverte: booleen(d, 'ouverte', true), approbation: booleen(d, 'approbation'),
         reservePromo: booleen(d, 'reservePromo', true), groupes: textes(d, 'groupes', 20),
+        recherche: indexer('classes', { ...c.data()!, nom }).recherche,
       });
     });
   },
@@ -80,14 +84,15 @@ const coenseignant: Action = {
   async faire(ctx, d) {
     const uid = id(d, 'uid'), ajouter = booleen(d, 'ajouter', true);
     if (ajouter) await enseignants(ctx, [uid]);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       ouverte(c);
       const apres = ajouter ? [...new Set([...c.get('enseignants'), uid])] : (c.get('enseignants') as string[]).filter((u) => u !== uid);
       if (!apres.length) throw refus('dernier-enseignant', 'Une classe garde au moins un enseignant.');
       const noms = await tx.getAll(...apres.map((u) => dans(ctx.institutionId, 'members').doc(u)));
       const vise = await tx.get(dans(ctx.institutionId, 'members').doc(uid));
-      tx.update(c.ref, { enseignants: apres, enseignantsNoms: noms.map((m) => `${m.get('prenom')} ${m.get('nom')}`.trim()) });
+      const enseignantsNoms = noms.map((m) => `${m.get('prenom')} ${m.get('nom')}`.trim());
+      tx.update(c.ref, { enseignants: apres, enseignantsNoms, recherche: indexer('classes', { ...c.data()!, enseignantsNoms }).recherche });
       if (vise.exists) tx.update(vise.ref, attacher(vise, c.id, ajouter));
       journalLocal(tx, ctx, ajouter ? 'classe.coenseignant' : 'classe.retraitEnseignant', c.id, { uid });
     });
@@ -100,7 +105,7 @@ const gererCode: Action = {
   async faire(ctx, d) {
     const nouveau = choix(d, 'operation', ['renouveler', 'revoquer'] as const) === 'renouveler' ? code(7) : null;
     const jours = entier(d, 'jours', 1, 180, 14);
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       ouverte(c);
       const inv = c.ref.collection('prive').doc('invitation');
@@ -130,7 +135,7 @@ const rejoindre: Action = {
     await limiter(`classe:${ctx.institutionId}:${ctx.uid}`, 10, 10, ctx.maintenant);
     const saisi = texte(d, 'code', { max: 20 }).toUpperCase().replace(/[\s-]/g, '');
     if (!/^[A-Z0-9]+$/.test(saisi)) throw refus('code-classe', 'Code de classe incorrect ou expiré.', 'not-found');
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const i = await tx.get(dans(ctx.institutionId, 'codes_classes').doc(saisi));
       if (!i.exists || versDate(i.get('expireLe'))! <= ctx.maintenant) throw refus('code-classe', 'Code de classe incorrect ou expiré.', 'not-found');
       const c = await classe(tx, ctx, i.get('classeId'), false);
@@ -160,7 +165,7 @@ const participant: Action = {
     const operation = choix(d, 'operation', ['ajouter', 'accepter', 'refuser', 'exclure', 'groupe'] as const);
     const uids = operation === 'ajouter' && d.uids ? textes(d, 'uids', 200) : [id(d, 'uid')];
     if (!uids.length || uids.some((u) => !/^[\w-]{1,128}$/.test(u))) throw refus('invalide', 'Choisissez au moins un étudiant.', 'invalid-argument');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       ouverte(c);
       const places = await tx.getAll(...uids.map((u) => c.ref.collection('participants').doc(u)));
@@ -205,7 +210,7 @@ const archiver: Action = {
   acces: { etablissement: ['classes.gerer', 'classes.enseigner'] },
   async faire(ctx, d) {
     const archivee = booleen(d, 'archivee', true);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const c = await classe(tx, ctx, id(d, 'classeId'));
       const inv = await tx.get(c.ref.collection('prive').doc('invitation'));
       if (archivee && inv.get('code')) {
@@ -302,7 +307,7 @@ const qcmRepondre: Action = {
   acces: { etablissement: 'classes.rejoindre' },
   async faire(ctx, d) {
     const reponses = Array.isArray(d.reponses) ? d.reponses : [];
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const dev = await tx.get(dans(ctx.institutionId, 'devoirs').doc(id(d, 'devoirId')));
       if (!dev.exists || dev.get('type') !== 'qcm' || !(ctx.membre.cibles ?? []).includes(dev.get('cible'))) throw interdit();
       const ref = dans(ctx.institutionId, 'rendus').doc(`${dev.id}_${ctx.uid}`);

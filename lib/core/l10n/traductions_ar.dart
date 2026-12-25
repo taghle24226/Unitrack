@@ -408,6 +408,8 @@ const traductionsAr = <String, String>{
   'Chargement impossible': 'تعذر التحميل',
   'Chercher dans les documents de la classe': 'ابحث في وثائق القسم',
   'Cherchez dans vos contenus': 'ابحث في محتوياتك',
+  'Cherchez le début d\'un nom, d\'un matricule ou d\'un numéro.':
+      'ابحث ببداية اسم أو رقم تسجيل أو مرجع.',
   'Choisir l\'échéance': 'اختر الموعد النهائي',
   'Choisir une image': 'اختيار صورة',
   'Choisissez au moins un devoir.': 'اختر واجبًا واحدًا على الأقل.',
@@ -1169,8 +1171,6 @@ const traductionsAr = <String, String>{
   'Les supports et devoirs de la classe apparaîtront ici.':
       'ستظهر وثائق القسم وواجباته هنا.',
   'Les tranches doivent être croissantes.': 'يجب أن تكون الشرائح تصاعدية.',
-  'Les {n} premiers dossiers sont affichés. Choisissez une promotion pour voir les siens.':
-      'تُعرض أول {n} ملفات. اختر دفعة لعرض ملفاتها.',
   'Les étudiants apparaîtront ici dès leur inscription.':
       'سيظهر الطلبة هنا بعد تسجيلهم.',
   'Les étudiants verront leur échéancier et leurs reçus.':
@@ -1379,6 +1379,7 @@ const traductionsAr = <String, String>{
   'Page introuvable': 'الصفحة غير موجودة',
   'Page précédente': 'الصفحة السابقة',
   'Page suivante': 'الصفحة التالية',
+  'Page {n}': 'الصفحة {n}',
   'Page {n} sur {total}': 'الصفحة {n} من {total}',
   'Paiement rejeté': 'رُفض الدفع',
   'Paiement validé': 'اعتُمد الدفع',
@@ -1956,6 +1957,7 @@ const traductionsAr = <String, String>{
   'Voir dans le cours': 'عرض في الدرس',
   'Voir l\'abonnement': 'عرض الاشتراك',
   'Voir la semaine': 'عرض الأسبوع',
+  'Voir les précédents': 'عرض السابقة',
   'Voir mes notes': 'عرض نقاطي',
   'Voir tous les accès': 'عرض كل الوصول',
   'Vos certificats et attestations apparaîtront ici dès leur émission.':

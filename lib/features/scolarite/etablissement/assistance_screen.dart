@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/utils/libelles.dart';
 import '../../../core/widgets/liste_donnees.dart';
@@ -21,10 +22,9 @@ final annoncesPlateformeProvider = Provider.autoDispose<List<Fiche>>((ref) {
   if (!admin) return const [];
   final maintenant = ref.watch(horlogeProvider)();
   return [
-    for (final a in ref
-            .watch(dossiersEtabProvider(tous('annonces_plateforme')))
-            .valueOrNull ??
-        const <Fiche>[])
+    for (final a
+        in ref.watch(recents('annonces_plateforme')).valueOrNull?.fiches ??
+            const <Fiche>[])
       if (a.date('jusquau')?.isAfter(maintenant) ?? true) a,
   ];
 });
@@ -59,7 +59,7 @@ class AssistanceScreen extends ConsumerWidget {
         false;
     final annonces = ref.watch(annoncesPlateformeProvider);
     final acces = admin
-        ? ref.watch(dossiersEtabProvider(tous('acces_support'))).valueOrNull ??
+        ? ref.watch(recents('acces_support')).valueOrNull?.fiches ??
             const <Fiche>[]
         : const <Fiche>[];
     return PageListe(
@@ -89,61 +89,60 @@ class AssistanceScreen extends ConsumerWidget {
         icon: const Icon(Icons.support_agent_rounded),
         label: Text(t('Nouvelle demande')),
       ),
-      body: VueAsync(
-        valeur: ref.watch(dossiersEtabProvider(tous('tickets'))),
-        reessayer: () => ref.invalidate(dossiersEtabProvider(tous('tickets'))),
-        contenu: (l) => ListeDonnees<Fiche>(
-          cle: 'tickets',
-          elements: l,
-          entete: [
-            for (final a in annonces) ...[
-              BandeauInfo('${a.texte('titre')}\n${a.texte('texte')}',
-                  icone: Icons.campaign_rounded,
-                  couleur: a.texte('niveau') == 'incident'
-                      ? AppColors.danger
-                      : AppColors.teal),
-              const SizedBox(height: 10),
-            ],
-            for (final a in acces)
-              if (const ['demande', 'accorde'].contains(a.texte('statut'))) ...[
-                CarteInfos(
-                  titre: t('Accès de diagnostic'),
-                  lignes: [
-                    (t('Demandé par'), a.texte('email')),
-                    (t('Motif'), a.texte('motif')),
-                    (
-                      t('Durée'),
-                      tn(a.entier('heures'), '{n} heure', '{n} heures')
-                    ),
-                    (t('Expire le'), momentDe(a.date('expireLe'))),
-                  ],
-                  actions: [
-                    if (a.texte('statut') == 'demande')
-                      FilledButton(
-                          onPressed: () => _repondre(context, a, true),
-                          child: Text(t('Accorder'))),
-                    OutlinedButton(
-                        onPressed: () => _repondre(context, a, false),
-                        child: Text(a.texte('statut') == 'demande'
-                            ? t('Refuser')
-                            : t('Retirer l\'accès'))),
-                  ],
-                ),
-                const SizedBox(height: 12),
-              ],
+      body: ListeServeur(
+        source: SourceListe('tickets', RequeteListe('tickets'), [
+          FiltreServeur('statut', t('État'), [
+            for (final s in ['ouvert', 'enCours', 'resolu'])
+              (s, etatAffiche(s).$1),
+          ]),
+        ]),
+        entete: [
+          for (final a in annonces) ...[
+            BandeauInfo('${a.texte('titre')}\n${a.texte('texte')}',
+                icone: Icons.campaign_rounded,
+                couleur: a.texte('niveau') == 'incident'
+                    ? AppColors.danger
+                    : AppColors.teal),
+            const SizedBox(height: 10),
           ],
-          texte: (x) => x.texte('sujet'),
-          vide: EtatVide(
-              icone: Icons.support_agent_rounded,
-              titre: t('Aucune demande'),
-              message: t('Écrivez-nous en cas de problème.')),
-          ligne: (context, x) => LigneDonnee(
+          for (final a in acces)
+            if (const ['demande', 'accorde'].contains(a.texte('statut'))) ...[
+              CarteInfos(
+                titre: t('Accès de diagnostic'),
+                lignes: [
+                  (t('Demandé par'), a.texte('email')),
+                  (t('Motif'), a.texte('motif')),
+                  (
+                    t('Durée'),
+                    tn(a.entier('heures'), '{n} heure', '{n} heures')
+                  ),
+                  (t('Expire le'), momentDe(a.date('expireLe'))),
+                ],
+                actions: [
+                  if (a.texte('statut') == 'demande')
+                    FilledButton(
+                        onPressed: () => _repondre(context, a, true),
+                        child: Text(t('Accorder'))),
+                  OutlinedButton(
+                      onPressed: () => _repondre(context, a, false),
+                      child: Text(a.texte('statut') == 'demande'
+                          ? t('Refuser')
+                          : t('Retirer l\'accès'))),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+        ],
+        vide: EtatVide(
             icone: Icons.support_agent_rounded,
-            titre: x.texte('sujet'),
-            detail: momentDe(x.date('majLe')),
-            etiquettes: [EtiquetteEtat(x.texte('statut'))],
-            onTap: () => context.ouvrir('${AppRoutes.assistance}/${x.id}'),
-          ),
+            titre: t('Aucune demande'),
+            message: t('Écrivez-nous en cas de problème.')),
+        ligne: (context, x) => LigneDonnee(
+          icone: Icons.support_agent_rounded,
+          titre: x.texte('sujet'),
+          detail: momentDe(x.date('majLe')),
+          etiquettes: [EtiquetteEtat(x.texte('statut'))],
+          onTap: () => context.ouvrir('${AppRoutes.assistance}/${x.id}'),
         ),
       ),
     );

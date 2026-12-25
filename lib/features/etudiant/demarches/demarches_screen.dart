@@ -60,8 +60,7 @@ class _DemarchesScreenState extends ConsumerState<DemarchesScreen> {
     final etab = ref.watch(etablissementProvider).valueOrNull;
     final frais = etab?.fraisActifs ?? false;
     final vue = _vue == 'frais' && !frais ? 'reclamations' : _vue;
-    final source =
-        dossiersEtabProvider(miens(vue == 'recus' ? 'encaissements' : vue));
+    final source = mesDossiersProvider(vue == 'recus' ? 'encaissements' : vue);
     return PageListe(
       titre: t('Mes démarches'),
       accueil: AppRoutes.dashboardEtudiant,

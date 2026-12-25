@@ -1,6 +1,7 @@
 import { DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
 import { inviter } from './activation';
 import { Ctx, dans, empreinte, refus, reserver, ts } from './noyau';
+import { indexer } from './recherche';
 
 export const promoDe = (filiere: string, niveau: string) => `${filiere}_${niveau}`;
 
@@ -50,10 +51,10 @@ export async function inscrire(tx: Transaction, ctx: Ctx, liste: NouvelEtudiant[
   tx.set(effectifs, { etudiants: actuels + liste.length }, { merge: true });
   for (const { uid, ...e } of faits) {
     const promoId = promoDe(e.filiere, e.niveau);
-    tx.create(dans(ctx.institutionId, 'inscriptions').doc(e.matricule), {
+    tx.create(dans(ctx.institutionId, 'inscriptions').doc(e.matricule), indexer('inscriptions', {
       ...e, promoId, statut: 'active', uid: uid ?? '', annee, creeLe: ts(ctx.maintenant),
       parcours: [{ annee, promoId, groupe: e.groupe, le: ts(ctx.maintenant), motif: 'inscription' }],
-    });
+    }));
     tx.create(cle(ctx, e.email), { matricule: e.matricule });
     if (!uid) {
       inviter(tx, ctx, ctx.institutionId, ctx.institution.nom, {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -42,15 +44,16 @@ Future<void> partagerPiece(BuildContext context, PieceImprimee piece,
 }
 
 Future<void> partagerCsv(BuildContext context, String nom,
-        List<String> colonnes, List<List<Object?>> lignes) =>
-    _partager(
-        context, '$nom.csv', 'text/csv', () async => csv(colonnes, lignes));
+        List<String> colonnes, FutureOr<List<List<Object?>>> lignes) =>
+    _partager(context, '$nom.csv', 'text/csv',
+        () async => csv(colonnes, await lignes));
 
-/// Télécharge une liste au format tableur.
+/// Télécharge une liste au format tableur. [lignes] peut lire les pages qui ne
+/// sont pas encore affichées.
 class BoutonExport extends StatelessWidget {
   final String nom;
   final List<String> colonnes;
-  final List<List<Object?>> Function() lignes;
+  final FutureOr<List<List<Object?>>> Function() lignes;
   const BoutonExport(
       {super.key,
       required this.nom,

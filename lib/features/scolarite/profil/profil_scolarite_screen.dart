@@ -4,20 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/l10n/langue.dart';
+import '../../../core/listes/liste_serveur.dart';
 import '../../../core/providers/donnees_providers.dart';
 import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/profil_widgets.dart';
-import '../../../models/promo.dart';
 
 class ProfilScolariteScreen extends ConsumerWidget {
   const ProfilScolariteScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final etudiants = ref.watch(etudiantsProvider).valueOrNull;
-    final personnel = ref.watch(personnelProvider).valueOrNull;
-    final enseignants = personnel?.where((u) => u.estEnseignant).length;
-    final promos = etudiants?.map(Promo.de).nonNulls.toSet().length;
+    int? compter(String role) => ref
+        .watch(totalListeProvider(RequeteListe('members',
+            filtres: const {'statut': 'actif'}, role: role)))
+        .valueOrNull;
+    final etudiants = compter('etudiant');
+    final enseignants = compter('enseignant');
+    final promos =
+        ref.watch(filieresProvider).valueOrNull?.expand((f) => f.promos).length;
     return PageProfil(
       accueil: AppRoutes.dashboardScolarite,
       gradient: AppColors.violetGradient,
@@ -25,7 +29,7 @@ class ProfilScolariteScreen extends ConsumerWidget {
       chiffres: [
         Compteur(
             label: t('Étudiants'),
-            valeur: '${etudiants?.length ?? '--'}',
+            valeur: '${etudiants ?? '--'}',
             couleur: context.accentFond),
         Compteur(
             label: t('Enseignants'),

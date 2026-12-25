@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/l10n/langue.dart';
 import '../../core/providers/accueil_providers.dart';
+import '../../core/listes/liste_serveur.dart';
 import '../../core/providers/donnees_providers.dart';
 import '../../core/router.dart';
 import '../../core/widgets/liste_donnees.dart';
@@ -147,7 +148,38 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
           : matieresEnseignantProvider);
       if (user.role == UserRole.scolarite) ref.watch(personnelProvider);
     }
-    final classes = ref.watch(classesProvider);
+    final gere = user.role == UserRole.scolarite;
+    final entete = <Widget>[
+      if (!_bonEtablissement) ...[
+        BandeauInfo(
+            t('Cette invitation vient d\'un autre établissement. Ouvrez-le depuis « Mes établissements », puis suivez de nouveau le lien.'),
+            couleur: AppColors.warning),
+        const SizedBox(height: 12),
+      ],
+    ];
+    final vide = EtatVide(
+      icone: Icons.groups_rounded,
+      titre: t('Aucune classe'),
+      message: etudiant
+          ? t('Entrez le code donné par votre enseignant pour rejoindre sa classe.')
+          : t('Créez une classe, puis invitez les étudiants avec un code, un lien ou un QR.'),
+    );
+    Widget ligne(BuildContext context, Fiche c) => LigneDonnee(
+          icone: Icons.groups_rounded,
+          titre: c.texte('nom'),
+          detail: [
+            c.texte('matiere'),
+            if (etudiant) c.textes('enseignantsNoms').join(', '),
+            if (!etudiant) c.texte('promoId').replaceAll('_', ' '),
+            if (!etudiant)
+              tn(c.entier('participants'), '{n} étudiant', '{n} étudiants'),
+          ].where((x) => x.isNotEmpty).join(' · '),
+          etiquettes: [
+            if (c.oui('archivee'))
+              Etiquette(t('Archivée'), couleur: AppColors.textHint),
+          ],
+          onTap: () => context.ouvrir('${routeClasses(user.role)}/${c.id}'),
+        );
     return PageListe(
       titre: etudiant || user.role == UserRole.enseignant
           ? t('Mes classes')
@@ -158,54 +190,40 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
         icon: Icon(etudiant ? Icons.login_rounded : Icons.add_rounded),
         label: Text(etudiant ? t('Rejoindre') : t('Créer une classe')),
       ),
-      body: VueAsync(
-        valeur: classes,
-        reessayer: () => ref.invalidate(classesProvider),
-        contenu: (l) => ListeDonnees<Fiche>(
-          cle: 'classes',
-          elements: l,
-          entete: [
-            if (!_bonEtablissement) ...[
-              BandeauInfo(
-                  t('Cette invitation vient d\'un autre établissement. Ouvrez-le depuis « Mes établissements », puis suivez de nouveau le lien.'),
-                  couleur: AppColors.warning),
-              const SizedBox(height: 12),
-            ],
-          ],
-          texte: (c) =>
-              '${c.texte('nom')} ${c.texte('matiere')} ${c.textes('enseignantsNoms').join(' ')}',
-          filtres: [
-            Filtre(
-                'etat',
-                t('État'),
-                [('ouverte', t('En cours')), ('archivee', t('Archivées'))],
-                (c, v) => c.oui('archivee') == (v == 'archivee')),
-          ],
-          vide: EtatVide(
-            icone: Icons.groups_rounded,
-            titre: t('Aucune classe'),
-            message: etudiant
-                ? t('Entrez le code donné par votre enseignant pour rejoindre sa classe.')
-                : t('Créez une classe, puis invitez les étudiants avec un code, un lien ou un QR.'),
-          ),
-          ligne: (context, c) => LigneDonnee(
-            icone: Icons.groups_rounded,
-            titre: c.texte('nom'),
-            detail: [
-              c.texte('matiere'),
-              if (etudiant) c.textes('enseignantsNoms').join(', '),
-              if (!etudiant) c.texte('promoId').replaceAll('_', ' '),
-              if (!etudiant)
-                tn(c.entier('participants'), '{n} étudiant', '{n} étudiants'),
-            ].where((x) => x.isNotEmpty).join(' · '),
-            etiquettes: [
-              if (c.oui('archivee'))
-                Etiquette(t('Archivée'), couleur: AppColors.textHint),
-            ],
-            onTap: () => context.ouvrir('${routeClasses(user.role)}/${c.id}'),
-          ),
-        ),
-      ),
+      body: gere
+          ? ListeServeur(
+              source: SourceListe('classes', RequeteListe('classes'), [
+                FiltreServeur('archivee', t('État'),
+                    [('ouverte', t('En cours')), ('archivee', t('Archivées'))],
+                    valeur: (v) => v == 'archivee'),
+              ]),
+              entete: entete,
+              vide: vide,
+              ligne: ligne,
+            )
+          : VueAsync(
+              valeur: ref.watch(classesProvider),
+              reessayer: () => ref.invalidate(classesProvider),
+              contenu: (l) => ListeDonnees<Fiche>(
+                cle: 'classes',
+                elements: l,
+                entete: entete,
+                texte: (c) =>
+                    '${c.texte('nom')} ${c.texte('matiere')} ${c.textes('enseignantsNoms').join(' ')}',
+                filtres: [
+                  Filtre(
+                      'etat',
+                      t('État'),
+                      [
+                        ('ouverte', t('En cours')),
+                        ('archivee', t('Archivées'))
+                      ],
+                      (c, v) => c.oui('archivee') == (v == 'archivee')),
+                ],
+                vide: vide,
+                ligne: ligne,
+              ),
+            ),
     );
   }
 }
