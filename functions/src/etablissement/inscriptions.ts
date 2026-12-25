@@ -1,7 +1,7 @@
 import { DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
 import { inviter } from './activation';
-import { Ctx, dans, empreinte, refus, reserver, ts } from './noyau';
-import { indexer } from './recherche';
+import { Ctx, dans, empreinte, refus, reserver, ts } from '../noyau';
+import { indexer } from '../noyau/recherche';
 
 export const promoDe = (filiere: string, niveau: string) => `${filiere}_${niveau}`;
 

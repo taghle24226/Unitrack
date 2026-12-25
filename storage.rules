@@ -7,7 +7,7 @@ service firebase.storage {
     // Chaque établissement a son dossier. L'appartenance est relue à chaque
     // dépôt. Aucune lecture directe : le serveur vérifie que le document
     // appartient à un contenu ouvert au demandeur, puis remet un lien de cinq
-    // minutes (functions/src/fichiers.ts).
+    // minutes (functions/src/fichiers/index.ts).
     match /institutions/{inst}/{dossier}/{uid}/{fichier} {
       function membre() { return de(/databases/(default)/documents/institutions/$(inst)/members/$(request.auth.uid)); }
       function actif(m) {

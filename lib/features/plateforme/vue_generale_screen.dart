@@ -17,6 +17,7 @@ import '../../models/fiche.dart';
 import '../../services/auth_service.dart';
 import '../auth/providers/session_provider.dart';
 import 'console_commun.dart';
+import 'etat_technique.dart';
 
 /// Période des montants et devise affichée, gardées pendant la session.
 final _periodeProvider = StateProvider((_) => 30);
@@ -144,6 +145,10 @@ class VueGeneraleScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
               ],
               _ATraiter(peut),
+              if (peut('assistance')) ...[
+                const SizedBox(height: 24),
+                const EtatTechnique(),
+              ],
               const SizedBox(height: 24),
               // Sur téléphone, la barre s'arrête à cinq destinations.
               if (peut('audit'))

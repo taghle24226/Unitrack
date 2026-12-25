@@ -1,11 +1,11 @@
 import { Transaction } from 'firebase-admin/firestore';
 import { Constat, Occupation, analyser, net } from './conflits';
-import { Calendrier, Creneau, MINUTE, chevauche, jourLocal, seancesEntre } from './horaires';
+import { Calendrier, Creneau, MINUTE, chevauche, jourLocal, seancesEntre } from '../noyau/horaires';
 import {
   Action, Ctx, Donnees, booleen, choix, dans, date, db, entier, etab, id, journalLocal, refus, texte, transaction, ts,
   versDate,
-} from './noyau';
-import { intervallesDe } from './plages';
+} from '../noyau';
+import { intervallesDe } from '../noyau/plages';
 
 // Calendrier des examens et des rattrapages. Aucune règle de jury : une session
 // de rattrapage est ouverte par l'établissement, jamais déduite d'une note.

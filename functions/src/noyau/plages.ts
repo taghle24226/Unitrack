@@ -1,5 +1,5 @@
 import { Intervalle, instant, jourLocal, jourSemaine, jourSuivant } from './horaires';
-import { Donnees, entier, objets, refus, texte } from './noyau';
+import { Donnees, entier, objets, refus, texte } from './index';
 
 export const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const heure = (d: Donnees, champ: string) => {

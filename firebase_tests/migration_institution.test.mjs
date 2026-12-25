@@ -16,7 +16,7 @@ const M = await import('../functions/scripts/migration.mjs');
 const PROJET = 'demo-migration-institution';
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const PILOTE = 'pilote', RSS = 'RSS - Réseau Système Sécurité';
-const url = (chemin) => `http://127.0.0.1:9199/v0/b/x/o/${encodeURIComponent(chemin)}?alt=media&token=t`;
+const url = (chemin) => `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}/v0/b/x/o/${encodeURIComponent(chemin)}?alt=media&token=t`;
 const le = (a, m, j) => Timestamp.fromDate(new Date(Date.UTC(a, m - 1, j, 10)));
 let env, ctx, base, fin, avant;
 const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@unitrack.test` }).firestore();

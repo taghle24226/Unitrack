@@ -54,7 +54,7 @@ Chaque indicateur s'ouvre sur la liste des pièces qui le composent. Un essai, u
 - Les numéros de facture se suivent sans trou, même en cas d'émissions simultanées.
 - Aucune donnée de carte n'est demandée ni conservée.
 
-Pour brancher un vrai prestataire, il faut écrire une classe `PaymentProvider` (`functions/src/prestataire.ts`) qui vérifie la
+Pour brancher un vrai prestataire, il faut écrire une classe `PaymentProvider` (`functions/src/facturation/prestataire.ts`) qui vérifie la
 signature. Le reste existe : concordance de l'établissement, de la facture, de la devise, du montant et du bénéficiaire, et
 traitement unique d'un événement répété ou arrivé dans le désordre.
 

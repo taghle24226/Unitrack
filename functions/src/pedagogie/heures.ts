@@ -1,9 +1,9 @@
 import { DocumentData, FieldValue } from 'firebase-admin/firestore';
-import { Calendrier, Creneau, MINUTE, aLieu, instant } from './horaires';
+import { Calendrier, Creneau, MINUTE, aLieu, instant } from '../noyau/horaires';
 import {
   Action, choix, dans, entier, id, interdit, journalLocal, membreActif, refus, texte, transaction, ts,
-} from './noyau';
-import { cleJour, plages } from './plages';
+} from '../noyau';
+import { cleJour, plages } from '../noyau/plages';
 
 // Heures d'enseignement. Une heure planifiée n'est ni assurée ni due : chaque
 // nature est tenue séparément, et ce qui n'est pas renseigné reste inconnu.

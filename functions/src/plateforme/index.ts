@@ -1,11 +1,11 @@
 import { DocumentData, DocumentSnapshot, FieldValue } from 'firebase-admin/firestore';
-import { mensualise, solde } from './argent';
-import { accesPour, inviter } from './activation';
-import { echeances } from './facturation';
+import { mensualise, solde } from '../facturation/argent';
+import { accesPour, inviter } from '../etablissement/activation';
+import { echeances } from '../facturation';
 import {
   Action, Ctx, EMULATEUR, PermissionPlateforme, auth, booleen, choix, dans, db, email, entier, etab, id, journaliser,
   pf, plusJours, refus, texte, textes, transaction, ts, versDate,
-} from './noyau';
+} from '../noyau';
 
 const PERMISSIONS: PermissionPlateforme[] = ['proprietaire', 'etablissements', 'offres', 'facturation', 'assistance', 'audit'];
 

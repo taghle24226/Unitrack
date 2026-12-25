@@ -18,7 +18,12 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       'invalide' ||
       'action' =>
         t('Une valeur est absente ou incorrecte. Vérifiez votre saisie.'),
-      'interne' => t('Une erreur inattendue est survenue.'),
+      'interne' => e.reference.isEmpty
+          ? t('Une erreur inattendue est survenue.')
+          : t('Une erreur inattendue est survenue. Référence : {ref}',
+              {'ref': e.reference}),
+      'version' =>
+        t('Cette application est plus récente que le serveur. Réessayez plus tard.'),
       'introuvable' => t('Cet élément n\'existe plus.'),
       'trop-essais' =>
         t('Trop de tentatives. Réessayez dans quelques minutes.'),

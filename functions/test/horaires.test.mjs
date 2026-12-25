@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import conflits from '../lib/conflits.js';
-import h from '../lib/horaires.js';
+import conflits from '../lib/pedagogie/conflits.js';
+import h from '../lib/noyau/horaires.js';
 
 const v = JSON.parse(readFileSync(new URL('../../test/donnees/horaires.json', import.meta.url), 'utf8'));
 const t = (s) => Date.parse(s);

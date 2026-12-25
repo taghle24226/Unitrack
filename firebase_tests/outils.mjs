@@ -6,9 +6,11 @@ export const HOTE = '127.0.0.1';
 const entetes = { 'Content-Type': 'application/json', Authorization: 'Bearer owner' };
 
 export function outils(projet) {
-  const AUTH = `http://${HOTE}:9099`;
-  const FONCTIONS = `http://${HOTE}:5001/${projet}/europe-west1`;
-  const FIRESTORE = `http://${HOTE}:8080`;
+  // Posés par « firebase emulators:exec » ; un parcours sur appareil n'en a pas.
+  const { FIREBASE_AUTH_EMULATOR_HOST, FIRESTORE_EMULATOR_HOST, UNITRACK_FONCTIONS } = process.env;
+  const AUTH = `http://${FIREBASE_AUTH_EMULATOR_HOST ?? `${HOTE}:9099`}`;
+  const FONCTIONS = `http://${UNITRACK_FONCTIONS ?? `${HOTE}:5001`}/${projet}/europe-west1`;
+  const FIRESTORE = `http://${FIRESTORE_EMULATOR_HOST ?? `${HOTE}:8080`}`;
   const ADMIN = `${AUTH}/identitytoolkit.googleapis.com/v1/projects/${projet}`;
 
   async function json(url, corps, methode = 'POST', h = entetes) {
@@ -55,6 +57,8 @@ export function outils(projet) {
       });
       const c = await r.json().catch(() => ({ error: { message: `HTTP ${r.status}` } }));
       if (c.error) throw Object.assign(new Error(`${action} : ${c.error.message}`), { cle: c.error.details?.cle, statut: c.error.status });
+      // La référence change à chaque appel ; technique.test.mjs la vérifie.
+      if (c.result) delete c.result._ref;
       return c.result;
     },
     async evenement(ev, { signature, prestataire = 'simulateur' } = {}) {

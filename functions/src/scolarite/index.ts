@@ -1,13 +1,12 @@
 import { DocumentData, DocumentSnapshot, FieldValue, Query, Transaction } from 'firebase-admin/firestore';
-import { montantValide } from './argent';
-import { verifierPromo } from './etablissement';
-import { NouvelEtudiant, anneeUniversitaire, ciblesDe, inscrire, promoDe } from './inscriptions';
+import { montantValide } from '../facturation/argent';
+import { verifierPromo } from '../etablissement';
+import { NouvelEtudiant, anneeUniversitaire, ciblesDe, inscrire, promoDe } from '../etablissement/inscriptions';
 import {
   Action, Ctx, Donnees, booleen, choix, code, dans, date, db, email, empreinte, id, journalLocal, limiter, objets, pf,
-  refus, reserver, texte, textes, transaction, ts, verifierCampus,
-} from './noyau';
-import { serialiser } from './facturation';
-import { indexer } from './recherche';
+  refus, reserver, texte, textes, transaction, ts, verifierCampus, serialiser,
+} from '../noyau';
+import { indexer } from '../noyau/recherche';
 
 const col = (ctx: Ctx, n: string) => dans(ctx.institutionId, n);
 

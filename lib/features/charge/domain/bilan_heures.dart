@@ -14,7 +14,7 @@ class SeanceTenue {
   Seance get seance => prevue.seance;
   String get jour => CalendrierUniversitaire.cleJour(prevue.debut);
 
-  /// Même identifiant que le serveur (functions/src/heures.ts).
+  /// Même identifiant que le serveur (functions/src/pedagogie/heures.ts).
   static String cle(String jour, String promoId, String seanceId) =>
       '${jour}_${promoId}_${seanceId.replaceAll(RegExp(r'[^\w-]'), '')}';
 }

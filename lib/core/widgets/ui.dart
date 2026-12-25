@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../services/auth_service.dart';
+import '../../services/backend.dart' show formeReference;
 import '../../services/unitrack_repository.dart';
 import '../constants/app_colors.dart';
 import '../l10n/langue.dart';
@@ -166,14 +168,29 @@ EdgeInsets margesPage(BuildContext context,
 
 // ── Messages ──────────────────────────────────────────────────────────────────
 
+/// Référence d'incident citée dans [message], à copier pour l'assistance.
+String? referenceDe(String message) =>
+    formeReference.firstMatch(message)?.group(0);
+
+void _copier(String reference) =>
+    Clipboard.setData(ClipboardData(text: reference));
+
 void afficherMessage(BuildContext context, String message,
     {bool erreur = false}) {
+  final reference = erreur ? referenceDe(message) : null;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(message),
       backgroundColor: erreur ? AppColors.dangerFonce : AppColors.successFonce,
       behavior: SnackBarBehavior.floating,
+      duration: Duration(seconds: reference == null ? 4 : 12),
+      action: reference == null
+          ? null
+          : SnackBarAction(
+              label: t('Copier la référence'),
+              textColor: Colors.white,
+              onPressed: () => _copier(reference)),
       // Au-dessus des boutons d'enregistrement placés en bas d'écran.
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 84),
     ));
@@ -335,15 +352,42 @@ class VueAsync<T> extends StatelessWidget {
           icone: Icons.cloud_off_rounded,
           titre: t('Chargement impossible'),
           message: messageErreur(e),
-          action: reessayer == null
-              ? null
-              : OutlinedButton.icon(
+          action: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (reessayer != null)
+                OutlinedButton.icon(
                   onPressed: reessayer,
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: Text(t('Réessayer')),
                 ),
+              BoutonReference(messageErreur(e)),
+            ],
+          ),
         ),
       );
+}
+
+/// « Copier la référence », seulement si [message] en cite une.
+class BoutonReference extends StatelessWidget {
+  final String message;
+  const BoutonReference(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final reference = referenceDe(message);
+    if (reference == null) return const SizedBox.shrink();
+    return TextButton.icon(
+      onPressed: () {
+        _copier(reference);
+        afficherMessage(context, t('Référence copiée.'));
+      },
+      icon: const Icon(Icons.copy_rounded, size: 18),
+      label: Text(t('Copier la référence')),
+    );
+  }
 }
 
 class BandeauErreur extends StatelessWidget {
@@ -367,8 +411,13 @@ class BandeauErreur extends StatelessWidget {
             Icon(Icons.error_outline, color: couleur, size: 18),
             const SizedBox(width: 8),
             Expanded(
-              child:
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(message, style: TextStyle(color: couleur, fontSize: 13)),
+                  BoutonReference(message),
+                ],
+              ),
             ),
           ],
         ),

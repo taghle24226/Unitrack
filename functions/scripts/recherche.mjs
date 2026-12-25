@@ -9,7 +9,7 @@
 import { applicationDefault, deleteApp, initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { pathToFileURL } from 'node:url';
-import recherche from '../lib/recherche.js';
+import recherche from '../lib/noyau/recherche.js';
 
 export async function completer(db, { institution, appliquer = false, retirer = false } = {}) {
   const bilan = {};

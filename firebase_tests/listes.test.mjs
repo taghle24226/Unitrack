@@ -9,8 +9,8 @@ import {
 } from 'firebase/firestore';
 import { deleteApp, initializeApp } from '../functions/node_modules/firebase-admin/lib/esm/app/index.js';
 import { getFirestore } from '../functions/node_modules/firebase-admin/lib/esm/firestore/index.js';
-import noyau from '../functions/lib/noyau.js';
-import recherche from '../functions/lib/recherche.js';
+import noyau from '../functions/lib/noyau/index.js';
+import recherche from '../functions/lib/noyau/recherche.js';
 import { outils } from './outils.mjs';
 
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';

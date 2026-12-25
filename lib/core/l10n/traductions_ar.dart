@@ -205,6 +205,8 @@ const traductionsAr = <String, String>{
   'Aucun travail en attente de correction.': 'لا يوجد عمل في انتظار التصحيح.',
   'Aucun virement déclaré': 'لا تحويل مصرّح به',
   'Aucun virement déclaré.': 'لا تحويل مصرّح به.',
+  'Aucun échec. Les envois différés suivent leur cours.':
+      'لا إخفاقات. الإرسال المؤجل يسير بشكل طبيعي.',
   'Aucun échéancier': 'لا جدول أقساط',
   'Aucun établissement': 'لا مؤسسة',
   'Aucun établissement ouvert ne correspond à ce code.':
@@ -371,6 +373,8 @@ const traductionsAr = <String, String>{
       'هذا الطالب غير نشط في المؤسسة.',
   'Cette adresse n\'a pas été confirmée : vérifiez l\'identité autrement.':
       'لم يُؤكَّد هذا العنوان: تحقق من الهوية بطريقة أخرى.',
+  'Cette application est plus récente que le serveur. Réessayez plus tard.':
+      'هذا التطبيق أحدث من الخادم. حاول لاحقاً.',
   'Cette candidature a déjà une décision.': 'لهذا الترشح قرار سابق.',
   'Cette classe est archivée.': 'هذا القسم مؤرشف.',
   'Cette classe est réservée à une autre promotion.':
@@ -539,6 +543,7 @@ const traductionsAr = <String, String>{
       'العقود والتجارب التي تنتهي خلال 30 يومًا القادمة.',
   'Contrôler les échéances': 'فحص المواعيد',
   'Contrôler les échéances ?': 'فحص المواعيد؟',
+  'Copier la référence': 'نسخ المرجع',
   'Copier le lien': 'نسخ الرابط',
   'Copier le message': 'نسخ الرسالة',
   'Correction': 'التصحيح',
@@ -1605,7 +1610,7 @@ const traductionsAr = <String, String>{
   'Rejoindre': 'انضمام',
   'Rejoindre un établissement': 'الانضمام إلى مؤسسة',
   'Rejoindre une classe': 'الانضمام إلى قسم',
-  'Relancer': 'تذكير',
+  'Relancer': 'إعادة المحاولة',
   'Relancer le client ?': 'تذكير العميل؟',
   'Relances': 'التذكيرات',
   'Remboursement enregistré': 'سُجل الاسترداد',
@@ -1646,6 +1651,7 @@ const traductionsAr = <String, String>{
   'Reste à encaisser': 'المتبقي للتحصيل',
   'Reste à recevoir': 'المتبقي للاستلام',
   'Reste à régler': 'المتبقي للسداد',
+  'Retard le plus long': 'أطول تأخير',
   'Retirer': 'إزالة',
   'Retirer cet enseignant ?': 'إزالة هذا الأستاذ؟',
   'Retirer cet étudiant ?': 'إزالة هذا الطالب؟',
@@ -1703,6 +1709,7 @@ const traductionsAr = <String, String>{
   'Réduire les animations': 'تقليل الحركة',
   'Réessayer': 'إعادة المحاولة',
   'Référence': 'المرجع',
+  'Référence copiée.': 'تم نسخ المرجع.',
   'Référence du virement': 'مرجع التحويل',
   'Réglage enregistré': 'حُفظ الإعداد',
   'Réglages': 'الإعدادات',
@@ -1968,6 +1975,8 @@ const traductionsAr = <String, String>{
       'يحتفظ القسم بأستاذ واحد على الأقل.',
   'Une erreur est survenue ({code}).': 'حدث خطأ ({code}).',
   'Une erreur inattendue est survenue.': 'حدث خطأ غير متوقع.',
+  'Une erreur inattendue est survenue. Référence : {ref}':
+      'حدث خطأ غير متوقع. المرجع: {ref}',
   'Une facture est émise aux conditions du contrat. La nouvelle période commence à son règlement, sans perdre de jours déjà payés.':
       'تصدر فاتورة بشروط العقد. تبدأ الفترة الجديدة عند سدادها دون فقدان أيام مدفوعة.',
   'Une invitation est préparée pour son adresse. Sans matricule, le prochain numéro est attribué.':
@@ -2211,6 +2220,7 @@ const traductionsAr = <String, String>{
   '{n} matières': 'المواد: {n}',
   '{n} message à transmettre': '{n} رسالة للإرسال',
   '{n} messages à transmettre': '{n} رسائل للإرسال',
+  '{n} min': '{n} د',
   '{n} mois': '{n} أشهر',
   '{n} non lue': 'غير مقروءة: {n}',
   '{n} non lues': 'غير مقروءة: {n}',
@@ -2280,6 +2290,7 @@ const traductionsAr = <String, String>{
   'À venir': 'قادمة',
   'À vérifier': 'للتحقق',
   'À vérifier avant d\'enregistrer': 'تحقق قبل الحفظ',
+  'Échecs définitifs': 'إخفاقات نهائية',
   'Échéance': 'الموعد',
   'Échéance : {deadline}': 'آخر أجل: {deadline}',
   'Échéance du {date}': 'موعد {date}',
@@ -2332,6 +2343,7 @@ const traductionsAr = <String, String>{
   'État': 'الحالة',
   'État après la réponse': 'الحالة بعد الرد',
   'État modifié': 'تغيرت الحالة',
+  'État technique': 'الحالة التقنية',
   'Étudiant': 'طالب',
   'Étudiant inscrit': 'سُجل الطالب',
   'Étudiant introuvable': 'الطالب غير موجود',
@@ -2346,6 +2358,9 @@ const traductionsAr = <String, String>{
   'Étudiants inscrits': 'الطلاب المسجلون',
   'Étudiants prévus': 'الطلاب المتوقعون',
   'Évaluation': 'التقييم',
+  'Événement remis en file.': 'أعيد الحدث إلى قائمة الانتظار.',
+  'Événement technique relancé': 'إعادة تشغيل حدث تقني',
+  'Événements en attente': 'أحداث في الانتظار',
   'à partir de {cle}': 'ابتداءً من {cle}',
   'à surveiller': 'تستوجب الانتباه',
 };

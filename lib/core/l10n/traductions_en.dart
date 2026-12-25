@@ -206,6 +206,8 @@ const traductionsEn = <String, String>{
   'Aucun travail en attente de correction.': 'No work waiting to be graded.',
   'Aucun virement déclaré': 'No bank transfer reported',
   'Aucun virement déclaré.': 'No bank transfer reported.',
+  'Aucun échec. Les envois différés suivent leur cours.':
+      'No failures. Deferred deliveries are on track.',
   'Aucun échéancier': 'No payment schedule',
   'Aucun établissement': 'No institution',
   'Aucun établissement ouvert ne correspond à ce code.':
@@ -380,6 +382,8 @@ const traductionsEn = <String, String>{
       'This student is not active in the institution.',
   'Cette adresse n\'a pas été confirmée : vérifiez l\'identité autrement.':
       'This address has not been confirmed: check the identity another way.',
+  'Cette application est plus récente que le serveur. Réessayez plus tard.':
+      'This app is newer than the server. Try again later.',
   'Cette candidature a déjà une décision.':
       'This application already has a decision.',
   'Cette classe est archivée.': 'This class is archived.',
@@ -553,6 +557,7 @@ const traductionsEn = <String, String>{
       'Contracts and trials ending within the next 30 days.',
   'Contrôler les échéances': 'Check due dates',
   'Contrôler les échéances ?': 'Check due dates?',
+  'Copier la référence': 'Copy reference',
   'Copier le lien': 'Copy the link',
   'Copier le message': 'Copy the message',
   'Correction': 'Feedback',
@@ -1637,7 +1642,7 @@ const traductionsEn = <String, String>{
   'Rejoindre': 'Join',
   'Rejoindre un établissement': 'Join an institution',
   'Rejoindre une classe': 'Join a class',
-  'Relancer': 'Send a reminder',
+  'Relancer': 'Retry',
   'Relancer le client ?': 'Send the client a reminder?',
   'Relances': 'Reminders',
   'Remboursement enregistré': 'Refund recorded',
@@ -1678,6 +1683,7 @@ const traductionsEn = <String, String>{
   'Reste à encaisser': 'Still to collect',
   'Reste à recevoir': 'Still to receive',
   'Reste à régler': 'Still to pay',
+  'Retard le plus long': 'Longest delay',
   'Retirer': 'Remove',
   'Retirer cet enseignant ?': 'Remove this teacher?',
   'Retirer cet étudiant ?': 'Remove this student?',
@@ -1735,6 +1741,7 @@ const traductionsEn = <String, String>{
   'Réduire les animations': 'Reduce motion',
   'Réessayer': 'Try again',
   'Référence': 'Reference',
+  'Référence copiée.': 'Reference copied.',
   'Référence du virement': 'Transfer reference',
   'Réglage enregistré': 'Setting saved',
   'Réglages': 'Settings',
@@ -2010,6 +2017,8 @@ const traductionsEn = <String, String>{
       'A class keeps at least one teacher.',
   'Une erreur est survenue ({code}).': 'An error occurred ({code}).',
   'Une erreur inattendue est survenue.': 'An unexpected error occurred.',
+  'Une erreur inattendue est survenue. Référence : {ref}':
+      'An unexpected error occurred. Reference: {ref}',
   'Une facture est émise aux conditions du contrat. La nouvelle période commence à son règlement, sans perdre de jours déjà payés.':
       'An invoice is issued under the contract terms. The new period starts when it is paid, without losing days already paid for.',
   'Une invitation est préparée pour son adresse. Sans matricule, le prochain numéro est attribué.':
@@ -2261,6 +2270,7 @@ const traductionsEn = <String, String>{
   '{n} matières': '{n} subjects',
   '{n} message à transmettre': '{n} message to send',
   '{n} messages à transmettre': '{n} messages to send',
+  '{n} min': '{n} min',
   '{n} mois': '{n} months',
   '{n} non lue': '{n} unread',
   '{n} non lues': '{n} unread',
@@ -2331,6 +2341,7 @@ const traductionsEn = <String, String>{
   'À venir': 'Upcoming',
   'À vérifier': 'To check',
   'À vérifier avant d\'enregistrer': 'Check before saving',
+  'Échecs définitifs': 'Permanent failures',
   'Échéance': 'Due date',
   'Échéance : {deadline}': 'Deadline: {deadline}',
   'Échéance du {date}': 'Due on {date}',
@@ -2384,6 +2395,7 @@ const traductionsEn = <String, String>{
   'État': 'State',
   'État après la réponse': 'State after the reply',
   'État modifié': 'State changed',
+  'État technique': 'Technical status',
   'Étudiant': 'Student',
   'Étudiant inscrit': 'Student enrolled',
   'Étudiant introuvable': 'Student not found',
@@ -2398,6 +2410,9 @@ const traductionsEn = <String, String>{
   'Étudiants inscrits': 'Students enrolled',
   'Étudiants prévus': 'Students expected',
   'Évaluation': 'Assessment',
+  'Événement remis en file.': 'Event queued again.',
+  'Événement technique relancé': 'Technical event retried',
+  'Événements en attente': 'Pending events',
   'à partir de {cle}': 'from {cle}',
   'à surveiller': 'keep an eye on it',
 };

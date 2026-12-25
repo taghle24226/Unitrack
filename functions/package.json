@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test test/*.test.mjs"
+    "contrats": "tsc && node scripts/contrats.mjs",
+    "test": "tsc && node scripts/contrats.mjs --verifier && node --test test/*.test.mjs"
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

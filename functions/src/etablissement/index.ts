@@ -1,14 +1,13 @@
 import { DocumentData, Transaction } from 'firebase-admin/firestore';
 import { inviter } from './activation';
-import { fuseau, serialiser } from './facturation';
 import { ciblesDe, inscrire, promoDe } from './inscriptions';
 import {
   Action, Ctx, Donnees, ROLES, TOUS_DROITS, booleen, choix, dans, date, db, email, empreinte, entier, etab, exiger,
   id, interdit, journaliser, journalLocal, limiter, membreActif, objets, pf, plusJours, refus, texte, textes,
-  transaction, ts, verifierCampus, versDate,
-} from './noyau';
-import { cleJour } from './plages';
-import { indexer } from './recherche';
+  transaction, ts, verifierCampus, versDate, fuseau, serialiser,
+} from '../noyau';
+import { cleJour } from '../noyau/plages';
+import { indexer } from '../noyau/recherche';
 
 const JOUR_MOIS = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 /** Rôles qui donnent accès aux données des autres : direction seulement. */

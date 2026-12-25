@@ -1,5 +1,5 @@
 import { DocumentData, DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
-import { Ctx, code, courriel, dans, empreinte, etab, jeton, journaliser, pf, plusJours, plusMois, ts, versDate } from './noyau';
+import { Ctx, code, courriel, dans, empreinte, etab, jeton, journaliser, pf, plusJours, plusMois, ts, versDate } from '../noyau';
 
 /**
  * États séparés : la facture, le paiement, le contrat et l'établissement

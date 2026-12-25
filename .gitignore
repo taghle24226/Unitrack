@@ -50,3 +50,5 @@ app.*.map.json
 
 # Sauvegardes de migration (données locales)
 /firebase_tests/sauvegarde-*.json
+/firebase_tests/journal*.jsonl
+/firebase.lot*.json

@@ -1,0 +1,1506 @@
+{
+ "abonnement.consulter": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [],
+  "acces": "établissement : abonnement.gerer",
+  "contexte": [
+   "ouverte même suspendu"
+  ]
+ },
+ "abonnement.payer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "factureId": "texte",
+   "montant": "montant",
+   "devise": "texte",
+   "reference": "texte",
+   "justificatif": "objet?"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "devise",
+   "facture-close",
+   "introuvable",
+   "reference"
+  ],
+  "acces": "établissement : abonnement.gerer",
+  "contexte": [
+   "ouverte même suspendu"
+  ]
+ },
+ "adhesion.accepter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "jeton": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "invitation",
+   "invitation-autre",
+   "invitation-expiree",
+   "membre-suspendu"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "adhesion.demander": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "role": "texte?",
+   "filiere": "texte?",
+   "niveau": "texte?",
+   "code": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "code-etablissement",
+   "deja-membre",
+   "membre-suspendu",
+   "promotion"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "adhesion.quitter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {},
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "responsable"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "bon.traiter": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "accepte": "booleen?",
+   "motif": "texte?",
+   "contratId": "texte"
+  },
+  "fichier": "functions/src/facturation/devis.ts",
+  "erreurs": [
+   "bon-clos",
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "candidature.statuer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "decision": "texte",
+   "motif": "texte?",
+   "candidatureId": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "candidature-close"
+  ],
+  "acces": "établissement : admissions.gerer",
+  "contexte": []
+ },
+ "carnet.reporter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "matiereId": "texte",
+   "champ": "texte",
+   "devoirs": "textes?",
+   "simulation": "booleen?"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "devoirs",
+   "volume"
+  ],
+  "acces": "établissement : classes.enseigner",
+  "contexte": []
+ },
+ "charge.contrat": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "uid": "texte",
+   "statut": "texte",
+   "heures": "entier?",
+   "periode": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/heures.ts",
+  "erreurs": [
+   "enseignant"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "classe.archiver": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "archivee": "booleen?",
+   "classeId": "texte"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.code": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "operation": "texte",
+   "jours": "entier?",
+   "classeId": "texte"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "introuvable"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.coenseignant": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "uid": "texte",
+   "ajouter": "booleen?",
+   "classeId": "texte"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "dernier-enseignant",
+   "enseignant",
+   "introuvable"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.creer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "matiereId": "texte",
+   "enseignants": "textes?",
+   "nom": "texte",
+   "approbation": "booleen?",
+   "reservePromo": "booleen?",
+   "groupes": "textes?"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "enseignant",
+   "introuvable"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.modifier": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "classeId": "texte",
+   "nom": "texte",
+   "ouverte": "booleen?",
+   "approbation": "booleen?",
+   "reservePromo": "booleen?",
+   "groupes": "textes?"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "introuvable"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.participant": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "operation": "texte",
+   "uids": "textes?",
+   "uid": "texte?",
+   "classeId": "texte",
+   "groupe": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "demande",
+   "etudiant",
+   "groupe",
+   "introuvable",
+   "invalide"
+  ],
+  "acces": "établissement : classes.gerer ou classes.enseigner",
+  "contexte": []
+ },
+ "classe.rejoindre": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "code": "texte"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "classe-exclu",
+   "classe-fermee",
+   "classe-promo",
+   "classes-max",
+   "code-classe",
+   "introuvable"
+  ],
+  "acces": "établissement : classes.rejoindre",
+  "contexte": []
+ },
+ "contrat.renouveler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "contratId": "texte"
+  },
+  "fichier": "functions/src/facturation/contrats.ts",
+  "erreurs": [
+   "introuvable",
+   "resilie"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "contrat.resilier": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "motif": "texte",
+   "contratId": "texte"
+  },
+  "fichier": "functions/src/facturation/contrats.ts",
+  "erreurs": [
+   "introuvable",
+   "resilie"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "devis.creer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "demandeId": "texte",
+   "offreId": "texte",
+   "etudiants": "entier?",
+   "modules": "textes?",
+   "validiteJours": "entier?",
+   "retard": "texte?",
+   "demarrage": "texte?",
+   "depassementAutorise": "booleen?",
+   "conditions": "texte?",
+   "echeanceJours": "entier?",
+   "lignes": "objets?"
+  },
+  "fichier": "functions/src/facturation/devis.ts",
+  "erreurs": [
+   "contact",
+   "introuvable",
+   "montant",
+   "offre",
+   "option",
+   "sur-devis"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "diagnostic.incident": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "texte": "texte?"
+  },
+  "fichier": "functions/src/plateforme/technique.ts",
+  "erreurs": [
+   "demo"
+  ],
+  "acces": "connecte",
+  "contexte": []
+ },
+ "document.annuler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "motif": "texte",
+   "documentId": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : documents.emettre",
+  "contexte": []
+ },
+ "document.emettre": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "type": "texte",
+   "matricule": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "introuvable",
+   "sortie"
+  ],
+  "acces": "établissement : documents.emettre",
+  "contexte": []
+ },
+ "essai.ouvrir": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "demandeId": "texte",
+   "jours": "entier?"
+  },
+  "fichier": "functions/src/facturation/essais.ts",
+  "erreurs": [
+   "contact",
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "etudiant.orienter": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "filiere": "texte",
+   "niveau": "texte",
+   "nature": "texte",
+   "groupe": "texte?",
+   "annee": "texte?",
+   "matricule": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "annee",
+   "introuvable",
+   "sortie"
+  ],
+  "acces": "établissement : etudiants.gerer",
+  "contexte": []
+ },
+ "etudiant.sortir": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "motif": "texte",
+   "matricule": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : etudiants.gerer",
+  "contexte": []
+ },
+ "etudiants.importer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "lignes": "objets?",
+   "simulation": "booleen?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [],
+  "acces": "établissement : etudiants.gerer",
+  "contexte": []
+ },
+ "examen.annuler": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/pedagogie/examens.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "examen.enregistrer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "visible": "booleen?",
+   "session": "texte",
+   "confirmer": "booleen?",
+   "debut": "texte",
+   "minutes": "entier",
+   "id": "texte?",
+   "matiereId": "texte",
+   "salle": "texte?",
+   "groupe": "texte?",
+   "surveillantId": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/examens.ts",
+  "erreurs": [
+   "examen-annule",
+   "examen-conflit",
+   "matiere",
+   "surveillant"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "examen.verifier": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "debut": "texte",
+   "minutes": "entier",
+   "id": "texte?",
+   "matiereId": "texte",
+   "salle": "texte?",
+   "groupe": "texte?",
+   "surveillantId": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/examens.ts",
+  "erreurs": [
+   "matiere",
+   "surveillant"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "export.lire": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "collection": "texte",
+   "apres": "texte?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "campus"
+  ],
+  "acces": "établissement : export.lire",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "facture.avoir": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "montant": "montant",
+   "motif": "texte",
+   "cle": "texte",
+   "factureId": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "introuvable",
+   "montant"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "facture.relancer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "factureId": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "facture-close"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "fichier.ouvrir": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "chemin": "texte"
+  },
+  "fichier": "functions/src/fichiers/index.ts",
+  "erreurs": [],
+  "acces": "établissement : tout membre actif",
+  "contexte": [
+   "ouverte en lecture seule"
+  ]
+ },
+ "filiere.enregistrer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "code": "texte",
+   "niveaux": "textes?",
+   "campusId": "texte?",
+   "nom": "texte",
+   "departementId": "texte?",
+   "active": "booleen?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "code-filiere",
+   "niveaux"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "frais.annuler": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "motif": "texte",
+   "encaissementId": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "cloture",
+   "encaissement-clos",
+   "introuvable",
+   "module"
+  ],
+  "acces": "établissement : finances.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "frais.cloturer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "jour": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "campus",
+   "cloture",
+   "date",
+   "module"
+  ],
+  "acces": "établissement : finances.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "frais.creer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "libelle": "texte",
+   "cle": "texte",
+   "echeances": "objets?",
+   "promoId": "texte?",
+   "matricules": "textes?",
+   "groupe": "texte?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "echeances",
+   "introuvable",
+   "module",
+   "montant"
+  ],
+  "acces": "établissement : finances.gerer",
+  "contexte": []
+ },
+ "frais.encaisser": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "montant": "montant",
+   "cle": "texte",
+   "fraisId": "texte",
+   "moyen": "texte",
+   "reference": "texte?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "cloture",
+   "introuvable",
+   "module",
+   "montant"
+  ],
+  "acces": "établissement : finances.gerer",
+  "contexte": []
+ },
+ "frais.remise": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "montant": "montant",
+   "nature": "texte",
+   "motif": "texte",
+   "fraisId": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "introuvable",
+   "module",
+   "montant"
+  ],
+  "acces": "établissement : finances.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "heures.declarer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "promoId": "texte",
+   "seanceId": "texte",
+   "date": "texte",
+   "statut": "texte",
+   "motif": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/heures.ts",
+  "erreurs": [
+   "heures-validees",
+   "seance",
+   "seance-avenir"
+  ],
+  "acces": "établissement : classes.enseigner",
+  "contexte": []
+ },
+ "heures.valider": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "motif": "texte?",
+   "minutes": "entier?",
+   "statut": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/heures.ts",
+  "erreurs": [
+   "introuvable",
+   "motif"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "indisponibilites.enregistrer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "plages": "objets"
+  },
+  "fichier": "functions/src/pedagogie/heures.ts",
+  "erreurs": [],
+  "acces": "établissement : classes.enseigner",
+  "contexte": []
+ },
+ "justificatif.ouvrir": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "contratId": "texte?",
+   "paiementId": "texte?"
+  },
+  "fichier": "functions/src/fichiers/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "membre.inviter": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "email": "texte",
+   "prenom": "texte?",
+   "nom": "texte?",
+   "campus": "textes?",
+   "roles": "textes?",
+   "droits": "textes?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "roles"
+  ],
+  "acces": "établissement : membres.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "membre.roles": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "uid": "texte",
+   "accesDu": "texte?",
+   "accesAu": "texte?",
+   "campus": "textes?",
+   "roles": "textes?",
+   "droits": "textes?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "introuvable",
+   "roles",
+   "soi-meme"
+  ],
+  "acces": "établissement : membres.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "membre.statut": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "uid": "texte",
+   "statut": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "introuvable",
+   "soi-meme"
+  ],
+  "acces": "établissement : membres.valider ou membres.gerer",
+  "contexte": []
+ },
+ "offre.enregistrer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "offreId": "texte",
+   "modules": "textes?",
+   "campusMax": "entier?",
+   "stockageMo": "entier?",
+   "nom": "texte",
+   "description": "texte?",
+   "essaiJours": "entier?",
+   "graceJours": "entier?",
+   "renouvellementAuto": "booleen?",
+   "retard": "texte?",
+   "publiee": "booleen?",
+   "ordre": "entier?",
+   "devise": "texte",
+   "tranches": "objets?",
+   "dureeMois": "entier?",
+   "optionsModules": "objet?"
+  },
+  "fichier": "functions/src/facturation/offres.ts",
+  "erreurs": [
+   "devise",
+   "invalide",
+   "tranches"
+  ],
+  "acces": "équipe UniTrack : offres",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "offre.visibilite": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "offreId": "texte",
+   "publiee": "booleen?"
+  },
+  "fichier": "functions/src/facturation/offres.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : offres",
+  "contexte": []
+ },
+ "paiement.rejeter": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "motif": "texte",
+   "paiementId": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "paiement-clos"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "paiement.rembourser": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "montant": "montant",
+   "motif": "texte",
+   "cle": "texte",
+   "reference": "texte",
+   "paiementId": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "montant",
+   "paiement-clos",
+   "remboursement"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "paiement.saisir": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "factureId": "texte",
+   "montant": "montant",
+   "devise": "texte",
+   "reference": "texte",
+   "justificatif": "objet?"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "devise",
+   "facture-close",
+   "introuvable",
+   "reference"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "paiement.valider": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "montant": "montant",
+   "paiementId": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "devise",
+   "facture-close",
+   "introuvable",
+   "paiement-clos",
+   "rapprochement"
+  ],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "parametres.enregistrer": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "langue": "texte?",
+   "ville": "texte?",
+   "inscriptionEtudiants": "texte?",
+   "calendrier": "objet?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "calendrier",
+   "date",
+   "periode"
+  ],
+  "acces": "établissement : parametres.gerer",
+  "contexte": []
+ },
+ "parametres.frais": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "actif": "booleen?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "module"
+  ],
+  "acces": "établissement : parametres.gerer",
+  "contexte": []
+ },
+ "parametres.logo": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "png": "texte?"
+  },
+  "fichier": "functions/src/pedagogie/examens.ts",
+  "erreurs": [
+   "logo"
+  ],
+  "acces": "établissement : parametres.gerer",
+  "contexte": []
+ },
+ "plateforme.acces.demander": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "motif": "texte",
+   "heures": "entier?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.acces.diagnostic": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "demandeId": "texte"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "acces-support",
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.annonce": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "institutions": "textes?",
+   "titre": "texte",
+   "texte": "texte",
+   "niveau": "texte?",
+   "jours": "entier?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "plateforme.code": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": []
+ },
+ "plateforme.consommation": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": []
+ },
+ "plateforme.courriel": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "courrielId": "texte"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": []
+ },
+ "plateforme.echeances": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {},
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "plateforme.equipe": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "permissions": "textes?",
+   "email": "texte",
+   "nom": "texte",
+   "actif": "booleen?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "compte",
+   "proprietaire"
+  ],
+  "acces": "équipe UniTrack : proprietaire",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.etat": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "etat": "texte",
+   "motif": "texte?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "etat",
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.fiche": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "nom": "texte",
+   "sigle": "texte?",
+   "pays": "texte",
+   "ville": "texte?",
+   "contact": "texte",
+   "email": "texte"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": []
+ },
+ "plateforme.horloge": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "jours": "entier"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "demo"
+  ],
+  "acces": "équipe UniTrack : proprietaire",
+  "contexte": []
+ },
+ "plateforme.indicateurs": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "jours": "entier?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : facturation",
+  "contexte": []
+ },
+ "plateforme.invitation": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "email": "texte",
+   "contact": "texte"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : etablissements",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.relancer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "id": "texte"
+  },
+  "fichier": "functions/src/plateforme/technique.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "plateforme.societe": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {},
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : proprietaire",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "plateforme.technique": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/plateforme/technique.ts",
+  "erreurs": [],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "plateforme.ticket": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "ticketId": "texte",
+   "texte": "texte",
+   "statut": "texte?"
+  },
+  "fichier": "functions/src/plateforme/index.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
+ "public.bon": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "contratId": "texte",
+   "numero": "texte",
+   "date": "texte?",
+   "fichier": "objet?",
+   "demandeId": "texte",
+   "suivi": "texte"
+  },
+  "fichier": "functions/src/facturation/devis.ts",
+  "erreurs": [
+   "bon-clos",
+   "introuvable"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.candidature": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "email": "texte",
+   "code": "texte",
+   "filiere": "texte",
+   "niveau": "texte",
+   "prenom": "texte",
+   "nom": "texte",
+   "telephone": "texte?",
+   "message": "texte?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "candidature",
+   "code-etablissement"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.confirmer": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "demandeId": "texte",
+   "code": "texte"
+  },
+  "fichier": "functions/src/facturation/demandes.ts",
+  "erreurs": [
+   "code",
+   "introuvable",
+   "trop-essais"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.demande": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "email": "texte",
+   "offreId": "texte",
+   "type": "texte?",
+   "etablissement": "texte",
+   "sigle": "texte?",
+   "contact": "texte",
+   "telephone": "texte?",
+   "pays": "texte",
+   "ville": "texte?",
+   "langue": "texte?",
+   "fuseau": "texte?",
+   "statutJuridique": "texte?",
+   "etudiants": "entier",
+   "campus": "entier?",
+   "message": "texte?"
+  },
+  "fichier": "functions/src/facturation/demandes.ts",
+  "erreurs": [
+   "offre"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.devis": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "accepte": "booleen?",
+   "signataire": "texte?",
+   "devisId": "texte",
+   "conditionsAcceptees": "booleen?",
+   "demandeId": "texte",
+   "suivi": "texte"
+  },
+  "fichier": "functions/src/facturation/devis.ts",
+  "erreurs": [
+   "conditions",
+   "devis-clos",
+   "devis-expire",
+   "introuvable"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.etablissement": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "code": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "code-etablissement"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.invitation": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "jeton": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "invitation",
+   "invitation-expiree"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.offres": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {},
+  "fichier": "functions/src/facturation/offres.ts",
+  "erreurs": [],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.paiement": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "factureId": "texte",
+   "demandeId": "texte",
+   "suivi": "texte"
+  },
+  "fichier": "functions/src/facturation/paiements.ts",
+  "erreurs": [
+   "devise",
+   "facture-close",
+   "introuvable",
+   "reference"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.suivi": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "demandeId": "texte",
+   "suivi": "texte"
+  },
+  "fichier": "functions/src/facturation/demandes.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "public.verification": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "code": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "verification"
+  ],
+  "acces": "public",
+  "contexte": []
+ },
+ "qcm.creer": {
+  "version": 1,
+  "repetition": "cle",
+  "entree": {
+   "classeId": "texte",
+   "questions": "objets?",
+   "cle": "texte",
+   "titre": "texte",
+   "consigne": "texte?",
+   "chapitre": "texte?",
+   "typeNote": "texte?",
+   "deadline": "texte"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "classe-archivee",
+   "introuvable",
+   "qcm"
+  ],
+  "acces": "établissement : classes.enseigner",
+  "contexte": []
+ },
+ "qcm.repondre": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "devoirId": "texte",
+   "reponses": "entiers?"
+  },
+  "fichier": "functions/src/pedagogie/classes.ts",
+  "erreurs": [
+   "qcm"
+  ],
+  "acces": "établissement : classes.rejoindre",
+  "contexte": []
+ },
+ "rapports.lire": {
+  "version": 1,
+  "repetition": "lecture",
+  "entree": {
+   "annee": "texte?",
+   "campusId": "texte?",
+   "filiere": "texte?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "annee"
+  ],
+  "acces": "établissement : rapports.lire",
+  "contexte": []
+ },
+ "reclamation.deposer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "objet": "texte",
+   "reference": "texte?",
+   "texte": "texte"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [],
+  "acces": "établissement : reclamations.deposer",
+  "contexte": []
+ },
+ "reclamation.traiter": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "reclamationId": "texte",
+   "statut": "texte",
+   "reponse": "texte?"
+  },
+  "fichier": "functions/src/scolarite/index.ts",
+  "erreurs": [
+   "introuvable",
+   "reclamation-close"
+  ],
+  "acces": "établissement : reclamations.traiter",
+  "contexte": []
+ },
+ "structure.enregistrer": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "type": "texte",
+   "id": "texte?",
+   "parentId": "texte?",
+   "nom": "texte",
+   "places": "entier?",
+   "active": "booleen?",
+   "campusId": "texte?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "quota-campus"
+  ],
+  "acces": "établissement : structure.gerer",
+  "contexte": []
+ },
+ "support.repondre": {
+  "version": 1,
+  "repetition": "refusee",
+  "entree": {
+   "accorde": "booleen?",
+   "demandeId": "texte"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [
+   "acces-clos"
+  ],
+  "acces": "établissement : parametres.gerer",
+  "contexte": [
+   "connexion récente"
+  ]
+ },
+ "ticket.ecrire": {
+  "version": 1,
+  "repetition": "nouvelle",
+  "entree": {
+   "texte": "texte",
+   "ticketId": "texte?",
+   "sujet": "texte?",
+   "priorite": "texte?"
+  },
+  "fichier": "functions/src/etablissement/index.ts",
+  "erreurs": [],
+  "acces": "établissement : assistance.gerer",
+  "contexte": [
+   "ouverte même suspendu"
+  ]
+ }
+}

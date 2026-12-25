@@ -1,5 +1,5 @@
 /// Prépare un texte cherché comme le serveur prépare les dossiers
-/// (functions/src/recherche.ts). `test/donnees/recherche.json` est commun aux
+/// (functions/src/noyau/recherche.ts). `test/donnees/recherche.json` est commun aux
 /// deux : une différence rendrait des dossiers introuvables.
 String normaliser(String s) {
   final sortie = StringBuffer();

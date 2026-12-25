@@ -1,11 +1,11 @@
 import { DocumentData, DocumentSnapshot, FieldValue, Transaction } from 'firebase-admin/firestore';
-import { ciblesDe } from './inscriptions';
+import { ciblesDe } from '../etablissement/inscriptions';
 import {
   Action, Ctx, booleen, choix, code, dans, date, db, entier, etab, id, interdit, journalLocal, limiter, membreActif,
   objets, plusJours, refus, texte, textes, transaction, ts, versDate,
-} from './noyau';
-import { anneeUniversitaire } from './inscriptions';
-import { indexer } from './recherche';
+} from '../noyau';
+import { anneeUniversitaire } from '../etablissement/inscriptions';
+import { indexer } from '../noyau/recherche';
 
 const col = (ctx: Ctx) => dans(ctx.institutionId, 'classes');
 

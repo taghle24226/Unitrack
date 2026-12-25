@@ -577,6 +577,7 @@ class LigneJournal extends StatelessWidget {
 }
 
 String libelleOperation(String action) => switch (action) {
+      'technique.relance' => t('Événement technique relancé'),
       'offre.version' => t('Nouvelle version d\'une offre'),
       'offre.visibilite' => t('Visibilité d\'une offre'),
       'devis.envoi' => t('Devis envoyé'),

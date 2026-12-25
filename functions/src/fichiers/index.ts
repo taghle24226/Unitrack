@@ -1,6 +1,6 @@
 import type { Request } from 'firebase-functions/v2/https';
 import type { Response } from 'express';
-import { Action, Ctx, dans, db, empreinte, id, interdit, jeton, membreActif, pf, plusJours, refus, seau, texte, ts, versDate } from './noyau';
+import { Action, Ctx, dans, db, empreinte, id, interdit, jeton, membreActif, pf, plusJours, refus, seau, texte, ts, versDate } from '../noyau';
 
 const TYPES: Record<string, number[]> = {
   'application/pdf': [0x25, 0x50, 0x44, 0x46], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/jpeg': [0xff, 0xd8, 0xff],

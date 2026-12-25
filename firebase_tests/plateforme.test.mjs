@@ -75,7 +75,7 @@ before(async () => {
   await o.compte('pdg');
   const script = (...a) => execFileSync('node', ['scripts/proprietaire.mjs', '--projet', PROJET, '--uid', 'pdg', ...a], {
     cwd: new URL('../functions/', import.meta.url), encoding: 'utf8',
-    env: { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' },
+    env: { ...process.env },
   });
   assert.match(script(), /Simulation/);
   assert.match(script('--telephone', '+22220000001'), /Simulation/);
@@ -318,7 +318,8 @@ describe('Scénario 2 : promotion, classe, dépôt, correction', () => {
     await refusServeur(repondre('karim', [1, 1]), 'interdit');
     await refusServeur(repondre('sara', [1]), 'qcm');
     const [a, b] = await Promise.all([repondre('sara', [1, 0]), repondre('sara', [1, 0])]);
-    assert.deepEqual([a.note, b.note, a.justes], [10, 10, 1]);
+    // L'un des deux envois est arrivé premier ; l'autre reçoit la même note.
+    assert.deepEqual([a.note, b.note, a.justes ?? b.justes], [10, 10, 1]);
     const encore = await repondre('sara', [1, 1]);
     assert.deepEqual([encore.note, encore.dejaRendu, encore.bonnes], [10, true, []], 'pas de corrigé avant l\'échéance');
     await updateDoc(doc(admin, `${I}/devoirs/${devoirId}`), { deadline: Timestamp.fromMillis(Date.now() - 1000) });

@@ -1,4 +1,4 @@
-import { Intervalle, MINUTE, chevauche } from './horaires';
+import { Intervalle, MINUTE, chevauche } from '../noyau/horaires';
 
 // Un conflit est une impossibilité : la même salle, les mêmes étudiants ou la
 // même personne deux fois au même moment. Un avertissement est à vérifier par

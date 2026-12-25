@@ -6,7 +6,8 @@ import {
 } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError, FunctionsErrorCode } from 'firebase-functions/v2/https';
-import droitsParRole from './droits.json';
+import { Contrat } from './contrat';
+import droitsParRole from '../droits.json';
 
 if (!getApps().length) initializeApp();
 export const db: Firestore = getFirestore();
@@ -92,6 +93,24 @@ export function date(d: Donnees, champ: string, facultatif = false): Date | null
   const t = typeof v === 'string' ? new Date(v) : null;
   if (!t || Number.isNaN(t.getTime()) || t.getUTCFullYear() < 2000 || t.getUTCFullYear() > 2100) throw invalide(champ);
   return t;
+}
+
+export function fuseau(d: Donnees, champ = 'fuseau'): string {
+  const f = texte(d, champ, { max: 60, facultatif: true }) || 'Africa/Nouakchott';
+  try {
+    new Intl.DateTimeFormat('fr', { timeZone: f });
+    return f;
+  } catch {
+    throw refus('fuseau', 'Fuseau horaire inconnu.', 'invalid-argument');
+  }
+}
+
+/** Dates en texte ISO : le client n'a pas à connaître le format Firestore. */
+export function serialiser(v: unknown): unknown {
+  if (v instanceof Timestamp) return v.toDate().toISOString();
+  if (Array.isArray(v)) return v.map(serialiser);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, serialiser(x)]));
+  return v;
 }
 
 // ── Emplacements ─────────────────────────────────────────────────────────────
@@ -268,6 +287,8 @@ export type Acces =
 
 export interface Action {
   acces: Acces;
+  /** Dans contrats.ts pour les modules d'origine. */
+  contrat?: Contrat;
   /** Connexion de moins de dix minutes exigée. */
   recente?: boolean;
   /** Reste possible quand l'établissement est en lecture seule. */
@@ -275,4 +296,20 @@ export interface Action {
   /** Reste possible même suspendu : factures et assistance. */
   toujours?: boolean;
   faire(ctx: Ctx, d: Donnees): Promise<unknown>;
+}
+
+/**
+ * Réunit les actions de plusieurs modules. Deux modules qui enregistrent le même
+ * nom arrêtent le démarrage : sans cela, l'un remplacerait l'autre en silence.
+ */
+export function assembler(modules: Record<string, { actions: Record<string, Action> }>): Record<string, Action> {
+  const tout: Record<string, Action> = {}, origine: Record<string, string> = {};
+  for (const [module, { actions }] of Object.entries(modules)) {
+    for (const [nom, action] of Object.entries(actions)) {
+      if (Object.hasOwn(tout, nom)) throw new Error(`Action « ${nom} » enregistrée deux fois : ${origine[nom]} et ${module}.`);
+      tout[nom] = action;
+      origine[nom] = module;
+    }
+  }
+  return tout;
 }

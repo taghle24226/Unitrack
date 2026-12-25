@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Request } from 'firebase-functions/v2/https';
 import type { Response } from 'express';
-import { EvenementPaiement, traiterEvenement } from './facturation';
-import { Ctx, EMULATEUR, lireHorloge } from './noyau';
+import { EvenementPaiement, traiterEvenement } from './index';
+import { Ctx, EMULATEUR, lireHorloge } from '../noyau';
 
 /**
  * Contrat que devra remplir un prestataire réel. Aucun n'est branché : ni

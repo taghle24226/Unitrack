@@ -1,7 +1,7 @@
 import '../l10n/langue.dart';
 
 /// Devises acceptées et leurs décimales comptables. Miroir de
-/// `functions/src/argent.ts` ; un test compare les deux.
+/// `functions/src/facturation/argent.ts` ; un test compare les deux.
 const decimalesDevise = <String, int>{
   'MRU': 2, 'EUR': 2, 'USD': 2, 'DZD': 2, 'MAD': 2, 'TND': 3, 'XOF': 0, //
   'XAF': 0,
