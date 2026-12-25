@@ -29,6 +29,23 @@ Aucune ne donne les droits de l'autre.
 
 ¹ Inclus dans la gestion des membres.
 
+### Recrutement de vacataires
+
+| Droit | Recruteur | Administrateur |
+|---|---|---|
+| Voir les enseignants disponibles (`recrutement.consulter`) | ✅ | |
+| Publier une offre (`recrutement.publier`) | ✅ | |
+| Contacter, discuter, proposer des horaires (`recrutement.repondre`) | ✅ | |
+| Ouvrir un CV partagé dans **ses** discussions (`recrutement.cv`) | ✅ | |
+| Clôturer une offre (`recrutement.cloturer`) | ✅ | |
+| Choisir qui suit une discussion, valider un vacataire (`recrutement.affecter`) | | ✅ |
+
+- Chacun de ces droits peut aussi être délégué à un agent de la scolarité, un par un, et limité à son campus.
+- Un recruteur ne voit que les discussions où il est affecté. L'administrateur en choisit le recruteur sans en lire le contenu.
+- Un compte étudiant ne recrute jamais, même s'il a un autre rôle.
+- L'espace **Opportunités** ne dépend d'aucun rôle à demander : il est ouvert à qui enseigne dans un établissement.
+- Le propriétaire de la plateforme ne lit ni CV, ni message, ni offre. Il voit des totaux et l'état technique.
+
 - Une personne peut cumuler plusieurs rôles.
 - Un droit peut être **délégué** à une personne, et limité à un ou plusieurs campus.
 - Une appartenance peut avoir une date de début et de fin.

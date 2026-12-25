@@ -57,6 +57,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix ../functions ci
       - run: npm --prefix ../functions test
+      - run: node ../tool/carte.mjs
       - run: npm test
 
   android:
@@ -120,10 +121,15 @@ jobs:
           retention-days: 7
 
   parcours:
-    name: Parcours complet dans Chrome
+    name: Parcours dans Chrome (${{ matrix.parcours }})
     needs: [qualite, regles]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # parcours : universités, classes, notes, console ; recrutement : Connect.
+        parcours: [parcours, recrutement]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -152,16 +158,16 @@ jobs:
           nohup npm run emulateurs > emulateurs.log 2>&1 &
           timeout 180 bash -c 'until grep -q "All emulators ready" emulateurs.log; do sleep 2; done'
           npm run demo
-      - name: Parcours des deux universités et de la console
+      - name: Parcours sur données fictives
         run: |
           "$CHROMEWEBDRIVER/chromedriver" --port=4444 &
           CAPTURES=build/captures flutter drive -d web-server --browser-name chrome --headless \
-            --driver test_driver/integration_test.dart --target integration_test/parcours_test.dart \
+            --driver test_driver/integration_test.dart --target integration_test/${{ matrix.parcours }}_test.dart \
             --dart-define=USE_FIREBASE_EMULATORS=true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: captures-parcours
+          name: captures-${{ matrix.parcours }}
           path: build/captures
           retention-days: 7
           if-no-files-found: ignore

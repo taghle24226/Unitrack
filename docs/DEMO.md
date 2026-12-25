@@ -1,6 +1,6 @@
 # Démonstration
 
-Deux universités fictives, uniquement sur votre Mac. Aucun paiement, email ou SMS réel.
+Trois universités fictives, uniquement sur votre Mac. Aucun paiement, email ou SMS réel.
 
 ## Lancer
 
@@ -46,6 +46,7 @@ Mot de passe commun : `demo1234`. Adresse : `<compte>@unitrack.test`.
 | `nour`, `rima` | A | RSS L3, DSI L1 |
 | `directionb`, `scolariteb` | B | Administrateur, scolarité |
 | `mariem`, `ahmed` | B | RSS L2 |
+| `directione`, `recruteur` | **E** | Administrateur, recruteur de vacataires |
 | `attente` | — | Demande d'accès déposée dans A |
 | `nouveau` | — | Compte sans établissement |
 
@@ -74,6 +75,22 @@ Deux prospects attendent aussi : **Institut Fictif C** (demande à traiter) et *
 7. `etudiant` → Bulletin.
 8. `directiona` → Abonnement : le contrat, vu par le client. Un étudiant n'a pas accès à cette page.
 
+## Les deux sens du recrutement
+
+Il faut deux personnes : ouvrez une seconde fenêtre en navigation privée (`⇧⌘N` dans Chrome et Safari).
+
+1. `enseignant`, dans A → **Opportunités** → Commencer. Dans « Mon espace » → Profil et alertes, activez les alertes et choisissez
+   « Réseaux et routage ».
+2. **Proposer mes disponibilités** : mardi, de 14:00 à 18:00, sur deux mois. L'aperçu indique que seule l'Université E sera prévenue.
+3. `recruteur` → cloche → la fiche s'ouvre. Rien n'indique où cette personne travaille.
+4. Recrutement → Offres → **Rechercher un enseignant** : Routage, mardi de 15:00 à 17:00. Une seule personne est annoncée.
+5. `enseignant` → une seule alerte. L'offre montre les deux heures communes. Envoyez une candidature.
+6. `recruteur` → la discussion → **+** → Proposer des horaires : mardi de 16:00 à 18:00.
+7. `enseignant` → Accepter → Confirmer la mission. Le créneau est réservé ; seul 14:00 – 16:00 reste proposé.
+8. `enseignant2`, d'une autre discipline, n'a rien reçu.
+
+Pour joindre un CV, utilisez un PDF inventé.
+
 Pour simuler une expiration : console → Paramètres et audit → **Avancer l'horloge**. Cette action n'existe pas hors des émulateurs.
 
 ## Remettre à zéro
@@ -93,5 +110,7 @@ Il rejoue la visite et relit les données sur le serveur. Avec un `chromedriver`
 ```bash
 flutter drive -d web-server --browser-name chrome --driver test_driver/integration_test.dart --target integration_test/parcours_test.dart --dart-define=USE_FIREBASE_EMULATORS=true
 ```
+
+Pour les deux sens du recrutement, remplacez `parcours_test.dart` par `recrutement_test.dart`.
 
 Sur iPhone simulé ou Android, remplacez `-d web-server --browser-name chrome` par `-d <appareil>`. Relancez `demo` avant chaque passage.

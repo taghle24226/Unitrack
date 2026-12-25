@@ -1,4 +1,4 @@
-// Remet les émulateurs LOCAUX à zéro, puis crée deux universités fictives en
+// Remet les émulateurs LOCAUX à zéro, puis crée trois universités fictives en
 // passant par les vraies fonctions : demande, devis, facture, règlement,
 // activation, invitation, import, classe. Rien n'est écrit ailleurs que sur
 // 127.0.0.1. Mot de passe de tous les comptes : demo1234
@@ -50,6 +50,7 @@ const NOMS = {
   enseignant: ['Nadia', 'Morel'], enseignant2: ['Paul', 'Girard'], attente: ['Omar', 'Lefevre'],
   etudiant: ['Sara', 'Benali'], karim: ['Karim', 'Cherif'], lina: ['Lina', 'Djebbar'], youcef: ['Youcef', 'Hamdi'],
   nour: ['Nour', 'Saadi'], rima: ['Rima', 'Mansouri'],
+  directione: ['Khadija', 'Directrice-E'], recruteur: ['Selma', 'Recrutement'],
   mariem: ['Mariem', 'Sow'], ahmed: ['Ahmed', 'Ba'], nouveau: ['Lou', 'Nouveau'],
 };
 const jetons = {};
@@ -102,6 +103,10 @@ for (const [montant, reference] of [[5_000_000, 'VIR-DEMO-A1'], [7_000_000, 'VIR
 const B = await commander('Université Fictive B', 'directionb', 'essentiel', 180, { demarrage: 'bonCommande', retard: 'continuite' });
 await o.appeler(null, 'public.bon', { demandeId: B.demandeId, suivi: B.suivi, contratId: B.contratId, numero: 'BC-DEMO-77', date: new Date().toISOString().slice(0, 10), fichier: { base64: PNG } });
 await console_('bon.traiter', { contratId: B.contratId, accepte: true });
+// E : petite université qui recrute des vacataires.
+const E = await commander('Université Fictive E', 'directione', 'essentiel', 90, { demarrage: 'bonCommande', retard: 'continuite' });
+await o.appeler(null, 'public.bon', { demandeId: E.demandeId, suivi: E.suivi, contratId: E.contratId, numero: 'BC-DEMO-91', date: new Date().toISOString().slice(0, 10), fichier: { base64: PNG } });
+await console_('bon.traiter', { contratId: E.contratId, accepte: true });
 // Deux prospects : une demande à chiffrer, un règlement à rapprocher.
 await demander('Institut Fictif C', 'directionc@unitrack.test', 'entreprise', 2400);
 const D = await demander('École Fictive D', 'directiond@unitrack.test', 'pro', 210);
@@ -113,6 +118,7 @@ const a = (await lire(`${P}/contrats/${A.contratId}`)).institutionId, b = (await
 const IA = `institutions/${a}`, IB = `institutions/${b}`;
 await accepter('directiona', 'accès');
 await accepter('directionb', 'accès');
+await accepter('directione', 'accès');
 const enA = (uid, action, d) => moi(uid, action, { institutionId: a, ...d });
 const enB = (uid, action, d) => moi(uid, action, { institutionId: b, ...d });
 
@@ -228,12 +234,18 @@ await ecrire(Object.fromEntries([
 // ── Identité et examens ─────────────────────────────────────────────────────
 await enA('directiona', 'parametres.logo', { png: logo('A', [79, 70, 229]).toString('base64') });
 await enB('directionb', 'parametres.logo', { png: logo('B', [190, 60, 60]).toString('base64') });
+// Semaine d'examens : un lundi, dix-huit jours au plus tôt. Les cours y sont
+// suspendus, sinon la scolarité serait avertie d'un conflit de promotion.
+const lundi = 18 + (8 - ts(18).toDate().getDay()) % 7;
+const cleJour = (jours) => { const d = ts(jours).toDate(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => `${x}`.padStart(2, '0')).join('-'); };
+const { calendrier } = await lire(IA);
+await enA('directiona', 'parametres.enregistrer', { calendrier: { ...calendrier, suspensions: [{ du: cleJour(lundi), au: cleJour(lundi + 4), nom: 'Examens du semestre' }] } });
 const examen = (matiereId, jours, h, salle, plus = {}) => ({ matiereId, session: 'normale', debut: ts(jours, h).toDate().toISOString(), minutes: 120, salle, surveillantId: 'enseignant2', visible: true, ...plus });
-await enA('scolarite', 'examen.enregistrer', examen('algo', 20, 9, 'Amphi A'));
-await enA('scolarite', 'examen.enregistrer', examen('maths', 22, 9, 'Amphi A', { surveillantId: 'enseignant' }));
-await enA('scolarite', 'examen.enregistrer', examen('reseaux', 40, 14, 'Labo 1', { session: 'rattrapage' }));
-await enA('scolarite', 'examen.enregistrer', examen('virtualisation', 25, 9, 'Salle 12', { visible: false }));
-await enB('scolariteb', 'examen.enregistrer', examen('algo', 30, 9, 'Amphi A', { surveillantId: '' }));
+await enA('scolarite', 'examen.enregistrer', examen('algo', lundi, 9, 'Amphi A'));
+await enA('scolarite', 'examen.enregistrer', examen('maths', lundi + 1, 9, 'Amphi A', { surveillantId: 'enseignant' }));
+await enA('scolarite', 'examen.enregistrer', examen('reseaux', lundi + 21, 14, 'Labo 1', { session: 'rattrapage' }));
+await enA('scolarite', 'examen.enregistrer', examen('virtualisation', lundi + 2, 9, 'Salle 12', { visible: false }));
+await enB('scolariteb', 'examen.enregistrer', examen('algo', lundi + 7, 9, 'Amphi A', { surveillantId: '' }));
 
 // ── Classe, démarches et frais ──────────────────────────────────────────────
 const { classeId } = await enA('enseignant', 'classe.creer', { nom: 'Algorithmique L2', matiereId: 'algo', approbation: false, groupes: ['TD1', 'TD2'] });
@@ -263,6 +275,18 @@ const matricule = (await lire(`${IA}/members/etudiant`)).matricule;
 await enA('caisse', 'frais.creer', { cle: 'inscription', matricules: [matricule], libelle: 'Frais d’inscription', echeances: [{ date: ts(-30).toDate().toISOString().slice(0, 10), montant: 300_000 }, { date: ts(60).toDate().toISOString().slice(0, 10), montant: 200_000 }] });
 await enA('caisse', 'frais.encaisser', { cle: 'demo-1', fraisId: `inscription_${matricule}`, montant: 200_000, moyen: 'especes' });
 
+// ── UniTrack Connect ────────────────────────────────────────────────────────
+// Ouvert par la plateforme, puis activé par E seulement : A et B restent sans.
+const e = (await lire(`${P}/contrats/${E.contratId}`)).institutionId;
+const enE = (uid, action, d) => moi(uid, action, { institutionId: e, ...d });
+await console_('plateforme.reseau.regler', { actif: true, cvMaxMo: 5, cvJours: 180 });
+await enE('directione', 'membre.inviter', { email: mail('recruteur'), roles: ['recruteur'] });
+await accepter('recruteur', 'accès');
+await enE('directione', 'parametres.recrutement', { actif: true });
+// Un autre domaine : ce compte ne doit pas être alerté d'une offre de réseaux.
+await moi('enseignant2', 'reseau.ouvrir', {});
+await moi('enseignant2', 'reseau.profil', { disciplines: ['gestion.compta'], alertes: true, langues: ['fr'], ville: 'Nouakchott' });
+
 const codeA = (await lire(IA)).code;
 finir();
 await env.cleanup();
@@ -270,6 +294,7 @@ console.log(`Démonstration prête, uniquement sur ${HOTE}. Mot de passe commun 
   Console         proprietaire@unitrack.test (code du second facteur : npm run code)
   Université A    directiona, scolarite, caisse, enseignant, enseignant2, etudiant, karim, lina, youcef, nour, rima
   Université B    directionb, scolariteb, enseignant (partagé), mariem, ahmed
+  Université E    directione, recruteur (cherche des vacataires)
   Sans accès      attente (demande déposée dans A), nouveau
   Codes           établissement A ${codeA}, classe Algorithmique L2 ${code}`);
 process.exit(0);

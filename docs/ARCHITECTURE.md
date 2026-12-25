@@ -35,6 +35,14 @@ institutions/{id}                    nom, calendrier, état, accès, modules, qu
   frais, encaissements, clotures     frais de scolarité, facultatifs
   journal, tickets, acces_support
 plateforme/v1/…                      données commerciales du propriétaire
+file_attente/{id}                    événements à traiter après une écriture
+reseau/v1/…                          UniTrack Connect, séparé des établissements
+  profils, disponibilites, offres    profils volontaires et annonces
+  equipes/{inst}/…                   fiches reçues et favoris d'un établissement
+  candidatures, fils, engagements    réponses, discussions privées, réservations
+  cvs, partages                      versions de CV et accès accordés
+  boites/{uid}/…                     alertes et état de lecture de chacun
+  signalements, assistance           demandes traitées par la plateforme
 ```
 
 - **Une personne, plusieurs établissements.** L'identité est unique, les appartenances sont indépendantes : enseigner dans A et
@@ -73,11 +81,51 @@ Le champ `acces` (`complet`, `lectureSeule`, `aucun`) en est la conséquence. C'
 | `api` | Toutes les opérations sensibles : `{action, donnees}` |
 | `fichier` | Remise d'un fichier contre un billet à durée limitée |
 | `quotidien` | Rappels, délai de grâce, expiration, à 3 h (Nouakchott) |
+| `evenement`, `file` | Traitement immédiat, puis reprise chaque minute des événements différés |
+| `membre` | Arrivée, départ ou changement de rôle : accès au réseau mis à jour |
 | `paiementEvenement` | Prestataire de paiement **simulé**, actif seulement sur émulateur |
 
-`functions/src` : `noyau` (contexte, contrôles, journal), `argent`, `facturation`, `activation`, `prestataire`, `plateforme`,
-`etablissement`, `examens`, `inscriptions`, `classes`, `scolarite`, `fichiers`. La matrice des droits est dans `droits.json` ; un test vérifie
-que l'application et le serveur lisent la même.
+`functions/src` est rangé par métier. Un seul point d'entrée, `api`, vérifie les droits avant toute action.
+
+| Dossier | Contenu |
+|---|---|
+| `noyau` | Contexte, contrôles des entrées, droits, horaires, incidents, file d'événements, contrats |
+| `etablissement`, `scolarite`, `pedagogie`, `fichiers` | Vie d'un établissement |
+| `facturation`, `plateforme` | Relation commerciale et console |
+| `recrutement` | UniTrack Connect ([RECRUTEMENT](RECRUTEMENT.md)) |
+
+La matrice des droits est dans `droits.json` ; un test vérifie que l'application et le serveur lisent la même.
+
+### Contrat d'une action
+
+Chaque action déclare sa version, ses entrées, son droit d'accès et ce que donne une répétition. La liste est dans
+[CONTRATS](CONTRATS.md), produite par `npm --prefix functions run contrats`. Le serveur refuse de démarrer si deux actions portent le même
+nom. Un test compare le contrat aux appels de l'application.
+
+### Événements différés
+
+Une écriture métier dépose ses événements dans `file_attente`, dans la **même transaction**. Ils sont traités ensuite par pages bornées,
+repris après une panne là où ils en étaient, et abandonnés après six essais dans une file d'échecs visible dans la console. Un envoi en panne
+ne fait donc jamais échouer une écriture réussie.
+
+### Incidents
+
+Chaque appel laisse une ligne de journal : référence, module, action, code, durée, lectures. Jamais de contenu. La console affiche les
+latences p50 et p95, le taux d'erreurs et les événements en attente. Voir [DEBUG_MAP](DEBUG_MAP.md).
+
+## Code de l'application
+
+```
+lib/features/<domaine>/
+  domain/        règles pures, sans Firebase ni écran
+  application/   providers et cas d'usage
+  data/          lectures et écritures Firestore
+  presentation/  écrans
+```
+
+Un dossier n'existe que s'il sert. `test/unit/architecture_test.dart` vérifie les dépendances entre couches. Les domaines encore à plat
+(`etudiant`, `enseignant`, `scolarite`) ont leurs écrans à la racine du dossier et utilisent les dépôts ci-dessus. `unitrack_repository.dart`
+et `donnees_providers.dart` ne sont plus que des façades, gardées pour ne pas casser les appels existants.
 
 ## Temps
 
