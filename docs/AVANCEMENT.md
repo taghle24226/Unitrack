@@ -1,9 +1,25 @@
 # Avancement
 
-État au 24 décembre 2026. Tout est vérifié sur émulateurs, avec des comptes fictifs. **Rien n'est déployé, aucune donnée réelle n'a été
+État au 25 décembre 2026. Vérifié sur émulateurs, avec des comptes fictifs, sauf mention contraire. **Rien n'est déployé, aucune donnée réelle n'a été
 lue ni modifiée, aucun paiement réel n'a eu lieu.**
 
 ✅ fait et testé · ⚠️ fait, avec une limite · ❌ non fait
+
+## Mission en cours : fiabilité et UniTrack Connect
+
+| Lot | État | Preuve |
+|---|---|---|
+| Jours fériés, fuseau et copies à reprendre | ✅ | Tests en échec avant, réussis après, y compris téléphone réglé sur Paris ou Tokyo |
+| Listes longues (305 commentaires, 1 005 dossiers) | ✅ | Pages côté serveur, sans doublon, totaux exacts |
+| Examens reliés aux cours, salles, groupes, surveillants | ✅ | Conflits et avertissements séparés, cours suspendus pendant les examens |
+| Heures planifiées, assurées, annulées, contractuelles | ✅ | Obligation inconnue tant qu'elle n'est pas saisie |
+| Contrats d'actions, références d'incident, reprise des envois | ✅ | [CONTRATS](CONTRATS.md), [DEBUG_MAP](DEBUG_MAP.md) |
+| Découpage de l'application par domaine | ⚠️ | Dépôts, providers et routes découpés ; écrans anciens encore à plat |
+| UniTrack Connect, serveur | ✅ | 39 tests, dont concurrence, CV et droits ([RECRUTEMENT](RECRUTEMENT.md)) |
+| UniTrack Connect, écrans | ✅ | 42 tests d'écran : 6 formats, trois langues, texte à 200 % |
+| Les deux sens joués dans l'application | ❌ | Parcours écrit, **pas encore mené à son terme** sur Chrome, Android ni iPhone simulé |
+| Sauvegarde et restauration sur données fictives | ❌ | À faire pour les nouvelles collections |
+| Notifications sur téléphone, antivirus des CV | ❌ | Simulés : comptes et services externes absents |
 
 ## Ce qui fonctionne
 
@@ -42,8 +58,7 @@ Chiffres et commandes : [TEST_REPORT](TEST_REPORT.md). Parcours par appareil : [
 | **Jury** | L'application imprime les résultats publiés. Elle ne connaît ni compensation, ni rachat, ni exclusion : il faut le règlement validé de chaque établissement |
 | Bankily, Masrvi, Sedad, carte | Aucun contrat marchand, ni documentation vérifiée |
 | Changer soi-même de téléphone de sécurité | Passe par la console Firebase |
-| Examen pendant un cours | Les conflits sont cherchés entre examens, pas avec l'emploi du temps habituel, souvent suspendu en période d'examens |
-| Charge contractuelle des enseignants | L'écran compte les heures de la semaine type. Il ne connaît ni les obligations de service, ni les heures supplémentaires |
+| Charge contractuelle des enseignants | Les obligations se saisissent à la main. Aucun calcul d'heures supplémentaires ni de rémunération |
 | Connexion Google, notifications push | Identifiants absents |
 | Jamais essayé | Téléphones réels, lecteurs d'écran, QR par l'appareil photo, fenêtres de partage et de fichiers du système |
 
@@ -70,7 +85,8 @@ Chiffres et commandes : [TEST_REPORT](TEST_REPORT.md). Parcours par appareil : [
 
 ## Publication du code
 
-Branche `feat/plateforme-etablissements`. Les contrôles GitHub tournent à chaque envoi. L'intégration dans `main` passe par une demande de
+Quatre branches qui se suivent : `feat/plateforme-etablissements`, `fix/calendrier-pagination-examens`, `refactor/architecture`,
+`feat/recrutement`. Les contrôles GitHub tournent à chaque envoi. L'intégration dans `main` passe par une demande de
 fusion, qui demande votre connexion à GitHub.
 
 ## Prochaine action
