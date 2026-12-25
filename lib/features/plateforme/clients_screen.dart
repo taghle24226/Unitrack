@@ -577,6 +577,12 @@ class LigneJournal extends StatelessWidget {
 }
 
 String libelleOperation(String action) => switch (action) {
+      'recrutement.affectation' => t('Recruteurs d\'un échange modifiés'),
+      'offre.publication' => t('Offre de vacation publiée'),
+      'offre.cloture' => t('Offre de vacation clôturée'),
+      'vacataire.validation' => t('Enseignant vacataire invité'),
+      'vacataire.refus' => t('Accès vacataire non accordé'),
+      'reseau.reglage' => t('Réseau de vacations réglé'),
       'technique.relance' => t('Événement technique relancé'),
       'offre.version' => t('Nouvelle version d\'une offre'),
       'offre.visibilite' => t('Visibilité d\'une offre'),

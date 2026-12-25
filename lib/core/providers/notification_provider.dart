@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/providers/session_provider.dart';
+import '../../features/recrutement/application/recrutement_providers.dart'
+    show avisProvider;
+import '../../features/recrutement/domain/reseau.dart' show texteAvis;
+import '../../models/fiche.dart';
 import '../../models/rendu_model.dart';
 import '../../models/user_model.dart';
 import '../constants/app_colors.dart';
@@ -24,6 +28,11 @@ class AppNotification {
   /// Écran à ouvrir au toucher.
   final String route;
 
+  /// Avis rangé par le serveur : il peut viser un autre établissement, et ne
+  /// plus être d'actualité.
+  final Fiche? avis;
+  bool get caduque => avis?.oui('caduque') ?? false;
+
   const AppNotification({
     required this.id,
     required this.title,
@@ -33,6 +42,7 @@ class AppNotification {
     required this.createdAt,
     required this.route,
     this.isRead = false,
+    this.avis,
   });
 
   AppNotification avecLecture(bool lue) => AppNotification(
@@ -73,9 +83,31 @@ final notificationProvider = Provider.autoDispose<List<AppNotification>>((ref) {
   final liste = [
     for (final n in brutes)
       if (n.createdAt.isAfter(limite)) n.avecLecture(lues.contains(n.id)),
+    for (final a in ref.watch(avisProvider).valueOrNull ?? const <Fiche>[])
+      _depuisAvis(a),
   ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return liste.take(50).toList();
 });
+
+AppNotification _depuisAvis(Fiche a) {
+  final (titre, detail) = texteAvis(a);
+  final urgent = a.entier('detail.urgent') == 1;
+  return AppNotification(
+    id: a.id,
+    title: titre,
+    body: detail,
+    icon: a.texte('type') == 'aide'
+        ? Icons.support_agent_rounded
+        : a.texte('type') == 'message'
+            ? Icons.forum_rounded
+            : Icons.handshake_outlined,
+    color: urgent ? AppColors.danger : AppColors.teal,
+    createdAt: a.date('creeLe') ?? DateTime.now(),
+    route: '',
+    isRead: a.oui('lu') || a.oui('caduque'),
+    avis: a,
+  );
+}
 
 final unreadCountProvider = Provider.autoDispose<int>(
     (ref) => ref.watch(notificationProvider).where((n) => !n.isRead).length);

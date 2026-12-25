@@ -20,6 +20,7 @@ import '../../../models/promo.dart';
 import '../../../models/user_model.dart';
 import '../../../services/conflits_edt.dart';
 import '../../auth/providers/session_provider.dart';
+import '../../recrutement/presentation/fils.dart';
 import '../dossiers/demandes_screens.dart' show libelleObjet;
 import '../dossiers/dossiers.dart';
 import '../etablissement/assistance_screen.dart';
@@ -62,6 +63,8 @@ class DashboardScolariteScreen extends ConsumerWidget {
         aTraiter(admissions, 'candidatures', 'deposee');
     final (reclamations, nReclamations) =
         aTraiter(plaintes, 'reclamations', 'ouverte');
+    final recrute = (user?.peut('recrutement.repondre') ?? false) &&
+        (ref.watch(etablissementProvider).valueOrNull?.recrutement ?? false);
     final etapes = reglages ? ref.watch(demarrageProvider) : const [];
     final faites = etapes.where((e) => e.fait).length;
     return TableauDeBord(
@@ -120,6 +123,7 @@ class DashboardScolariteScreen extends ConsumerWidget {
               onTap: () => context.ouvrir(AppRoutes.candidatures),
             ),
           ),
+        if (recrute) const SectionRecrutement(),
         if (plannings)
           SectionAccueil<ConflitEdt>(
             titre: t('Conflits de planning'),

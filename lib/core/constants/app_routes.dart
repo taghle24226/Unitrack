@@ -30,6 +30,7 @@ class AppRoutes {
   static const consoleFacture = '/platform/facturation/:id';
   static const consoleAssistance = '/platform/assistance';
   static const consoleTicket = '/platform/assistance/:inst/:id';
+  static const consoleReseau = '/platform/reseau';
   static const consoleParametres = '/platform/parametres';
 
   static const dashboardEtudiant = '/etudiant/dashboard';
@@ -72,6 +73,10 @@ class AppRoutes {
   static const saisirAbsences = '/enseignant/absences/:matiereId';
   static const edtEnseignant = '/enseignant/edt';
   static const mesHeures = '/enseignant/heures';
+
+  /// UniTrack Connect, côté enseignant et côté établissement.
+  static const opportunites = '/enseignant/opportunites';
+  static const recrutement = '/scolarite/recrutement';
 
   static const configCalcul = '/scolarite/config';
   static const credits = '/scolarite/credits';

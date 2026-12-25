@@ -85,6 +85,8 @@ List<Destination> destinationsDe(UserModel user,
               AppRoutes.notesEnseignant),
           Destination(Icons.how_to_reg_rounded, t('Absences'),
               AppRoutes.absencesEnseignant),
+          Destination(Icons.handshake_outlined, t('Opportunités'),
+              AppRoutes.opportunites),
           Destination(
               Icons.timer_rounded, t('Mes heures'), AppRoutes.mesHeures),
           Destination(Icons.search_rounded, t('Recherche'),
@@ -117,6 +119,8 @@ List<Destination> _administration(UserModel user, bool frais) {
     Destination(
         Icons.co_present_rounded, t('Charge des enseignants'), AppRoutes.charge,
         court: t('Charge')),
+    Destination(
+        Icons.handshake_outlined, t('Recrutement'), AppRoutes.recrutement),
     Destination(
         Icons.stars_rounded, t('Modules et crédits'), AppRoutes.credits),
     Destination(Icons.groups_rounded, t('Classes'), AppRoutes.classesScolarite),
@@ -183,6 +187,8 @@ List<Destination> _console() => [
       Destination(Icons.support_agent_rounded, t('Assistance'),
           AppRoutes.consoleAssistance,
           principale: true),
+      Destination(Icons.handshake_outlined, t('Réseau de vacations'),
+          AppRoutes.consoleReseau),
       Destination(Icons.policy_rounded, t('Paramètres et audit'),
           AppRoutes.consoleParametres),
     ];

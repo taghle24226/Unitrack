@@ -72,7 +72,8 @@ const lire: Action = {
   contrat: { version: 1, repetition: 'lecture', entree: { du: 'texte', au: 'texte' } },
   async faire(ctx, d) {
     const { profil } = await enseignant(ctx);
-    const debut = Date.parse(cleJour(d, 'du')), fin = Date.parse(jourSuivant(cleJour(d, 'au'))) + 86_400_000;
+    // Un jour de marge de chaque côté : le lecteur peut être dans un autre fuseau.
+    const debut = Date.parse(cleJour(d, 'du')) - 86_400_000, fin = Date.parse(jourSuivant(cleJour(d, 'au'))) + 86_400_000;
     if (fin <= debut || fin - debut > FENETRE_MAX) throw refus('periode-longue', 'Choisissez trois mois au plus.', 'invalid-argument');
     const liste = await occupations(null, ctx.uid, { debut, fin }, ctx.maintenant);
     const trajet = ((profil.trajetMinutes ?? 0) as number) * MINUTE;

@@ -10,6 +10,28 @@ import '../l10n/langue.dart';
 import '../providers/donnees_providers.dart';
 import 'ui.dart';
 
+/// Propose un fichier d'agenda à enregistrer ou à envoyer.
+Future<void> partagerIcs(BuildContext context, String contenu) async {
+  // Sur iPad, la feuille de partage s'ancre au bouton.
+  final boite = context.findRenderObject() as RenderBox?;
+  try {
+    await SharePlus.instance.share(ShareParams(
+      files: [
+        XFile.fromData(utf8.encode(contenu),
+            name: 'unitrack.ics', mimeType: 'text/calendar'),
+      ],
+      fileNameOverrides: const ['unitrack.ics'],
+      subject: t('Agenda UniTrack'),
+      sharePositionOrigin:
+          boite == null ? null : boite.localToGlobal(Offset.zero) & boite.size,
+    ));
+  } catch (e) {
+    if (context.mounted) {
+      afficherMessage(context, messageErreur(e), erreur: true);
+    }
+  }
+}
+
 /// Exporte l'agenda (séances, et échéances pour l'étudiant) en fichier ICS.
 class BoutonExportCalendrier extends ConsumerWidget {
   final bool enseignant;
@@ -55,25 +77,7 @@ class BoutonExportCalendrier extends ConsumerWidget {
           erreur: true);
       return;
     }
-    // Sur iPad, la feuille de partage s'ancre au bouton.
-    final boite = context.findRenderObject() as RenderBox?;
-    try {
-      await SharePlus.instance.share(ShareParams(
-        files: [
-          XFile.fromData(utf8.encode(contenu),
-              name: 'unitrack.ics', mimeType: 'text/calendar'),
-        ],
-        fileNameOverrides: const ['unitrack.ics'],
-        subject: t('Agenda UniTrack'),
-        sharePositionOrigin: boite == null
-            ? null
-            : boite.localToGlobal(Offset.zero) & boite.size,
-      ));
-    } catch (e) {
-      if (context.mounted) {
-        afficherMessage(context, messageErreur(e), erreur: true);
-      }
-    }
+    await partagerIcs(context, contenu);
   }
 
   @override

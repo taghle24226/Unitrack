@@ -1,0 +1,3493 @@
+{
+ "jour": "2026-12-25",
+ "ids": {
+  "o1": "daaea544b4d7542f805fa429d7a74382",
+  "o2": "2f17f6d2c4fc30c09be421bb93644e40",
+  "o3": "eb97b088f7270219cc2690507fd29378",
+  "d1": "82538268adc6f7a02206ecc80169bba7",
+  "d2": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+  "filId": "027a50152d3409c16d3928c8f3d0aa9e",
+  "filPasse": "0f0e93c6a2b01faf296614fb4551995c",
+  "contact": "f504a07cfcc310fbb453f97f27804ffe",
+  "cv": "0581479167ac0de88f00ce7b71291745",
+  "partageId": "1e0f46ebd8e91d4df44cf7420d7f8dc5",
+  "entretien": "5fb8f035f6354048f37ffb1dbc553e7b",
+  "p1": "cd1f299a709c7ab31be744b8915c2106",
+  "mission": "46b3751d676f864c243724951f849bf3",
+  "avecHeures": "2026-11-28"
+ },
+ "base": {
+  "reseau/v1/assistance/compta_aide-1": {
+   "message": "La liste des offres reste vide.",
+   "parcours": "opportunites",
+   "statut": "ouvert",
+   "uid": "compta",
+   "le": {
+    "$date": 1798182057087
+   },
+   "reference": "UT-ABCDEFGH",
+   "diagnostic": {
+    "version": "1.0.0",
+    "plateforme": "web",
+    "ecran": "/enseignant/opportunites"
+   }
+  },
+  "reseau/v1/boites/adminB/notifications/dd8aa1817bc18648ed1a403d6fcb037d": {
+   "type": "vacataire",
+   "lien": {
+    "ecran": "engagement",
+    "id": "46b3751d676f864c243724951f849bf3",
+    "institutionId": "b"
+   },
+   "detail": {
+    "nom": "Nadia Fall"
+   },
+   "rang": 0,
+   "uid": "adminB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056484
+   },
+   "expireLe": {
+    "$date": 1803366056484
+   }
+  },
+  "reseau/v1/boites/agentB/fils/027a50152d3409c16d3928c8f3d0aa9e": {
+   "luLe": {
+    "$date": 1798182056993
+   },
+   "lus": 5
+  },
+  "reseau/v1/boites/agentB/fils/0f0e93c6a2b01faf296614fb4551995c": {
+   "luLe": {
+    "$date": 1794726056080
+   },
+   "lus": 2
+  },
+  "reseau/v1/boites/agentB/fils/f504a07cfcc310fbb453f97f27804ffe": {
+   "luLe": {
+    "$date": 1798182057039
+   },
+   "lus": 1
+  },
+  "reseau/v1/boites/agentB/notifications/10a6483f16a97ddf1fd95a03d4c85d7c": {
+   "type": "candidature",
+   "lien": {
+    "ecran": "fil",
+    "id": "0f0e93c6a2b01faf296614fb4551995c",
+    "institutionId": "b"
+   },
+   "detail": {
+    "titre": "Travaux pratiques réseaux",
+    "n": 1
+   },
+   "rang": 0,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056442
+   },
+   "expireLe": {
+    "$date": 1803366056442
+   }
+  },
+  "reseau/v1/boites/agentB/notifications/30fb39a3092613795755ccbde70704ae": {
+   "type": "candidature",
+   "lien": {
+    "ecran": "fil",
+    "id": "027a50152d3409c16d3928c8f3d0aa9e",
+    "institutionId": "b"
+   },
+   "detail": {
+    "titre": "Routage",
+    "n": 1
+   },
+   "rang": 0,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056754
+   },
+   "expireLe": {
+    "$date": 1803366056754
+   }
+  },
+  "reseau/v1/boites/agentB/notifications/38cb78bbcdf369fef15ef3c488940181": {
+   "type": "confirmation",
+   "lien": {
+    "ecran": "fil",
+    "id": "0f0e93c6a2b01faf296614fb4551995c",
+    "institutionId": "b"
+   },
+   "detail": {
+    "titre": "Travaux pratiques réseaux",
+    "etablissement": "Université Fictive B"
+   },
+   "rang": 0,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056469
+   },
+   "expireLe": {
+    "$date": 1803366056469
+   }
+  },
+  "reseau/v1/boites/agentB/notifications/7f0432c11966df2010aecd4b1c63d572": {
+   "type": "disponibilite",
+   "lien": {
+    "ecran": "disponibilite",
+    "id": "82538268adc6f7a02206ecc80169bba7",
+    "institutionId": "b"
+   },
+   "detail": {
+    "nom": "Nadia Fall"
+   },
+   "rang": 0,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056640
+   },
+   "expireLe": {
+    "$date": 1803366056640
+   }
+  },
+  "reseau/v1/boites/agentB/notifications/82fc2492fa2edcc337058e00868ff14c": {
+   "type": "disponibilite",
+   "lien": {
+    "ecran": "disponibilite",
+    "id": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+    "institutionId": "b"
+   },
+   "detail": {
+    "nom": "Cheikh Diop"
+   },
+   "rang": 0,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056656
+   },
+   "expireLe": {
+    "$date": 1803366056656
+   }
+  },
+  "reseau/v1/boites/agentB/notifications/message-027a50152d3409c16d3928c8f3d0aa9e": {
+   "type": "message",
+   "lien": {
+    "ecran": "fil",
+    "id": "027a50152d3409c16d3928c8f3d0aa9e",
+    "institutionId": "b"
+   },
+   "detail": {
+    "titre": "Routage",
+    "n": 2
+   },
+   "rang": 2,
+   "uid": "agentB",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056940
+   },
+   "expireLe": {
+    "$date": 1803366056940
+   }
+  },
+  "reseau/v1/boites/agentB2/notifications/7f0432c11966df2010aecd4b1c63d572": {
+   "type": "disponibilite",
+   "lien": {
+    "ecran": "disponibilite",
+    "id": "82538268adc6f7a02206ecc80169bba7",
+    "institutionId": "b"
+   },
+   "detail": {
+    "nom": "Nadia Fall"
+   },
+   "rang": 0,
+   "uid": "agentB2",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056640
+   },
+   "expireLe": {
+    "$date": 1803366056640
+   }
+  },
+  "reseau/v1/boites/agentB2/notifications/82fc2492fa2edcc337058e00868ff14c": {
+   "type": "disponibilite",
+   "lien": {
+    "ecran": "disponibilite",
+    "id": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+    "institutionId": "b"
+   },
+   "detail": {
+    "nom": "Cheikh Diop"
+   },
+   "rang": 0,
+   "uid": "agentB2",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056656
+   },
+   "expireLe": {
+    "$date": 1803366056656
+   }
+  },
+  "reseau/v1/boites/agentC/notifications/7e61b5c6ca2748d59358ff47249973d0": {
+   "type": "disponibilite",
+   "lien": {
+    "ecran": "disponibilite",
+    "id": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+    "institutionId": "c"
+   },
+   "detail": {
+    "nom": "Cheikh Diop"
+   },
+   "rang": 0,
+   "uid": "agentC",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056671
+   },
+   "expireLe": {
+    "$date": 1803366056671
+   }
+  },
+  "reseau/v1/boites/reseaux/fils/027a50152d3409c16d3928c8f3d0aa9e": {
+   "luLe": {
+    "$date": 1798182056923
+   },
+   "lus": 2
+  },
+  "reseau/v1/boites/reseaux/fils/0f0e93c6a2b01faf296614fb4551995c": {
+   "luLe": {
+    "$date": 1794726056111
+   },
+   "lus": 3
+  },
+  "reseau/v1/boites/reseaux/notifications/ae29bc374adeebcf16417a80a56c0e30": {
+   "type": "entretien",
+   "lien": {
+    "ecran": "fil",
+    "id": "027a50152d3409c16d3928c8f3d0aa9e",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage"
+   },
+   "rang": 0,
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182057007
+   },
+   "expireLe": {
+    "$date": 1803366057007
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/c0c42e5ce651186385db7bd55d5d8ee9": {
+   "type": "proposition",
+   "lien": {
+    "ecran": "fil",
+    "id": "027a50152d3409c16d3928c8f3d0aa9e",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage",
+    "etablissement": "Université Fictive B"
+   },
+   "rang": 0,
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182057019
+   },
+   "expireLe": {
+    "$date": 1803366057019
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/dc26ab64b93317410d7c20d0f8022449": {
+   "type": "proposition",
+   "lien": {
+    "ecran": "fil",
+    "id": "0f0e93c6a2b01faf296614fb4551995c",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Travaux pratiques réseaux",
+    "etablissement": "Université Fictive B"
+   },
+   "rang": 0,
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056456
+   },
+   "expireLe": {
+    "$date": 1803366056456
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/message-027a50152d3409c16d3928c8f3d0aa9e": {
+   "type": "message",
+   "lien": {
+    "ecran": "fil",
+    "id": "027a50152d3409c16d3928c8f3d0aa9e",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage",
+    "etablissement": "Université Fictive B",
+    "n": 3
+   },
+   "rang": 3,
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056981
+   },
+   "expireLe": {
+    "$date": 1803366056981
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/offre-2f17f6d2c4fc30c09be421bb93644e40": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "2f17f6d2c4fc30c09be421bb93644e40",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Commutation",
+    "etablissement": "Université Fictive B",
+    "urgent": 1,
+    "modifiee": 0
+   },
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056556
+   },
+   "expireLe": {
+    "$date": 1803366056556
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/offre-daaea544b4d7542f805fa429d7a74382": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage",
+    "etablissement": "Université Fictive B",
+    "urgent": 0,
+    "modifiee": 0
+   },
+   "uid": "reseaux",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056538
+   },
+   "expireLe": {
+    "$date": 1803366056538
+   }
+  },
+  "reseau/v1/boites/reseaux/notifications/offre-eb97b088f7270219cc2690507fd29378": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "eb97b088f7270219cc2690507fd29378",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Réseaux sans fil",
+    "etablissement": "Université Fictive B",
+    "urgent": 0,
+    "modifiee": 0
+   },
+   "uid": "reseaux",
+   "creeLe": {
+    "$date": 1798182056572
+   },
+   "expireLe": {
+    "$date": 1803366056572
+   },
+   "caduque": true,
+   "lu": true
+  },
+  "reseau/v1/boites/reseaux2/notifications/33d0482a319baeadd341a1bb8e056a68": {
+   "type": "contact",
+   "lien": {
+    "ecran": "fil",
+    "id": "f504a07cfcc310fbb453f97f27804ffe",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage",
+    "etablissement": "Université Fictive B",
+    "n": 1
+   },
+   "rang": 0,
+   "uid": "reseaux2",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182057061
+   },
+   "expireLe": {
+    "$date": 1803366057061
+   }
+  },
+  "reseau/v1/boites/reseaux2/notifications/offre-2f17f6d2c4fc30c09be421bb93644e40": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "2f17f6d2c4fc30c09be421bb93644e40",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Commutation",
+    "etablissement": "Université Fictive B",
+    "urgent": 1,
+    "modifiee": 0
+   },
+   "uid": "reseaux2",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056556
+   },
+   "expireLe": {
+    "$date": 1803366056556
+   }
+  },
+  "reseau/v1/boites/reseaux2/notifications/offre-daaea544b4d7542f805fa429d7a74382": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Routage",
+    "etablissement": "Université Fictive B",
+    "urgent": 0,
+    "modifiee": 0
+   },
+   "uid": "reseaux2",
+   "lu": false,
+   "caduque": false,
+   "creeLe": {
+    "$date": 1798182056538
+   },
+   "expireLe": {
+    "$date": 1803366056538
+   }
+  },
+  "reseau/v1/boites/reseaux2/notifications/offre-eb97b088f7270219cc2690507fd29378": {
+   "type": "offre",
+   "rang": 1,
+   "lien": {
+    "ecran": "offre",
+    "id": "eb97b088f7270219cc2690507fd29378",
+    "institutionId": ""
+   },
+   "detail": {
+    "titre": "Réseaux sans fil",
+    "etablissement": "Université Fictive B",
+    "urgent": 0,
+    "modifiee": 0
+   },
+   "uid": "reseaux2",
+   "creeLe": {
+    "$date": 1798182056572
+   },
+   "expireLe": {
+    "$date": 1803366056572
+   },
+   "caduque": true,
+   "lu": true
+  },
+  "reseau/v1/boites/reseaux2/offres/daaea544b4d7542f805fa429d7a74382": {
+   "marque": "sauvegardee",
+   "matiere": "Routage",
+   "etablissement": "Université Fictive B",
+   "le": {
+    "$date": 1798182057069
+   }
+  },
+  "reseau/v1/candidatures/027a50152d3409c16d3928c8f3d0aa9e": {
+   "uid": "reseaux",
+   "institutionId": "b",
+   "titre": "Routage",
+   "campusId": "",
+   "offreId": "daaea544b4d7542f805fa429d7a74382",
+   "candidat": true,
+   "recruteurs": [
+    "agentB"
+   ],
+   "origine": "enseignant",
+   "creeLe": {
+    "$date": 1798182056644
+   },
+   "nom": "Nadia Fall",
+   "majLe": {
+    "$date": 1798182056993
+   },
+   "etat": "proposition",
+   "historique": [
+    {
+     "etat": "envoyee",
+     "le": {
+      "$date": 1798182056644
+     },
+     "cote": "enseignant"
+    },
+    {
+     "etat": "discussion",
+     "le": {
+      "$date": 1798182056956
+     },
+     "cote": "etablissement"
+    },
+    {
+     "etat": "entretien",
+     "le": {
+      "$date": 1798182056979
+     },
+     "cote": "etablissement"
+    },
+    {
+     "etat": "proposition",
+     "le": {
+      "$date": 1798182056993
+     },
+     "cote": "etablissement"
+    }
+   ]
+  },
+  "reseau/v1/candidatures/0f0e93c6a2b01faf296614fb4551995c": {
+   "uid": "reseaux",
+   "institutionId": "b",
+   "titre": "Travaux pratiques réseaux",
+   "campusId": "",
+   "offreId": "b896341408789a4d9796e5ec26675b7f",
+   "candidat": true,
+   "recruteurs": [
+    "agentB"
+   ],
+   "origine": "enseignant",
+   "creeLe": {
+    "$date": 1794726056054
+   },
+   "nom": "Nadia Fall",
+   "majLe": {
+    "$date": 1794726056111
+   },
+   "etat": "confirmee",
+   "historique": [
+    {
+     "etat": "envoyee",
+     "le": {
+      "$date": 1794726056054
+     },
+     "cote": "enseignant"
+    },
+    {
+     "etat": "proposition",
+     "le": {
+      "$date": 1794726056080
+     },
+     "cote": "etablissement"
+    },
+    {
+     "etat": "confirmee",
+     "le": {
+      "$date": 1794726056111
+     },
+     "cote": "enseignant"
+    }
+   ]
+  },
+  "reseau/v1/candidatures/f504a07cfcc310fbb453f97f27804ffe": {
+   "uid": "reseaux2",
+   "majLe": {
+    "$date": 1798182057039
+   },
+   "institutionId": "b",
+   "titre": "Routage",
+   "campusId": "",
+   "offreId": "daaea544b4d7542f805fa429d7a74382",
+   "candidat": false,
+   "recruteurs": [
+    "agentB"
+   ],
+   "origine": "etablissement",
+   "creeLe": {
+    "$date": 1798182057039
+   },
+   "etat": "discussion",
+   "nom": "Cheikh Diop",
+   "historique": [
+    {
+     "etat": "discussion",
+     "le": {
+      "$date": 1798182057039
+     },
+     "cote": "etablissement"
+    }
+   ]
+  },
+  "reseau/v1/cvs/0581479167ac0de88f00ce7b71291745": {
+   "uid": "reseaux",
+   "nom": "cv-nadia-fall.pdf",
+   "taille": 45,
+   "empreinte": "4d0d9720208e659e08d579e4dc8712288f399843b704147a7a9b95c81e04a1b6",
+   "chemin": "reseau/cv/reseaux/0581479167ac0de88f00ce7b71291745.pdf",
+   "version": 1,
+   "creeLe": {
+    "$date": 1798182056664
+   },
+   "analyse": "demo",
+   "statut": "sain",
+   "expireLe": {
+    "$date": 1829718056923
+   }
+  },
+  "reseau/v1/disponibilites/2327b2dcfa4bc6f4e76d0fb08ca1d60d": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "14:00",
+     "fin": "18:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [
+    "Routage"
+   ],
+   "niveaux": [
+    "L3"
+   ],
+   "ville": "Nouakchott",
+   "modalites": [],
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "hebdoMax": 360,
+   "masquerOrigine": true,
+   "cible": "tous",
+   "institutions": [],
+   "exclus": [],
+   "fuseau": "Africa/Nouakchott",
+   "uid": "reseaux2",
+   "libres": [
+    {
+     "jour": 1,
+     "debut": "14:00",
+     "fin": "18:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "creeLe": {
+    "$date": 1798182056226
+   },
+   "motifPause": "",
+   "majLe": {
+    "$date": 1798182056241
+   },
+   "expireLe": {
+    "$date": 1803366056241
+   },
+   "publieeLe": {
+    "$date": 1798182056241
+   },
+   "nom": "Cheikh Diop",
+   "version": 2,
+   "statut": "publiee"
+  },
+  "reseau/v1/disponibilites/2327b2dcfa4bc6f4e76d0fb08ca1d60d/destinataires/b": {
+   "le": {
+    "$date": 1798182056519
+   }
+  },
+  "reseau/v1/disponibilites/2327b2dcfa4bc6f4e76d0fb08ca1d60d/destinataires/c": {
+   "le": {
+    "$date": 1798182056519
+   }
+  },
+  "reseau/v1/disponibilites/73663efdc02c11583ff625c3c8569228": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "jour": 3
+    }
+   ],
+   "exceptions": [],
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [],
+   "niveaux": [],
+   "ville": "",
+   "modalites": [],
+   "langues": [],
+   "presentation": "",
+   "hebdoMax": 0,
+   "masquerOrigine": true,
+   "cible": "tous",
+   "institutions": [],
+   "exclus": [],
+   "fuseau": "Africa/Nouakchott",
+   "uid": "reseaux",
+   "statut": "brouillon",
+   "version": 1,
+   "libres": [
+    {
+     "jour": 3,
+     "debut": "08:00",
+     "fin": "10:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "creeLe": {
+    "$date": 1798182056258
+   },
+   "majLe": {
+    "$date": 1798182056258
+   },
+   "publieeLe": null,
+   "expireLe": null,
+   "motifPause": ""
+  },
+  "reseau/v1/disponibilites/82538268adc6f7a02206ecc80169bba7": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "14:00",
+     "fin": "18:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [
+    "Routage"
+   ],
+   "niveaux": [
+    "L3"
+   ],
+   "ville": "Nouakchott",
+   "modalites": [],
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "hebdoMax": 360,
+   "masquerOrigine": true,
+   "cible": "tous",
+   "institutions": [],
+   "exclus": [],
+   "fuseau": "Africa/Nouakchott",
+   "uid": "reseaux",
+   "libres": [
+    {
+     "jour": 1,
+     "debut": "14:00",
+     "fin": "18:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "creeLe": {
+    "$date": 1798182056192
+   },
+   "motifPause": "",
+   "majLe": {
+    "$date": 1798182056209
+   },
+   "expireLe": {
+    "$date": 1803366056209
+   },
+   "publieeLe": {
+    "$date": 1798182056209
+   },
+   "nom": "Nadia Fall",
+   "version": 2,
+   "statut": "publiee"
+  },
+  "reseau/v1/disponibilites/82538268adc6f7a02206ecc80169bba7/destinataires/b": {
+   "le": {
+    "$date": 1798182056499
+   }
+  },
+  "reseau/v1/engagements/46b3751d676f864c243724951f849bf3": {
+   "du": "2026-11-17",
+   "au": "2027-02-03",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "jour": 5
+    }
+   ],
+   "exceptions": [],
+   "modalite": "presentiel",
+   "lieu": "",
+   "matiere": "Travaux pratiques réseaux",
+   "fuseau": "Africa/Nouakchott",
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "uid": "reseaux",
+   "enseignant": "Nadia Fall",
+   "filId": "0f0e93c6a2b01faf296614fb4551995c",
+   "offreId": "b896341408789a4d9796e5ec26675b7f",
+   "campusId": "",
+   "statut": "confirme",
+   "confirmeLe": {
+    "$date": 1794726056111
+   },
+   "libere": false,
+   "rattachement": "aValider",
+   "debut": {
+    "$date": 1795248000000
+   },
+   "heuresAValider": [
+    "2026-11-28"
+   ]
+  },
+  "reseau/v1/engagements/46b3751d676f864c243724951f849bf3/heures_vacation/2026-11-21": {
+   "date": "2026-11-21",
+   "mois": "2026-11",
+   "prevues": 120,
+   "note": "",
+   "declareLe": {
+    "$date": 1798182056141
+   },
+   "engagementId": "46b3751d676f864c243724951f849bf3",
+   "institutionId": "b",
+   "uid": "reseaux",
+   "enseignant": "Nadia Fall",
+   "matiere": "Travaux pratiques réseaux",
+   "minutes": 90,
+   "valide": true,
+   "valideePar": "Fatma Bilal",
+   "valideeLe": {
+    "$date": 1798182056156
+   },
+   "corrections": [
+    {
+     "minutes": 120,
+     "par": "Fatma Bilal",
+     "motif": "Départ avancé",
+     "le": {
+      "$date": 1798182056156
+     }
+    }
+   ]
+  },
+  "reseau/v1/engagements/46b3751d676f864c243724951f849bf3/heures_vacation/2026-11-28": {
+   "date": "2026-11-28",
+   "mois": "2026-11",
+   "minutes": 120,
+   "prevues": 120,
+   "note": "",
+   "valide": false,
+   "declareLe": {
+    "$date": 1798182056177
+   },
+   "corrections": [],
+   "engagementId": "46b3751d676f864c243724951f849bf3",
+   "institutionId": "b",
+   "uid": "reseaux",
+   "enseignant": "Nadia Fall",
+   "matiere": "Travaux pratiques réseaux"
+  },
+  "reseau/v1/equipes/b/disponibilites/2327b2dcfa4bc6f4e76d0fb08ca1d60d": {
+   "disponibiliteId": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+   "nom": "Cheikh Diop",
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [
+    "Routage"
+   ],
+   "niveaux": [
+    "L3"
+   ],
+   "ville": "Nouakchott",
+   "modalites": [],
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "hebdoMax": 360,
+   "libres": [
+    {
+     "jour": 1,
+     "debut": "14:00",
+     "fin": "18:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "fuseau": "Africa/Nouakchott",
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "expireLe": {
+    "$date": 1803366056241
+   },
+   "publieeLe": {
+    "$date": 1798182056241
+   },
+   "version": 2,
+   "origines": []
+  },
+  "reseau/v1/equipes/b/disponibilites/82538268adc6f7a02206ecc80169bba7": {
+   "disponibiliteId": "82538268adc6f7a02206ecc80169bba7",
+   "nom": "Nadia Fall",
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [
+    "Routage"
+   ],
+   "niveaux": [
+    "L3"
+   ],
+   "ville": "Nouakchott",
+   "modalites": [],
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "hebdoMax": 360,
+   "libres": [
+    {
+     "jour": 1,
+     "debut": "14:00",
+     "fin": "18:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "fuseau": "Africa/Nouakchott",
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "expireLe": {
+    "$date": 1803366056209
+   },
+   "publieeLe": {
+    "$date": 1798182056209
+   },
+   "version": 2,
+   "origines": []
+  },
+  "reseau/v1/equipes/b/favoris/reseaux": {
+   "nom": "Nadia Fall",
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "ville": "Nouakchott",
+   "le": {
+    "$date": 1798182057026
+   }
+  },
+  "reseau/v1/equipes/c/disponibilites/2327b2dcfa4bc6f4e76d0fb08ca1d60d": {
+   "disponibiliteId": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+   "nom": "Cheikh Diop",
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matieres": [
+    "Routage"
+   ],
+   "niveaux": [
+    "L3"
+   ],
+   "ville": "Nouakchott",
+   "modalites": [],
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "hebdoMax": 360,
+   "libres": [
+    {
+     "jour": 1,
+     "debut": "14:00",
+     "fin": "18:00",
+     "du": "2027-01-08",
+     "au": "2027-03-12"
+    }
+   ],
+   "fuseau": "Africa/Nouakchott",
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "expireLe": {
+    "$date": 1803366056241
+   },
+   "publieeLe": {
+    "$date": 1798182056241
+   },
+   "version": 2,
+   "origines": []
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e": {
+   "contexteId": "daaea544b4d7542f805fa429d7a74382",
+   "institutionId": "b",
+   "titre": "Routage",
+   "campusId": "",
+   "offreId": "daaea544b4d7542f805fa429d7a74382",
+   "etablissement": "Université Fictive B",
+   "origine": "enseignant",
+   "creeLe": {
+    "$date": 1798182056644
+   },
+   "disponibiliteId": "",
+   "enseignantId": "reseaux",
+   "contexte": "offre",
+   "recruteurs": [
+    "agentB"
+   ],
+   "enseignant": "Nadia Fall",
+   "bloquePar": "",
+   "statut": "ouvert",
+   "vu": {},
+   "reponduLe": {
+    "$date": 1798182056956
+   },
+   "dernierDe": "etablissement",
+   "dernierType": "proposition",
+   "dernierLe": {
+    "$date": 1798182056993
+   },
+   "messages": 5,
+   "propositionId": "cd1f299a709c7ab31be744b8915c2106"
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/entretiens/5fb8f035f6354048f37ffb1dbc553e7b": {
+   "par": "etablissement",
+   "creneaux": [
+    {
+     "debut": {
+      "$date": 1798365600000
+     },
+     "minutes": 30
+    },
+    {
+     "debut": {
+      "$date": 1798452000000
+     },
+     "minutes": 30
+    }
+   ],
+   "lieu": "",
+   "lien": "https://visio.test/routage",
+   "statut": "propose",
+   "choisi": null,
+   "creeLe": {
+    "$date": 1798182056979
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/internes/compteRendu": {
+   "texte": "Profil solide, à confirmer.",
+   "par": "Fatma Bilal",
+   "majLe": {
+    "$date": 1798182057017
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/messages/286ec31133df0d704b6001b98183fcd6": {
+   "n": 3,
+   "de": "agentB",
+   "cote": "etablissement",
+   "nom": "Fatma Bilal",
+   "type": "texte",
+   "texte": "Merci. Pouvez-vous venir de 16 h à 18 h ?",
+   "cible": "",
+   "detail": {},
+   "le": {
+    "$date": 1798182056956
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/messages/5fb8f035f6354048f37ffb1dbc553e7b": {
+   "n": 4,
+   "de": "agentB",
+   "cote": "etablissement",
+   "nom": "Fatma Bilal",
+   "type": "entretien",
+   "texte": "",
+   "cible": "5fb8f035f6354048f37ffb1dbc553e7b",
+   "detail": {},
+   "le": {
+    "$date": 1798182056979
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/messages/696f158b9219431f21228f723946a522": {
+   "n": 1,
+   "de": "reseaux",
+   "cote": "enseignant",
+   "nom": "Nadia Fall",
+   "type": "texte",
+   "texte": "Bonjour, je suis libre le mardi après-midi.",
+   "cible": "",
+   "detail": {},
+   "le": {
+    "$date": 1798182056644
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/messages/cd1f299a709c7ab31be744b8915c2106": {
+   "n": 5,
+   "de": "agentB",
+   "cote": "etablissement",
+   "nom": "Fatma Bilal",
+   "type": "proposition",
+   "texte": "",
+   "cible": "cd1f299a709c7ab31be744b8915c2106",
+   "detail": {},
+   "le": {
+    "$date": 1798182056993
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/messages/cv-1e0f46ebd8e91d4df44cf7420d7f8dc5-1": {
+   "n": 2,
+   "de": "reseaux",
+   "cote": "enseignant",
+   "nom": "Nadia Fall",
+   "type": "cv",
+   "texte": "cv-nadia-fall.pdf",
+   "cible": "1e0f46ebd8e91d4df44cf7420d7f8dc5",
+   "detail": {},
+   "le": {
+    "$date": 1798182056923
+   }
+  },
+  "reseau/v1/fils/027a50152d3409c16d3928c8f3d0aa9e/propositions/cd1f299a709c7ab31be744b8915c2106": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "16:00",
+     "fin": "18:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "modalite": "presentiel",
+   "lieu": "",
+   "matiere": "Routage",
+   "fuseau": "Africa/Nouakchott",
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "par": "etablissement",
+   "statut": "active",
+   "accords": {
+    "enseignant": false,
+    "etablissement": true
+   },
+   "creeLe": {
+    "$date": 1798182056993
+   }
+  },
+  "reseau/v1/fils/0f0e93c6a2b01faf296614fb4551995c": {
+   "contexteId": "b896341408789a4d9796e5ec26675b7f",
+   "institutionId": "b",
+   "titre": "Travaux pratiques réseaux",
+   "campusId": "",
+   "offreId": "b896341408789a4d9796e5ec26675b7f",
+   "etablissement": "Université Fictive B",
+   "origine": "enseignant",
+   "creeLe": {
+    "$date": 1794726056054
+   },
+   "disponibiliteId": "",
+   "enseignantId": "reseaux",
+   "contexte": "offre",
+   "recruteurs": [
+    "agentB"
+   ],
+   "enseignant": "Nadia Fall",
+   "bloquePar": "",
+   "statut": "ouvert",
+   "vu": {},
+   "reponduLe": {
+    "$date": 1794726056080
+   },
+   "propositionId": "46b3751d676f864c243724951f849bf3",
+   "dernierType": "systeme",
+   "dernierLe": {
+    "$date": 1794726056111
+   },
+   "messages": 3,
+   "dernierDe": "enseignant"
+  },
+  "reseau/v1/fils/0f0e93c6a2b01faf296614fb4551995c/messages/46b3751d676f864c243724951f849bf3": {
+   "n": 2,
+   "de": "agentB",
+   "cote": "etablissement",
+   "nom": "Fatma Bilal",
+   "type": "proposition",
+   "texte": "",
+   "cible": "46b3751d676f864c243724951f849bf3",
+   "detail": {},
+   "le": {
+    "$date": 1794726056080
+   }
+  },
+  "reseau/v1/fils/0f0e93c6a2b01faf296614fb4551995c/messages/46b3751d676f864c243724951f849bf3-accord": {
+   "n": 3,
+   "de": "reseaux",
+   "cote": "enseignant",
+   "nom": "Nadia Fall",
+   "type": "systeme",
+   "texte": "",
+   "cible": "46b3751d676f864c243724951f849bf3",
+   "detail": {
+    "evenement": "proposition-confirmee"
+   },
+   "le": {
+    "$date": 1794726056111
+   }
+  },
+  "reseau/v1/fils/0f0e93c6a2b01faf296614fb4551995c/messages/780f64d0ad3a30fba541a0ea83532576": {
+   "n": 1,
+   "de": "reseaux",
+   "cote": "enseignant",
+   "nom": "Nadia Fall",
+   "type": "texte",
+   "texte": "Je suis libre le samedi matin.",
+   "cible": "",
+   "detail": {},
+   "le": {
+    "$date": 1794726056054
+   }
+  },
+  "reseau/v1/fils/0f0e93c6a2b01faf296614fb4551995c/propositions/46b3751d676f864c243724951f849bf3": {
+   "du": "2026-11-17",
+   "au": "2027-02-03",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "jour": 5
+    }
+   ],
+   "exceptions": [],
+   "modalite": "presentiel",
+   "lieu": "",
+   "matiere": "Travaux pratiques réseaux",
+   "fuseau": "Africa/Nouakchott",
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "par": "etablissement",
+   "creeLe": {
+    "$date": 1794726056080
+   },
+   "accords": {
+    "etablissement": true,
+    "enseignant": true
+   },
+   "statut": "confirmee"
+  },
+  "reseau/v1/fils/f504a07cfcc310fbb453f97f27804ffe": {
+   "contexteId": "daaea544b4d7542f805fa429d7a74382",
+   "institutionId": "b",
+   "titre": "Routage",
+   "campusId": "",
+   "offreId": "daaea544b4d7542f805fa429d7a74382",
+   "etablissement": "Université Fictive B",
+   "origine": "etablissement",
+   "creeLe": {
+    "$date": 1798182057039
+   },
+   "disponibiliteId": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+   "dernierType": "texte",
+   "dernierLe": {
+    "$date": 1798182057039
+   },
+   "reponduLe": null,
+   "enseignantId": "reseaux2",
+   "contexte": "offre",
+   "messages": 1,
+   "propositionId": "",
+   "recruteurs": [
+    "agentB"
+   ],
+   "enseignant": "Cheikh Diop",
+   "bloquePar": "",
+   "dernierDe": "etablissement",
+   "statut": "demande",
+   "vu": {}
+  },
+  "reseau/v1/fils/f504a07cfcc310fbb453f97f27804ffe/messages/d1dddce5f38a4896bdd9f4435fa0dbb9": {
+   "n": 1,
+   "de": "agentB",
+   "cote": "etablissement",
+   "nom": "Fatma Bilal",
+   "type": "texte",
+   "texte": "Votre profil nous intéresse.",
+   "cible": "",
+   "detail": {},
+   "le": {
+    "$date": 1798182057039
+   }
+  },
+  "reseau/v1/offres/2f17f6d2c4fc30c09be421bb93644e40": {
+   "du": "2026-12-28",
+   "au": "2026-12-28",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "date": "2026-12-28"
+    }
+   ],
+   "exceptions": [],
+   "flexible": false,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Commutation",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "remplacement",
+   "volumeTotal": 0,
+   "volumeHebdo": 0,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "presentiel",
+   "langues": [
+    "fr"
+   ],
+   "pieces": [],
+   "remuneration": 0,
+   "uniteRemuneration": "",
+   "details": "",
+   "reponseHeures": 48,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "modele": false,
+   "version": 1,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1798182056301
+   },
+   "clotureLe": null,
+   "reponses": 0,
+   "majLe": {
+    "$date": 1798182056314
+   },
+   "limite": {
+    "$date": 1798354856314
+   },
+   "publieeLe": {
+    "$date": 1798182056314
+   },
+   "statut": "publiee",
+   "versionAlerte": 1
+  },
+  "reseau/v1/offres/4dd0da7287cafc081ef35fd7b1f3c4ca": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [],
+   "exceptions": [],
+   "flexible": true,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Sécurité des réseaux",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "reguliere",
+   "volumeTotal": 0,
+   "volumeHebdo": 0,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "presentiel",
+   "langues": [
+    "fr"
+   ],
+   "limite": {
+    "$date": 1799910056330
+   },
+   "pieces": [],
+   "remuneration": 0,
+   "uniteRemuneration": "",
+   "details": "",
+   "reponseHeures": 0,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "statut": "brouillon",
+   "modele": false,
+   "version": 1,
+   "versionAlerte": 0,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1798182056333
+   },
+   "majLe": {
+    "$date": 1798182056333
+   },
+   "publieeLe": null,
+   "clotureLe": null,
+   "reponses": 0
+  },
+  "reseau/v1/offres/b14572506f7fd9ae36b3cb8b01501ef0": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "flexible": false,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Modèle réseaux",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "reguliere",
+   "volumeTotal": 0,
+   "volumeHebdo": 0,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "presentiel",
+   "langues": [
+    "fr"
+   ],
+   "limite": {
+    "$date": 1799910056342
+   },
+   "pieces": [],
+   "remuneration": 0,
+   "uniteRemuneration": "",
+   "details": "",
+   "reponseHeures": 0,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "statut": "brouillon",
+   "modele": true,
+   "version": 1,
+   "versionAlerte": 0,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1798182056345
+   },
+   "majLe": {
+    "$date": 1798182056345
+   },
+   "publieeLe": null,
+   "clotureLe": null,
+   "reponses": 0
+  },
+  "reseau/v1/offres/b896341408789a4d9796e5ec26675b7f": {
+   "du": "2026-11-17",
+   "au": "2027-02-03",
+   "plages": [
+    {
+     "debut": "08:00",
+     "fin": "10:00",
+     "jour": 5
+    }
+   ],
+   "exceptions": [],
+   "flexible": false,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Travaux pratiques réseaux",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "reguliere",
+   "volumeTotal": 0,
+   "volumeHebdo": 0,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "presentiel",
+   "langues": [
+    "fr"
+   ],
+   "limite": {
+    "$date": 1795590056011
+   },
+   "pieces": [],
+   "remuneration": 0,
+   "uniteRemuneration": "",
+   "details": "",
+   "reponseHeures": 0,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "modele": false,
+   "version": 1,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1794726056015
+   },
+   "clotureLe": null,
+   "majLe": {
+    "$date": 1794726056034
+   },
+   "publieeLe": {
+    "$date": 1794726056034
+   },
+   "statut": "publiee",
+   "versionAlerte": 1,
+   "reponses": 1
+  },
+  "reseau/v1/offres/daaea544b4d7542f805fa429d7a74382": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "15:00",
+     "fin": "17:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "flexible": false,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Routage",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "reguliere",
+   "volumeTotal": 0,
+   "volumeHebdo": 120,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "presentiel",
+   "langues": [
+    "fr"
+   ],
+   "limite": {
+    "$date": 1799910056268
+   },
+   "pieces": [
+    "CV",
+    "Diplôme"
+   ],
+   "remuneration": 250000,
+   "uniteRemuneration": "heure",
+   "details": "Groupe de 25 étudiants.",
+   "reponseHeures": 0,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "modele": false,
+   "version": 1,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1798182056272
+   },
+   "clotureLe": null,
+   "majLe": {
+    "$date": 1798182056284
+   },
+   "publieeLe": {
+    "$date": 1798182056284
+   },
+   "statut": "publiee",
+   "versionAlerte": 1,
+   "reponses": 1
+  },
+  "reseau/v1/offres/eb97b088f7270219cc2690507fd29378": {
+   "du": "2027-01-08",
+   "au": "2027-03-12",
+   "plages": [
+    {
+     "debut": "10:00",
+     "fin": "12:00",
+     "jour": 1
+    }
+   ],
+   "exceptions": [],
+   "flexible": false,
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "matiere": "Réseaux sans fil",
+   "niveaux": [
+    "L3"
+   ],
+   "type": "reguliere",
+   "volumeTotal": 0,
+   "volumeHebdo": 0,
+   "ville": "Nouakchott",
+   "lieu": "Bâtiment des sciences",
+   "modalite": "distance",
+   "langues": [
+    "fr"
+   ],
+   "limite": {
+    "$date": 1799910056353
+   },
+   "pieces": [],
+   "remuneration": 0,
+   "uniteRemuneration": "",
+   "details": "",
+   "reponseHeures": 0,
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "campusId": "",
+   "campus": "",
+   "fuseau": "Africa/Nouakchott",
+   "modele": false,
+   "version": 1,
+   "recruteurs": [
+    "agentB"
+   ],
+   "creeLe": {
+    "$date": 1798182056355
+   },
+   "reponses": 0,
+   "publieeLe": {
+    "$date": 1798182056367
+   },
+   "versionAlerte": 1,
+   "clotureLe": {
+    "$date": 1798182056633
+   },
+   "majLe": {
+    "$date": 1798182056633
+   },
+   "statut": "annulee"
+  },
+  "reseau/v1/partages/1e0f46ebd8e91d4df44cf7420d7f8dc5": {
+   "uid": "reseaux",
+   "cvId": "0581479167ac0de88f00ce7b71291745",
+   "filId": "027a50152d3409c16d3928c8f3d0aa9e",
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "nom": "cv-nadia-fall.pdf",
+   "version": 1,
+   "statut": "actif",
+   "envois": 1,
+   "partageLe": {
+    "$date": 1798182056923
+   },
+   "expireLe": {
+    "$date": 1829718056923
+   },
+   "ouvertLe": {
+    "$date": 1798182056940
+   },
+   "ouvertures": 1
+  },
+  "reseau/v1/partages/1e0f46ebd8e91d4df44cf7420d7f8dc5/acces/6ljxaATahF8A62R7YU2o": {
+   "nom": "Fatma Bilal",
+   "etablissement": "Université Fictive B",
+   "le": {
+    "$date": 1798182056940
+   }
+  },
+  "reseau/v1/profils/compta": {
+   "uid": "compta",
+   "nom": "Aïcha Mint Ely",
+   "villes": [],
+   "modalites": [],
+   "hebdoMax": 0,
+   "fuseau": "Africa/Nouakchott",
+   "verifie": true,
+   "mode": "immediat",
+   "accuses": false,
+   "exclus": [],
+   "creeLe": {
+    "$date": 1798182055958
+   },
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "matieres": [
+    "Routage"
+   ],
+   "majLe": {
+    "$date": 1798182055977
+   },
+   "ville": "Nouakchott",
+   "niveaux": [
+    "L3"
+   ],
+   "disciplines": [
+    "gestion.compta"
+   ],
+   "alertes": true,
+   "favori": true,
+   "cles": [
+    "gestion.compta",
+    "gestion"
+   ],
+   "trajetMinutes": 30
+  },
+  "reseau/v1/profils/muet": {
+   "uid": "muet",
+   "nom": "Oumar Sy",
+   "villes": [],
+   "modalites": [],
+   "hebdoMax": 0,
+   "fuseau": "Africa/Nouakchott",
+   "verifie": true,
+   "alertes": false,
+   "mode": "immediat",
+   "accuses": false,
+   "exclus": [],
+   "creeLe": {
+    "$date": 1798182055987
+   },
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "matieres": [
+    "Routage"
+   ],
+   "majLe": {
+    "$date": 1798182056003
+   },
+   "ville": "Nouakchott",
+   "niveaux": [
+    "L3"
+   ],
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "favori": true,
+   "cles": [
+    "info.reseaux",
+    "info"
+   ],
+   "trajetMinutes": 30
+  },
+  "reseau/v1/profils/reseaux": {
+   "uid": "reseaux",
+   "nom": "Nadia Fall",
+   "villes": [],
+   "modalites": [],
+   "hebdoMax": 0,
+   "fuseau": "Africa/Nouakchott",
+   "verifie": true,
+   "mode": "immediat",
+   "accuses": false,
+   "exclus": [],
+   "creeLe": {
+    "$date": 1798182055859
+   },
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "matieres": [
+    "Routage"
+   ],
+   "majLe": {
+    "$date": 1798182055906
+   },
+   "ville": "Nouakchott",
+   "niveaux": [
+    "L3"
+   ],
+   "disciplines": [
+    "info.reseaux"
+   ],
+   "alertes": true,
+   "favori": true,
+   "cles": [
+    "info.reseaux",
+    "info"
+   ],
+   "trajetMinutes": 30
+  },
+  "reseau/v1/profils/reseaux2": {
+   "uid": "reseaux2",
+   "nom": "Cheikh Diop",
+   "villes": [],
+   "modalites": [],
+   "hebdoMax": 0,
+   "fuseau": "Africa/Nouakchott",
+   "verifie": true,
+   "mode": "immediat",
+   "accuses": false,
+   "exclus": [],
+   "creeLe": {
+    "$date": 1798182055931
+   },
+   "langues": [
+    "fr"
+   ],
+   "presentation": "Dix ans d’enseignement des réseaux.",
+   "matieres": [
+    "Routage"
+   ],
+   "majLe": {
+    "$date": 1798182055948
+   },
+   "ville": "Nouakchott",
+   "niveaux": [
+    "L3"
+   ],
+   "disciplines": [
+    "info"
+   ],
+   "alertes": true,
+   "favori": true,
+   "cles": [
+    "info",
+    "info.reseaux",
+    "info.dev",
+    "info.web",
+    "info.bd",
+    "info.systemes",
+    "info.securite",
+    "info.ia",
+    "info.archi"
+   ],
+   "trajetMinutes": 30
+  },
+  "reseau/v1/signalements/fd582f801d9422a68d30fd19153a7bde": {
+   "motif": "autre",
+   "parCote": "enseignant",
+   "institutionId": "b",
+   "etablissement": "Université Fictive B",
+   "le": {
+    "$date": 1798182057079
+   },
+   "statut": "ouvert"
+  },
+  "reseau/v1/verrous/reseaux": {
+   "n": 1,
+   "le": {
+    "$date": 1794726056111
+   }
+  },
+  "institutions/a": {
+   "nom": "Université Fictive A",
+   "ville": "Nouakchott",
+   "acces": "complet",
+   "etat": "actif",
+   "devise": "MRU",
+   "modules": [],
+   "fraisActifs": false,
+   "langue": "fr",
+   "inscriptionEtudiants": "validation",
+   "quotas": {
+    "etudiants": 5000,
+    "campus": 5
+   },
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "suspensions": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "08-31"
+     }
+    ]
+   },
+   "sigle": "UFA",
+   "recrutement": {
+    "actif": true
+   }
+  },
+  "institutions/a/members/compta": {
+   "uid": "compta",
+   "email": "compta@unitrack.test",
+   "prenom": "Aïcha",
+   "nom": "Mint Ely",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/a/members/muet": {
+   "uid": "muet",
+   "email": "muet@unitrack.test",
+   "prenom": "Oumar",
+   "nom": "Sy",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/a/members/reseaux": {
+   "uid": "reseaux",
+   "email": "reseaux@unitrack.test",
+   "prenom": "Nadia",
+   "nom": "Fall",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/a/members/reseaux2": {
+   "uid": "reseaux2",
+   "email": "reseaux2@unitrack.test",
+   "prenom": "Cheikh",
+   "nom": "Diop",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/b": {
+   "nom": "Université Fictive B",
+   "ville": "Nouakchott",
+   "acces": "complet",
+   "etat": "actif",
+   "devise": "MRU",
+   "modules": [],
+   "fraisActifs": false,
+   "langue": "fr",
+   "inscriptionEtudiants": "validation",
+   "quotas": {
+    "etudiants": 5000,
+    "campus": 5
+   },
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "suspensions": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "08-31"
+     }
+    ]
+   },
+   "sigle": "UFB",
+   "recrutement": {
+    "actif": true
+   }
+  },
+  "institutions/b/journal/4SVqdNZqHB5h5T97GKE1": {
+   "action": "offre.creation",
+   "cible": "4dd0da7287cafc081ef35fd7b1f3c4ca",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056333
+   },
+   "ecritLe": {
+    "$date": 1798182056341
+   }
+  },
+  "institutions/b/journal/8BkGbXmbtujEIc3zwp6O": {
+   "action": "offre.creation",
+   "cible": "2f17f6d2c4fc30c09be421bb93644e40",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056301
+   },
+   "ecritLe": {
+    "$date": 1798182056310
+   }
+  },
+  "institutions/b/journal/8D1bSgnCsFo3xOWd8iCu": {
+   "action": "offre.cloture",
+   "cible": "eb97b088f7270219cc2690507fd29378",
+   "detail": {
+    "motif": "annulee"
+   },
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056633
+   },
+   "ecritLe": {
+    "$date": 1798182056639
+   }
+  },
+  "institutions/b/journal/F0p1DFQ7Mtc2LCEDm0Gj": {
+   "action": "offre.creation",
+   "cible": "daaea544b4d7542f805fa429d7a74382",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056272
+   },
+   "ecritLe": {
+    "$date": 1798182056280
+   }
+  },
+  "institutions/b/journal/FWuR1P22MGUOsp5Nht69": {
+   "action": "offre.publication",
+   "cible": "b896341408789a4d9796e5ec26675b7f",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1794726056034
+   },
+   "ecritLe": {
+    "$date": 1798182056050
+   }
+  },
+  "institutions/b/journal/LfdLWDujskuZw4K1USGl": {
+   "action": "offre.publication",
+   "cible": "daaea544b4d7542f805fa429d7a74382",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056284
+   },
+   "ecritLe": {
+    "$date": 1798182056297
+   }
+  },
+  "institutions/b/journal/V54cWgAuMXFTL5AFhybd": {
+   "action": "offre.publication",
+   "cible": "2f17f6d2c4fc30c09be421bb93644e40",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056314
+   },
+   "ecritLe": {
+    "$date": 1798182056329
+   }
+  },
+  "institutions/b/journal/kgoksuIfdzZj6l8JsgbT": {
+   "action": "offre.publication",
+   "cible": "eb97b088f7270219cc2690507fd29378",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056367
+   },
+   "ecritLe": {
+    "$date": 1798182056380
+   }
+  },
+  "institutions/b/journal/rTxmQMuPhlhPqqQ2Gieu": {
+   "action": "offre.creation",
+   "cible": "b14572506f7fd9ae36b3cb8b01501ef0",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056345
+   },
+   "ecritLe": {
+    "$date": 1798182056352
+   }
+  },
+  "institutions/b/journal/ruR5uq8gdqDctAFQXlMg": {
+   "action": "offre.creation",
+   "cible": "eb97b088f7270219cc2690507fd29378",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1798182056355
+   },
+   "ecritLe": {
+    "$date": 1798182056363
+   }
+  },
+  "institutions/b/journal/yNn3d133OTVUt32ijciT": {
+   "action": "offre.creation",
+   "cible": "b896341408789a4d9796e5ec26675b7f",
+   "detail": {},
+   "uid": "agentB",
+   "nom": "Fatma Bilal",
+   "le": {
+    "$date": 1794726056015
+   },
+   "ecritLe": {
+    "$date": 1798182056026
+   }
+  },
+  "institutions/b/members/adminB": {
+   "uid": "adminB",
+   "email": "adminb@unitrack.test",
+   "prenom": "Brahim",
+   "nom": "Salem",
+   "roles": [
+    "administrateur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/b/members/agentB": {
+   "uid": "agentB",
+   "email": "agentb@unitrack.test",
+   "prenom": "Fatma",
+   "nom": "Bilal",
+   "roles": [
+    "recruteur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/b/members/agentB2": {
+   "uid": "agentB2",
+   "email": "agentb2@unitrack.test",
+   "prenom": "Moussa",
+   "nom": "Kane",
+   "roles": [
+    "recruteur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/b/members/eleve": {
+   "uid": "eleve",
+   "email": "eleve@unitrack.test",
+   "prenom": "Sara",
+   "nom": "Ba",
+   "roles": [
+    "etudiant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/b/members/sansDroit": {
+   "uid": "sansDroit",
+   "email": "sansdroit@unitrack.test",
+   "prenom": "Claire",
+   "nom": "Dubois",
+   "roles": [
+    "scolarite"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/c": {
+   "nom": "Université Fictive C",
+   "ville": "Nouakchott",
+   "acces": "complet",
+   "etat": "actif",
+   "devise": "MRU",
+   "modules": [],
+   "fraisActifs": false,
+   "langue": "fr",
+   "inscriptionEtudiants": "validation",
+   "quotas": {
+    "etudiants": 5000,
+    "campus": 5
+   },
+   "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "joursOuvres": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "debutAnnee": "09-01",
+    "feries": [],
+    "suspensions": [],
+    "semestres": [
+     {
+      "code": "S1",
+      "debut": "09-01",
+      "fin": "08-31"
+     }
+    ]
+   },
+   "sigle": "UFC",
+   "recrutement": {
+    "actif": true
+   }
+  },
+  "institutions/c/members/agentC": {
+   "uid": "agentC",
+   "email": "agentc@unitrack.test",
+   "prenom": "Lalla",
+   "nom": "Sidi",
+   "roles": [
+    "recruteur"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "institutions/c/members/reseaux": {
+   "uid": "reseaux",
+   "email": "reseaux@unitrack.test",
+   "prenom": "Nadia",
+   "nom": "Fall",
+   "roles": [
+    "enseignant"
+   ],
+   "statut": "actif",
+   "droits": [],
+   "campus": [],
+   "classes": [],
+   "cibles": [],
+   "campusId": ""
+  },
+  "users/adminB": {
+   "prenom": "Brahim",
+   "nom": "Salem",
+   "email": "adminb@unitrack.test"
+  },
+  "users/agentB": {
+   "prenom": "Fatma",
+   "nom": "Bilal",
+   "email": "agentb@unitrack.test"
+  },
+  "users/agentB2": {
+   "prenom": "Moussa",
+   "nom": "Kane",
+   "email": "agentb2@unitrack.test"
+  },
+  "users/agentC": {
+   "prenom": "Lalla",
+   "nom": "Sidi",
+   "email": "agentc@unitrack.test"
+  },
+  "users/compta": {
+   "prenom": "Aïcha",
+   "nom": "Mint Ely",
+   "email": "compta@unitrack.test"
+  },
+  "users/eleve": {
+   "prenom": "Sara",
+   "nom": "Ba",
+   "email": "eleve@unitrack.test"
+  },
+  "users/muet": {
+   "prenom": "Oumar",
+   "nom": "Sy",
+   "email": "muet@unitrack.test"
+  },
+  "users/reseaux": {
+   "prenom": "Nadia",
+   "nom": "Fall",
+   "email": "reseaux@unitrack.test"
+  },
+  "users/reseaux2": {
+   "prenom": "Cheikh",
+   "nom": "Diop",
+   "email": "reseaux2@unitrack.test"
+  },
+  "users/sansDroit": {
+   "prenom": "Claire",
+   "nom": "Dubois",
+   "email": "sansdroit@unitrack.test"
+  }
+ },
+ "reponses": {
+  "reseaux|reseau.etat|": {
+   "actif": true,
+   "cvMaxMo": 5,
+   "cvJours": 365,
+   "analyse": "demo",
+   "profil": {
+    "uid": "reseaux",
+    "nom": "Nadia Fall",
+    "villes": [],
+    "modalites": [],
+    "hebdoMax": 0,
+    "fuseau": "Africa/Nouakchott",
+    "verifie": true,
+    "mode": "immediat",
+    "accuses": false,
+    "exclus": [],
+    "creeLe": "2026-12-25T07:00:55.859Z",
+    "langues": [
+     "fr"
+    ],
+    "presentation": "Dix ans d’enseignement des réseaux.",
+    "matieres": [
+     "Routage"
+    ],
+    "majLe": "2026-12-25T07:00:55.906Z",
+    "ville": "Nouakchott",
+    "niveaux": [
+     "L3"
+    ],
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "alertes": true,
+    "favori": true,
+    "cles": [
+     "info.reseaux",
+     "info"
+    ],
+    "trajetMinutes": 30
+   }
+  },
+  "reseaux|reseau.offre|daaea544b4d7542f805fa429d7a74382": {
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Routage",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "reguliere",
+    "volumeTotal": 0,
+    "volumeHebdo": 120,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "presentiel",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2027-01-14T07:00:56.268Z",
+    "pieces": [
+     "CV",
+     "Diplôme"
+    ],
+    "remuneration": 250000,
+    "uniteRemuneration": "heure",
+    "details": "Groupe de 25 étudiants.",
+    "reponseHeures": 0,
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.284Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [
+     {
+      "jour": 1,
+      "debut": "15:00",
+      "fin": "17:00",
+      "premier": "2027-01-12",
+      "dernier": "2027-03-09",
+      "fois": 9
+     }
+    ],
+    "minutesParSemaine": 120,
+    "aConfirmer": [],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "",
+   "filId": "027a50152d3409c16d3928c8f3d0aa9e"
+  },
+  "reseaux|reseau.offre|2f17f6d2c4fc30c09be421bb93644e40": {
+   "offre": {
+    "id": "2f17f6d2c4fc30c09be421bb93644e40",
+    "statut": "publiee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Commutation",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "remplacement",
+    "volumeTotal": 0,
+    "volumeHebdo": 0,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "presentiel",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2026-12-27T07:00:56.314Z",
+    "pieces": [],
+    "remuneration": 0,
+    "uniteRemuneration": "",
+    "details": "",
+    "reponseHeures": 48,
+    "du": "2026-12-28",
+    "au": "2026-12-28",
+    "plages": [
+     {
+      "debut": "08:00",
+      "fin": "10:00",
+      "date": "2026-12-28"
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.314Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [],
+    "minutesParSemaine": 0,
+    "aConfirmer": [
+     "horaires"
+    ],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "",
+   "filId": ""
+  },
+  "reseaux|reseau.offre|eb97b088f7270219cc2690507fd29378": {
+   "offre": {
+    "id": "eb97b088f7270219cc2690507fd29378",
+    "statut": "annulee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Réseaux sans fil",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "reguliere",
+    "volumeTotal": 0,
+    "volumeHebdo": 0,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "distance",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2027-01-14T07:00:56.353Z",
+    "pieces": [],
+    "remuneration": 0,
+    "uniteRemuneration": "",
+    "details": "",
+    "reponseHeures": 0,
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "10:00",
+      "fin": "12:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.367Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [],
+    "minutesParSemaine": 0,
+    "aConfirmer": [
+     "horaires"
+    ],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "",
+   "filId": ""
+  },
+  "reseaux|agenda.lire|": {
+   "trajetMinutes": 30,
+   "evenements": [
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2026-12-19T08:00:00.000Z",
+     "fin": "2026-12-19T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2026-12-26T08:00:00.000Z",
+     "fin": "2026-12-26T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2027-01-02T08:00:00.000Z",
+     "fin": "2027-01-02T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2027-01-09T08:00:00.000Z",
+     "fin": "2027-01-09T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2027-01-16T08:00:00.000Z",
+     "fin": "2027-01-16T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2027-01-23T08:00:00.000Z",
+     "fin": "2027-01-23T10:00:00.000Z",
+     "conflit": ""
+    },
+    {
+     "nature": "mission",
+     "libelle": "Travaux pratiques réseaux",
+     "etablissement": "Université Fictive B",
+     "lieu": "",
+     "distance": false,
+     "ref": "46b3751d676f864c243724951f849bf3",
+     "debut": "2027-01-30T08:00:00.000Z",
+     "fin": "2027-01-30T10:00:00.000Z",
+     "conflit": ""
+    }
+   ]
+  },
+  "reseaux|agenda.suggerer|": {
+   "fuseau": "Africa/Nouakchott",
+   "plages": [
+    {
+     "jour": 0,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 1,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 2,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 3,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 4,
+     "debut": "08:00",
+     "fin": "18:00"
+    }
+   ]
+  },
+  "reseaux|reseau.heures|": {
+   "lignes": [],
+   "minutesValidees": 0,
+   "minutesEnAttente": 0
+  },
+  "reseaux|disponibilite.apercu|": {
+   "etablissements": [
+    {
+     "id": "a",
+     "nom": "Université Fictive A",
+     "ville": "Nouakchott",
+     "chezMoi": true,
+     "prevenu": false
+    },
+    {
+     "id": "b",
+     "nom": "Université Fictive B",
+     "ville": "Nouakchott",
+     "chezMoi": false,
+     "prevenu": true
+    },
+    {
+     "id": "c",
+     "nom": "Université Fictive C",
+     "ville": "Nouakchott",
+     "chezMoi": true,
+     "prevenu": false
+    }
+   ]
+  },
+  "reseaux2|reseau.etat|": {
+   "actif": true,
+   "cvMaxMo": 5,
+   "cvJours": 365,
+   "analyse": "demo",
+   "profil": {
+    "uid": "reseaux2",
+    "nom": "Cheikh Diop",
+    "villes": [],
+    "modalites": [],
+    "hebdoMax": 0,
+    "fuseau": "Africa/Nouakchott",
+    "verifie": true,
+    "mode": "immediat",
+    "accuses": false,
+    "exclus": [],
+    "creeLe": "2026-12-25T07:00:55.931Z",
+    "langues": [
+     "fr"
+    ],
+    "presentation": "Dix ans d’enseignement des réseaux.",
+    "matieres": [
+     "Routage"
+    ],
+    "majLe": "2026-12-25T07:00:55.948Z",
+    "ville": "Nouakchott",
+    "niveaux": [
+     "L3"
+    ],
+    "disciplines": [
+     "info"
+    ],
+    "alertes": true,
+    "favori": true,
+    "cles": [
+     "info",
+     "info.reseaux",
+     "info.dev",
+     "info.web",
+     "info.bd",
+     "info.systemes",
+     "info.securite",
+     "info.ia",
+     "info.archi"
+    ],
+    "trajetMinutes": 30
+   }
+  },
+  "reseaux2|reseau.offre|daaea544b4d7542f805fa429d7a74382": {
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Routage",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "reguliere",
+    "volumeTotal": 0,
+    "volumeHebdo": 120,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "presentiel",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2027-01-14T07:00:56.268Z",
+    "pieces": [
+     "CV",
+     "Diplôme"
+    ],
+    "remuneration": 250000,
+    "uniteRemuneration": "heure",
+    "details": "Groupe de 25 étudiants.",
+    "reponseHeures": 0,
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.284Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [
+     {
+      "jour": 1,
+      "debut": "15:00",
+      "fin": "17:00",
+      "premier": "2027-01-12",
+      "dernier": "2027-03-09",
+      "fois": 9
+     }
+    ],
+    "minutesParSemaine": 120,
+    "aConfirmer": [],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "sauvegardee",
+   "filId": "f504a07cfcc310fbb453f97f27804ffe"
+  },
+  "reseaux2|reseau.offre|2f17f6d2c4fc30c09be421bb93644e40": {
+   "offre": {
+    "id": "2f17f6d2c4fc30c09be421bb93644e40",
+    "statut": "publiee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Commutation",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "remplacement",
+    "volumeTotal": 0,
+    "volumeHebdo": 0,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "presentiel",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2026-12-27T07:00:56.314Z",
+    "pieces": [],
+    "remuneration": 0,
+    "uniteRemuneration": "",
+    "details": "",
+    "reponseHeures": 48,
+    "du": "2026-12-28",
+    "au": "2026-12-28",
+    "plages": [
+     {
+      "debut": "08:00",
+      "fin": "10:00",
+      "date": "2026-12-28"
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.314Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [],
+    "minutesParSemaine": 0,
+    "aConfirmer": [
+     "horaires"
+    ],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "",
+   "filId": ""
+  },
+  "reseaux2|reseau.offre|eb97b088f7270219cc2690507fd29378": {
+   "offre": {
+    "id": "eb97b088f7270219cc2690507fd29378",
+    "statut": "annulee",
+    "etablissement": "Université Fictive B",
+    "campus": "",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matiere": "Réseaux sans fil",
+    "niveaux": [
+     "L3"
+    ],
+    "type": "reguliere",
+    "volumeTotal": 0,
+    "volumeHebdo": 0,
+    "ville": "Nouakchott",
+    "lieu": "Bâtiment des sciences",
+    "modalite": "distance",
+    "langues": [
+     "fr"
+    ],
+    "limite": "2027-01-14T07:00:56.353Z",
+    "pieces": [],
+    "remuneration": 0,
+    "uniteRemuneration": "",
+    "details": "",
+    "reponseHeures": 0,
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "10:00",
+      "fin": "12:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "flexible": false,
+    "fuseau": "Africa/Nouakchott",
+    "version": 1,
+    "publieeLe": "2026-12-25T07:00:56.367Z",
+    "institutionId": "b"
+   },
+   "correspondance": {
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "creneaux": [],
+    "minutesParSemaine": 0,
+    "aConfirmer": [
+     "horaires"
+    ],
+    "connue": true,
+    "fuseau": "Africa/Nouakchott"
+   },
+   "marque": "",
+   "filId": ""
+  },
+  "reseaux2|agenda.lire|": {
+   "trajetMinutes": 30,
+   "evenements": []
+  },
+  "reseaux2|agenda.suggerer|": {
+   "fuseau": "Africa/Nouakchott",
+   "plages": [
+    {
+     "jour": 0,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 1,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 2,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 3,
+     "debut": "08:00",
+     "fin": "18:00"
+    },
+    {
+     "jour": 4,
+     "debut": "08:00",
+     "fin": "18:00"
+    }
+   ]
+  },
+  "reseaux2|reseau.heures|": {
+   "lignes": [],
+   "minutesValidees": 0,
+   "minutesEnAttente": 0
+  },
+  "reseaux2|disponibilite.apercu|": {
+   "etablissements": [
+    {
+     "id": "a",
+     "nom": "Université Fictive A",
+     "ville": "Nouakchott",
+     "chezMoi": true,
+     "prevenu": false
+    },
+    {
+     "id": "b",
+     "nom": "Université Fictive B",
+     "ville": "Nouakchott",
+     "chezMoi": false,
+     "prevenu": true
+    },
+    {
+     "id": "c",
+     "nom": "Université Fictive C",
+     "ville": "Nouakchott",
+     "chezMoi": false,
+     "prevenu": true
+    }
+   ]
+  },
+  "reseaux|fil.lire|027a50152d3409c16d3928c8f3d0aa9e": {
+   "cote": "enseignant",
+   "etat": "proposition",
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "matiere": "Routage",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": false,
+   "favori": false,
+   "compteRendu": "",
+   "peutLireCv": true
+  },
+  "reseaux|fil.lire|0f0e93c6a2b01faf296614fb4551995c": {
+   "cote": "enseignant",
+   "etat": "confirmee",
+   "offre": {
+    "id": "b896341408789a4d9796e5ec26675b7f",
+    "statut": "expiree",
+    "matiere": "Travaux pratiques réseaux",
+    "du": "2026-11-17",
+    "au": "2027-02-03",
+    "plages": [
+     {
+      "debut": "08:00",
+      "fin": "10:00",
+      "jour": 5
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": false,
+   "favori": false,
+   "compteRendu": "",
+   "peutLireCv": true
+  },
+  "reseaux2|fil.lire|f504a07cfcc310fbb453f97f27804ffe": {
+   "cote": "enseignant",
+   "etat": "discussion",
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "matiere": "Routage",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": false,
+   "favori": false,
+   "compteRendu": "",
+   "peutLireCv": true
+  },
+  "agentB|fil.lire|027a50152d3409c16d3928c8f3d0aa9e": {
+   "cote": "etablissement",
+   "etat": "proposition",
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "matiere": "Routage",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": true,
+   "favori": true,
+   "compteRendu": "Profil solide, à confirmer.",
+   "peutLireCv": true
+  },
+  "agentB|fil.lire|0f0e93c6a2b01faf296614fb4551995c": {
+   "cote": "etablissement",
+   "etat": "confirmee",
+   "offre": {
+    "id": "b896341408789a4d9796e5ec26675b7f",
+    "statut": "expiree",
+    "matiere": "Travaux pratiques réseaux",
+    "du": "2026-11-17",
+    "au": "2027-02-03",
+    "plages": [
+     {
+      "debut": "08:00",
+      "fin": "10:00",
+      "jour": 5
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": true,
+   "favori": true,
+   "compteRendu": "",
+   "peutLireCv": true
+  },
+  "agentB|fil.lire|f504a07cfcc310fbb453f97f27804ffe": {
+   "cote": "etablissement",
+   "etat": "discussion",
+   "offre": {
+    "id": "daaea544b4d7542f805fa429d7a74382",
+    "statut": "publiee",
+    "matiere": "Routage",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "plages": [
+     {
+      "debut": "15:00",
+      "fin": "17:00",
+      "jour": 1
+     }
+    ],
+    "exceptions": [],
+    "modalite": "presentiel",
+    "lieu": "Bâtiment des sciences",
+    "fuseau": "Africa/Nouakchott",
+    "type": "reguliere"
+   },
+   "fuseau": "Africa/Nouakchott",
+   "favoriPossible": true,
+   "favori": false,
+   "compteRendu": "",
+   "peutLireCv": true
+  },
+  "reseaux|fil.verifier|027a50152d3409c16d3928c8f3d0aa9e": {
+   "libre": true,
+   "conflits": [],
+   "hebdoMinutes": 160,
+   "hebdoMax": 0,
+   "depasse": false
+  },
+  "agentB|recrutement.disponibilite|82538268adc6f7a02206ecc80169bba7": {
+   "etat": "publiee",
+   "fiche": {
+    "id": "82538268adc6f7a02206ecc80169bba7",
+    "disponibiliteId": "82538268adc6f7a02206ecc80169bba7",
+    "nom": "Nadia Fall",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matieres": [
+     "Routage"
+    ],
+    "niveaux": [
+     "L3"
+    ],
+    "ville": "Nouakchott",
+    "modalites": [],
+    "langues": [
+     "fr"
+    ],
+    "presentation": "Dix ans d’enseignement des réseaux.",
+    "hebdoMax": 360,
+    "libres": [
+     {
+      "jour": 1,
+      "debut": "14:00",
+      "fin": "18:00",
+      "du": "2027-01-08",
+      "au": "2027-03-12"
+     }
+    ],
+    "fuseau": "Africa/Nouakchott",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "expireLe": "2027-02-23T07:00:56.209Z",
+    "publieeLe": "2026-12-25T07:00:56.209Z",
+    "version": 2,
+    "origines": []
+   },
+   "fuseau": "Africa/Nouakchott",
+   "offres": [
+    {
+     "id": "2f17f6d2c4fc30c09be421bb93644e40",
+     "matiere": "Commutation",
+     "disciplines": [
+      "info.reseaux"
+     ],
+     "creneaux": [],
+     "minutesParSemaine": 0,
+     "aConfirmer": [
+      "horaires"
+     ]
+    },
+    {
+     "id": "daaea544b4d7542f805fa429d7a74382",
+     "matiere": "Routage",
+     "disciplines": [
+      "info.reseaux"
+     ],
+     "creneaux": [
+      {
+       "jour": 1,
+       "debut": "15:00",
+       "fin": "17:00",
+       "premier": "2027-01-12",
+       "dernier": "2027-03-09",
+       "fois": 9
+      }
+     ],
+     "minutesParSemaine": 120,
+     "aConfirmer": []
+    }
+   ]
+  },
+  "agentB|recrutement.disponibilite|2327b2dcfa4bc6f4e76d0fb08ca1d60d": {
+   "etat": "publiee",
+   "fiche": {
+    "id": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+    "disponibiliteId": "2327b2dcfa4bc6f4e76d0fb08ca1d60d",
+    "nom": "Cheikh Diop",
+    "disciplines": [
+     "info.reseaux"
+    ],
+    "matieres": [
+     "Routage"
+    ],
+    "niveaux": [
+     "L3"
+    ],
+    "ville": "Nouakchott",
+    "modalites": [],
+    "langues": [
+     "fr"
+    ],
+    "presentation": "Dix ans d’enseignement des réseaux.",
+    "hebdoMax": 360,
+    "libres": [
+     {
+      "jour": 1,
+      "debut": "14:00",
+      "fin": "18:00",
+      "du": "2027-01-08",
+      "au": "2027-03-12"
+     }
+    ],
+    "fuseau": "Africa/Nouakchott",
+    "du": "2027-01-08",
+    "au": "2027-03-12",
+    "expireLe": "2027-02-23T07:00:56.241Z",
+    "publieeLe": "2026-12-25T07:00:56.241Z",
+    "version": 2,
+    "origines": []
+   },
+   "fuseau": "Africa/Nouakchott",
+   "offres": [
+    {
+     "id": "2f17f6d2c4fc30c09be421bb93644e40",
+     "matiere": "Commutation",
+     "disciplines": [
+      "info.reseaux"
+     ],
+     "creneaux": [],
+     "minutesParSemaine": 0,
+     "aConfirmer": [
+      "horaires"
+     ]
+    },
+    {
+     "id": "daaea544b4d7542f805fa429d7a74382",
+     "matiere": "Routage",
+     "disciplines": [
+      "info.reseaux"
+     ],
+     "creneaux": [
+      {
+       "jour": 1,
+       "debut": "15:00",
+       "fin": "17:00",
+       "premier": "2027-01-12",
+       "dernier": "2027-03-09",
+       "fois": 9
+      }
+     ],
+     "minutesParSemaine": 120,
+     "aConfirmer": []
+    }
+   ]
+  },
+  "agentB|recrutement.apercu|daaea544b4d7542f805fa429d7a74382": {
+   "abonnes": 2,
+   "version": 1,
+   "dejaAlertes": true
+  },
+  "agentB|recrutement.bord|": {
+   "nonCouvertes": 2,
+   "urgentes": 1,
+   "candidaturesEnAttente": 2,
+   "delaiMedianHeures": 0,
+   "sansReponse": 0,
+   "mois": "2026-12",
+   "minutesPlanifiees": 480,
+   "minutesValidees": 0,
+   "minutesEnAttente": 0,
+   "rattachements": 1
+  },
+  "agentB|recrutement.heures|": {
+   "lignes": [],
+   "minutesValidees": 0,
+   "minutesEnAttente": 0
+  },
+  "adminB|recrutement.recruteurs|": {
+   "recruteurs": [
+    {
+     "uid": "agentB",
+     "nom": "Fatma Bilal",
+     "campus": []
+    },
+    {
+     "uid": "agentB2",
+     "nom": "Moussa Kane",
+     "campus": []
+    }
+   ]
+  },
+  "pdg|plateforme.reseau|": {
+   "config": {
+    "actif": true,
+    "push": false,
+    "cvMaxMo": 5,
+    "cvJours": 365,
+    "analyse": "demo"
+   },
+   "abonnes": 3,
+   "disponibilites": 2,
+   "offres": 3,
+   "fils": 3,
+   "engagements": 1,
+   "etablissements": 3,
+   "enAttente": 0,
+   "echecs": 0,
+   "signalements": [
+    {
+     "id": "fd582f801d9422a68d30fd19153a7bde",
+     "motif": "autre",
+     "etablissement": "Université Fictive B",
+     "parCote": "enseignant",
+     "le": "2026-12-25T07:00:57.079Z"
+    }
+   ],
+   "aides": [
+    {
+     "id": "compta_aide-1",
+     "message": "La liste des offres reste vide.",
+     "parcours": "opportunites",
+     "reference": "UT-ABCDEFGH",
+     "diagnostic": {
+      "version": "1.0.0",
+      "plateforme": "web",
+      "ecran": "/enseignant/opportunites"
+     },
+     "le": "2026-12-25T07:00:57.087Z"
+    }
+   ]
+  },
+  "pdg|plateforme.technique|": {
+   "enAttente": 0,
+   "echecs": 0,
+   "retardMinutes": 0,
+   "liste": []
+  }
+ }
+}

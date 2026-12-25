@@ -1485,6 +1485,20 @@
    "connexion récente"
   ]
  },
+ "plateforme.aide.repondre": {
+  "version": 1,
+  "repetition": "identique",
+  "entree": {
+   "id": "texte",
+   "reponse": "texte"
+  },
+  "fichier": "functions/src/recrutement/console.ts",
+  "erreurs": [
+   "introuvable"
+  ],
+  "acces": "équipe UniTrack : assistance",
+  "contexte": []
+ },
  "plateforme.annonce": {
   "version": 1,
   "repetition": "nouvelle",

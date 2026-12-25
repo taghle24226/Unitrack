@@ -5,10 +5,12 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/l10n/langue.dart';
 import '../../core/providers/donnees_providers.dart';
+import '../../core/providers/firebase_providers.dart';
 import '../../core/providers/notification_provider.dart';
 import '../../core/utils/dates.dart';
 import '../../core/widgets/ui.dart';
 import '../auth/providers/session_provider.dart';
+import '../recrutement/presentation/avis.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -17,8 +19,16 @@ class NotificationsScreen extends ConsumerWidget {
     final uid = ref.read(currentUserProvider).valueOrNull?.uid;
     final ids = [
       for (final n in notifications)
-        if (!n.isRead) n.id,
+        if (!n.isRead && n.avis == null) n.id,
     ];
+    final avis = [
+      for (final n in notifications)
+        if (!n.isRead && n.avis != null) n.id,
+    ];
+    if (avis.isNotEmpty) {
+      ref.read(backendProvider).appeler(
+          'reseau.lu', {if (avis.length == 1) 'id': avis.single}).ignore();
+    }
     if (uid == null || ids.isEmpty) return;
     ref.read(repositoryProvider).marquerLues(uid, ids).ignore();
   }
@@ -56,7 +66,12 @@ class NotificationsScreen extends ConsumerWidget {
                 notif: notifications[i],
                 onTap: () {
                   _marquerLues(ref, [notifications[i]]);
-                  context.ouvrir(notifications[i].route);
+                  switch (notifications[i].avis) {
+                    case final avis?:
+                      suivreAvis(context, ref, avis);
+                    case null:
+                      context.ouvrir(notifications[i].route);
+                  }
                 },
               ),
             ),
@@ -109,7 +124,11 @@ class _CarteNotif extends StatelessWidget {
                             height: 1.4,
                             color: context.textSecondaryColor)),
                     const SizedBox(height: 5),
-                    Text(ilYA(notif.createdAt),
+                    Text(
+                        [
+                          ilYA(notif.createdAt),
+                          if (notif.caduque) t('plus d\'actualité'),
+                        ].join(' · '),
                         style: TextStyle(
                             fontSize: 11, color: context.textHintColor)),
                   ],

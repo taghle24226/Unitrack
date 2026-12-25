@@ -16,8 +16,10 @@ import '../../features/enseignant/rendus/corriger_rendu_screen.dart';
 import '../../features/enseignant/rendus/rendus_screen.dart';
 import '../../features/recherche/recherche_screen.dart';
 import '../constants/app_routes.dart';
+import 'routes_reseau.dart';
 
 final routesEnseignant = <RouteBase>[
+  ...routesOpportunites,
   GoRoute(
       path: AppRoutes.dashboardEnseignant,
       builder: (_, __) => const DashboardEnseignantScreen()),

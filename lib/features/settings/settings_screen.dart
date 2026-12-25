@@ -12,6 +12,7 @@ import '../../core/widgets/ui.dart';
 import '../../models/user_model.dart';
 import '../auth/providers/session_provider.dart';
 import 'experimental_section.dart';
+import 'aide.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -120,11 +121,22 @@ class SettingsScreen extends ConsumerWidget {
                   const ReglageRechercheSens(),
                 if (etudiant) const ReglageAssistant(),
               ]),
+          if (role != null)
+            _Groupe(t('Aide'), [
+              ListTile(
+                leading: const Icon(Icons.support_agent_rounded),
+                title: Text(t('Signaler un problème')),
+                subtitle:
+                    Text(t('Vous voyez ce qui est envoyé avant de confirmer.')),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => demanderAide(context),
+              ),
+            ]),
           _Groupe(t('À propos'), [
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
               title: Text(t('Version')),
-              trailing: const Text('1.0.0'),
+              trailing: const Text(versionApplication),
             ),
             ListTile(
               leading: const Icon(Icons.article_outlined),
@@ -133,7 +145,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: 'UniTrack',
-                applicationVersion: '1.0.0',
+                applicationVersion: versionApplication,
               ),
             ),
           ]),

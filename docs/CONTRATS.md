@@ -98,6 +98,7 @@ facultatif. Erreurs communes à toutes : `connexion`, `interdit`, `invalide`,
 | `parametres.recrutement` | 1 | établissement : parametres.gerer | actif : booleen | même état | reseau-ferme | `recrutement/profil.ts` |
 | `plateforme.acces.demander` | 1 | équipe UniTrack : assistance ; connexion récente | motif : texte, heures : entier? | nouvel élément | introuvable | `plateforme/index.ts` |
 | `plateforme.acces.diagnostic` | 1 | équipe UniTrack : assistance ; connexion récente | demandeId : texte | ne modifie rien | acces-support, introuvable | `plateforme/index.ts` |
+| `plateforme.aide.repondre` | 1 | équipe UniTrack : assistance | id : texte, reponse : texte | même état | introuvable | `recrutement/console.ts` |
 | `plateforme.annonce` | 1 | équipe UniTrack : assistance | institutions : textes?, titre : texte, texte : texte, niveau : texte?, jours : entier? | nouvel élément | – | `plateforme/index.ts` |
 | `plateforme.code` | 1 | équipe UniTrack : etablissements | – | ne modifie rien | introuvable | `plateforme/index.ts` |
 | `plateforme.consommation` | 1 | équipe UniTrack : etablissements | – | ne modifie rien | introuvable | `plateforme/index.ts` |

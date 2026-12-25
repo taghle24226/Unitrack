@@ -43,6 +43,7 @@ mixin DepotEtablissement on Depot {
           'direction',
           'pedagogie',
           'finances',
+          'recruteur',
         ])),
         _membre,
       ).map(_presents);

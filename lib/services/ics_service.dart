@@ -94,6 +94,28 @@ abstract final class IcsService {
     ]);
   }
 
+  /// Rendez-vous déjà datés, écrits en UTC : l'agenda privé d'un enseignant,
+  /// qui réunit plusieurs établissements et plusieurs fuseaux.
+  static String rendezVous(
+          DateTime maintenant,
+          Iterable<({String id, String titre, DateTime debut, DateTime fin})>
+              liste) =>
+      _bloc('VCALENDAR', [
+        'VERSION:2.0',
+        'PRODID:-//UniTrack//Agenda//FR',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'X-WR-CALNAME:UniTrack',
+        for (final r in liste)
+          _bloc('VEVENT', [
+            'UID:${_cle(r.id)}@unitrack',
+            'DTSTAMP:${_utc(maintenant)}',
+            'DTSTART:${_utc(r.debut)}',
+            'DTEND:${_utc(r.fin)}',
+            'SUMMARY:${_texte(r.titre)}',
+          ]),
+      ]);
+
   /// Un identifiant de calendrier reste en ASCII.
   static String _cle(String id) => RegExp(r'^[\w.-]+$').hasMatch(id)
       ? id

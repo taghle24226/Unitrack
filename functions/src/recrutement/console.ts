@@ -1,6 +1,6 @@
-import { Action, booleen, choix, db, entier, id, journaliser, refus, texte, ts, versDate } from '../noyau';
+import { Action, booleen, choix, db, entier, id, journaliser, refus, texte, transaction, ts, versDate } from '../noyau';
 import { attente } from '../noyau/file';
-import { boite, config, rs } from './modele';
+import { boite, config, prevenir, rs } from './modele';
 
 // Vue de la plateforme : des totaux et l'état technique. Ni nom, ni CV, ni
 // message, ni offre d'un établissement en particulier.
@@ -10,14 +10,16 @@ const etat: Action = {
   contrat: { version: 1, repetition: 'lecture', entree: {} },
   async faire() {
     const n = async (q: FirebaseFirestore.Query) => (await q.count().get()).data().count;
-    const [c, abonnes, disponibilites, offres, fils, engagements, etablissements, enAttente, echecs, signalements] = await Promise.all([
+    const [c, abonnes, disponibilites, offres, fils, engagements, etablissements, enAttente, echecs, signalements, aides] = await Promise.all([
       config(), n(rs('profils').where('alertes', '==', true)), n(rs('disponibilites').where('statut', '==', 'publiee')), n(rs('offres').where('statut', '==', 'publiee')), n(rs('fils')),
       n(rs('engagements').where('statut', '==', 'confirme')), n(db.collection('institutions').where('recrutement.actif', '==', true)), n(attente().where('statut', '==', 'attente')), n(attente().where('statut', '==', 'echec')),
-      rs('signalements').where('statut', '==', 'ouvert').limit(50).get(),
+      rs('signalements').where('statut', '==', 'ouvert').limit(50).get(), rs('assistance').where('statut', '==', 'ouvert').limit(100).get(),
     ]);
     return {
       config: c, abonnes, disponibilites, offres, fils, engagements, etablissements, enAttente, echecs,
       signalements: signalements.docs.map((s) => ({ id: s.id, motif: s.get('motif'), etablissement: s.get('etablissement'), parCote: s.get('parCote'), le: versDate(s.get('le'))?.toISOString() ?? null })),
+      // Le message et ce que la personne a accepté de joindre ; jamais son nom.
+      aides: aides.docs.map((a) => ({ id: a.id, message: a.get('message'), parcours: a.get('parcours'), reference: a.get('reference') ?? '', diagnostic: a.get('diagnostic') ?? null, le: versDate(a.get('le'))?.toISOString() ?? null })),
     };
   },
 };
@@ -38,6 +40,22 @@ const traiterSignalement: Action = {
   acces: { plateforme: 'assistance' },
   contrat: { version: 1, repetition: 'identique', entree: { id: 'texte' } },
   async faire(ctx, d) { await rs('signalements').doc(id(d, 'id')).update({ statut: 'traite', traiteLe: ts(ctx.maintenant) }); },
+};
+
+/** Réponse rangée dans la boîte de la personne, une seule fois. */
+const repondreAide: Action = {
+  acces: { plateforme: 'assistance' },
+  contrat: { version: 1, repetition: 'identique', entree: { id: 'texte', reponse: 'texte' } },
+  async faire(ctx, d) {
+    const ref = rs('assistance').doc(id(d, 'id')), reponse = texte(d, 'reponse', { max: 1000 });
+    await transaction(async (tx) => {
+      const a = await tx.get(ref);
+      if (!a.exists) throw refus('introuvable', 'Cette demande n\'existe plus.', 'not-found');
+      if (a.get('statut') !== 'ouvert') return;
+      tx.update(ref, { statut: 'traite', reponse, traiteLe: ts(ctx.maintenant) });
+      prevenir(tx, ctx.maintenant, { cle: `aide:${ref.id}`, type: 'aide', lien: { ecran: 'aide', id: ref.id }, uids: [a.get('uid')], detail: { reponse } });
+    });
+  },
 };
 
 /** Marque des avis lus, un par un ou tous. Un état par personne. */
@@ -73,5 +91,5 @@ const aide: Action = {
 };
 
 export const actions: Record<string, Action> = {
-  'plateforme.reseau': etat, 'plateforme.reseau.regler': regler, 'plateforme.reseau.signalement': traiterSignalement, 'reseau.lu': lire, 'aide.demander': aide,
+  'plateforme.reseau': etat, 'plateforme.reseau.regler': regler, 'plateforme.reseau.signalement': traiterSignalement, 'reseau.lu': lire, 'aide.demander': aide, 'plateforme.aide.repondre': repondreAide,
 };

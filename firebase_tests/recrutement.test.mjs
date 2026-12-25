@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { collection, doc, getDoc, getDocs, orderBy, query, setDoc, where } from 'firebase/firestore';
+import { getBytes, ref, uploadBytes } from 'firebase/storage';
 import { banc, refuse } from './banc.mjs';
 
 let b, r;
@@ -477,5 +478,26 @@ describe('Départs et fermeture', () => {
     await appel('reseaux', 'aide.demander', { ...x, cle: c2, consentement: true, reference: 'UT-ABCD2345' });
     assert.equal((await b.lire(`${R}/assistance/reseaux_${c1}`)).diagnostic, null);
     assert.equal((await b.lire(`${R}/assistance/reseaux_${c2}`)).diagnostic.ecran, '/opportunites/fil/…');
+  });
+  test('réponse de l\'assistance : la personne est prévenue, une seule fois', async () => {
+    const c = cle(), id = `reseaux_${c}`;
+    await appel('reseaux', 'aide.demander', { message: 'Page vide', parcours: 'autre', cle: c, consentement: false });
+    await refuse(appel('agentB', 'plateforme.aide.repondre', { id, reponse: 'Bonjour' }), 'interdit');
+    await b.o.compte('soutien', { telephone: '+22220000008' });
+    b.jetons.soutien = await b.o.connecter('soutien@unitrack.test');
+    await b.ecrire('plateforme/v1/equipe/soutien', { email: 'soutien@unitrack.test', actif: true, permissions: ['assistance'] });
+    for (let i = 0; i < 2; i++) await appel('soutien', 'plateforme.aide.repondre', { id, reponse: 'Corrigé.' });
+    await attendre(async () => (await avis('reseaux', 'aide')).length > 0, 'réponse');
+    await calme();
+    assert.equal((await avis('reseaux', 'aide')).length, 1);
+    assert.equal((await b.lire(`${R}/assistance/${id}`)).statut, 'traite');
+  });
+  test('un CV stocké n\'a aucun accès direct, même pour son auteur', async () => {
+    const chemin = 'reseau/cv/reseaux/essai.pdf';
+    for (const uid of ['reseaux', 'agentB', 'adminB']) {
+      const fichier = ref(b.env.authenticatedContext(uid).storage(), chemin);
+      await assertFails(uploadBytes(fichier, new Uint8Array(4)));
+      await assertFails(getBytes(fichier));
+    }
   });
 });

@@ -13,6 +13,9 @@ class RefusBackend implements Exception {
   final String reference;
   const RefusBackend(this.cle, this.message, {this.reference = ''});
 
+  /// Dernier incident de cette session, proposé dans la demande d'aide.
+  static String derniere = '';
+
   @override
   String toString() => message;
 }
@@ -62,11 +65,15 @@ class BackendFirebase implements Backend {
     } on FirebaseFunctionsException catch (e) {
       final d = e.details;
       if (d is Map && d['cle'] is String) {
+        if (d['cle'] == 'interne') {
+          RefusBackend.derniere = '${d['reference'] ?? reference}';
+        }
         throw RefusBackend(d['cle'] as String, e.message ?? '',
             reference: '${d['reference'] ?? reference}');
       }
       // Le réseau a déjà son message ; le reste est un incident à signaler.
       if (e.code != 'internal' && e.code != 'unknown') rethrow;
+      RefusBackend.derniere = reference;
       throw RefusBackend('interne', '', reference: reference);
     }
   }

@@ -7,7 +7,7 @@ import '../widgets/ui.dart';
 /// Rôles d'un établissement, dans l'ordre d'affichage.
 const rolesPersonnel = [
   'administrateur', 'direction', 'scolarite', 'pedagogie', //
-  'finances', 'enseignant',
+  'finances', 'recruteur', 'enseignant',
 ];
 
 String libelleRole(String role) => switch (role) {
@@ -16,6 +16,7 @@ String libelleRole(String role) => switch (role) {
       'scolarite' => t('Scolarité'),
       'pedagogie' => t('Responsable pédagogique'),
       'finances' => t('Finances'),
+      'recruteur' => t('Recruteur'),
       'enseignant' => t('Enseignant'),
       'etudiant' => t('Étudiant'),
       _ => role,
@@ -45,6 +46,12 @@ String libelleDroit(String droit) => switch (droit) {
       'reclamations.traiter' => t('Traiter les réclamations'),
       'finances.lire' => t('Consulter les frais de scolarité'),
       'finances.gerer' => t('Encaisser les frais de scolarité'),
+      'recrutement.consulter' => t('Voir les enseignants disponibles'),
+      'recrutement.publier' => t('Publier des offres de vacation'),
+      'recrutement.repondre' => t('Échanger avec les enseignants'),
+      'recrutement.cv' => t('Ouvrir les CV partagés'),
+      'recrutement.affecter' => t('Choisir qui suit un recrutement'),
+      'recrutement.cloturer' => t('Clôturer une offre de vacation'),
       'classes.enseigner' => t('Enseigner'),
       'classes.rejoindre' => t('Rejoindre une classe'),
       'reclamations.deposer' => t('Déposer une réclamation'),

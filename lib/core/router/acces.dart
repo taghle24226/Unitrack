@@ -52,6 +52,10 @@ const droitsPages = <String, Set<String>>{
   AppRoutes.abonnement: {'abonnement.gerer'},
   AppRoutes.assistance: {'assistance.gerer'},
   AppRoutes.export: {'export.lire'},
+  AppRoutes.recrutement: {
+    'recrutement.consulter', 'recrutement.publier', 'recrutement.repondre', //
+    'recrutement.affecter', 'membres.gerer', 'parametres.gerer',
+  },
 };
 
 bool peutOuvrir(UserModel user, String chemin) =>
@@ -69,6 +73,7 @@ const permissionsConsole = <String, Set<String>>{
   AppRoutes.consoleOffres: {'offres', 'facturation'},
   AppRoutes.consoleFacturation: {'facturation'},
   AppRoutes.consoleAssistance: {'assistance'},
+  AppRoutes.consoleReseau: {'assistance'},
   AppRoutes.consoleParametres: {'audit', 'etablissements'},
 };
 

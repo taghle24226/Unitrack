@@ -93,6 +93,20 @@ class ChampDate extends Champ {
       {super.aide, super.requis, String? super.initiale});
 }
 
+/// Champ dessiné par l'appelant : horaires, disciplines, dates exclues…
+/// [verifier] renvoie le message à afficher, ou `null` si la valeur convient.
+class ChampLibre extends Champ {
+  final Widget Function(Object? valeur, ValueChanged<Object?>? changer)
+      dessiner;
+  final String? Function(Object?)? verifier;
+  const ChampLibre(super.cle, super.label,
+      {super.aide,
+      super.requis,
+      super.initiale,
+      required this.dessiner,
+      this.verifier});
+}
+
 /// Fichier, transmis en base 64 : `{nom, base64}`.
 class ChampFichier extends Champ {
   const ChampFichier(super.cle, super.label, {super.aide, super.requis});
@@ -445,6 +459,14 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                     : Text(
                         dateCourte(DateTime.parse(_valeurs[c.cle]! as String))),
               ),
+            ),
+          ),
+        ChampLibre() => FormField<Object?>(
+            validator: (_) => c.verifier?.call(_valeurs[c.cle]),
+            builder: (etat) => InputDecorator(
+              decoration: _deco(c).copyWith(errorText: etat.errorText),
+              child: c.dessiner(
+                  _valeurs[c.cle], _envoi ? null : (v) => _poser(c.cle, v)),
             ),
           ),
         ChampFichier() => FormField<FichierChoisi>(

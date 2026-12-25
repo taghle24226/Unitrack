@@ -125,12 +125,12 @@ export const passe = (v: unknown, a: Date) => { const d = versDate(v); return d 
 // ── Avis ─────────────────────────────────────────────────────────────────────
 
 export type TypeAvis = 'offre' | 'offre-retiree' | 'disponibilite' | 'contact' | 'contact-accepte' | 'contact-refuse' | 'message' | 'candidature' | 'etat' | 'entretien'
-  | 'entretien-rappel' | 'proposition' | 'confirmation' | 'annulation' | 'a-affecter' | 'vacataire' | 'affiliation' | 'resume' | 'expiration' | 'heures';
+  | 'entretien-rappel' | 'proposition' | 'confirmation' | 'annulation' | 'a-affecter' | 'vacataire' | 'affiliation' | 'resume' | 'expiration' | 'aide';
 export interface Avis {
   /** Le même événement ne prévient qu'une fois la même personne. */
   cle: string;
   type: TypeAvis;
-  lien: { ecran: 'offre' | 'disponibilite' | 'fil' | 'engagement' | 'opportunites' | 'recrutement'; id: string; institutionId?: string };
+  lien: { ecran: 'offre' | 'disponibilite' | 'fil' | 'engagement' | 'opportunites' | 'recrutement' | 'aide'; id: string; institutionId?: string };
   uids?: string[];
   /** Agents habilités d'un établissement ; [uids] restreint aux affectés. */
   equipe?: { institutionId: string; droit: string };

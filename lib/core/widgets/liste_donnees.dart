@@ -62,6 +62,9 @@ class ListeDonnees<T> extends ConsumerStatefulWidget {
   final bool sousBarre;
   final double colonne;
 
+  /// Lit la suite sur le serveur, `null` si tout est déjà là.
+  final VoidCallback? suite;
+
   const ListeDonnees({
     super.key,
     required this.cle,
@@ -74,6 +77,7 @@ class ListeDonnees<T> extends ConsumerStatefulWidget {
     this.parPage = 25,
     this.sousBarre = true,
     this.colonne = 760,
+    this.suite,
   });
 
   @override
@@ -192,6 +196,18 @@ class _ListeDonneesState<T> extends ConsumerState<ListeDonnees<T>> {
                 pages: pages,
                 precedente: page == 0 ? null : () => _aller(page - 1),
                 suivante: page + 1 == pages ? null : () => _aller(page + 1),
+              ),
+            ),
+          ),
+        if (widget.suite != null && page + 1 == pages)
+          SliverPadding(
+            padding: marges.copyWith(top: 0),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: OutlinedButton.icon(
+                    onPressed: widget.suite,
+                    icon: const Icon(Icons.expand_more_rounded),
+                    label: Text(t('Charger les suivants'))),
               ),
             ),
           ),

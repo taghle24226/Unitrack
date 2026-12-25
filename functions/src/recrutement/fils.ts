@@ -189,6 +189,7 @@ const envoyer: Action = {
       if (a.cote === 'etablissement' && cand.get('etat') === 'envoyee') noterEtat(tx, ctx, filId, a.cote, 'discussion');
       prevenirFil(tx, ctx, a.fil, filId, autre(a.cote), 'message', `m:${mid}`, { etablissement: a.fil.etablissement, n: a.fil.messages + 1 });
     });
+    return { id: mid };
   },
 };
 

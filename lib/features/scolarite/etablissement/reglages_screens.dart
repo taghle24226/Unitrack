@@ -23,6 +23,8 @@ import '../../../services/auth_service.dart';
 import '../../plateforme/clients_screen.dart'
     show CarteContrat, JaugeQuota, LigneJournal;
 import '../../public/suivi_screen.dart';
+import '../../recrutement/presentation/recrutement_screen.dart'
+    show activerRecrutement;
 import '../dossiers/dossiers.dart';
 
 /// Fuseaux proposés. Un autre, déjà réglé, reste dans la liste.
@@ -273,6 +275,30 @@ class ParametresScreen extends ConsumerWidget {
             OutlinedButton(
                 onPressed: () => _enregistrerLogo(context, ref, ''),
                 child: Text(t('Retirer'))),
+        ],
+      ),
+      const SizedBox(height: 14),
+      CarteInfos(
+        titre: t('Recrutement de vacataires'),
+        lignes: [
+          (t('État'), e.recrutement ? t('Activé') : t('Désactivé')),
+          (
+            t('Utilité'),
+            t('Publier des offres et recevoir les disponibilités d\'enseignants d\'autres établissements.')
+          ),
+        ],
+        actions: [
+          if (e.recrutement) ...[
+            FilledButton(
+                onPressed: () => context.ouvrir(AppRoutes.recrutement),
+                child: Text(t('Ouvrir'))),
+            OutlinedButton(
+                onPressed: () => activerRecrutement(context, ref, false),
+                child: Text(t('Arrêter'))),
+          ] else
+            FilledButton(
+                onPressed: () => activerRecrutement(context, ref, true),
+                child: Text(t('Activer'))),
         ],
       ),
       const SizedBox(height: 14),

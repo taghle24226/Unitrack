@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import c from '../lib/recrutement/creneaux.js';
 import k from '../lib/recrutement/correspondance.js';
@@ -66,4 +67,11 @@ test('disciplines : spécialité, domaine entier, autre domaine', () => {
 test('rien n\'est écarté : ce qui manque est à confirmer', () => {
   const r = k.rapprocher(annonce([], { ville: 'Rosso', langues: ['ar'] }), annonce(seg([{ jour: 1, debut: '14:00', fin: '18:00' }]), { niveaux: ['M1'], modalite: ['distance'] }), NKC);
   assert.deepEqual(r.aConfirmer, ['horaires', 'niveau', 'ville', 'modalite', 'langue']);
+});
+
+test('séances d\'une mission : mêmes dates que l\'application', () => {
+  const v = JSON.parse(readFileSync(new URL('../../test/donnees/missions.json', import.meta.url), 'utf8'));
+  for (const m of v.missions) {
+    assert.deepEqual(c.occurrences(c.segments(m), m.fuseau).map((o) => [o.cle, new Date(o.debut).toISOString(), new Date(o.fin).toISOString()]), m.seances, m.nom);
+  }
 });

@@ -122,6 +122,46 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       'acces-support' => t('Aucun accès en cours pour cet établissement.'),
       'acces-clos' => t('Cette demande a déjà été traitée.'),
       'demo' => t('Réservé à la démonstration locale.'),
+      // Recrutement entre établissements
+      'contact-impossible' => t('Ce contact n\'est pas possible.'),
+      'offre-close' => t('Cette offre n\'est plus ouverte.'),
+      'disponibilite-close' => t('Cette disponibilité n\'est plus proposée.'),
+      'fil-suivi' =>
+        t('Un collègue suit déjà cet échange. Demandez à y être affecté.'),
+      'contact-attente' =>
+        t('La demande de contact n\'est pas encore acceptée.'),
+      'fil-ferme' => t('Cette discussion est fermée.'),
+      'recruteurs' => t('Choisissez une personne habilitée à recruter.'),
+      'lien' => t('Le lien doit commencer par https://.'),
+      'echeance' => t('Choisissez une date à venir, dans l\'année.'),
+      'entretien-clos' => t('Cet entretien n\'attend plus votre réponse.'),
+      'favori' => t('Cet enseignant n\'a pas accepté d\'être gardé en favori.'),
+      'version-offre' =>
+        t('Cette offre vient d\'être modifiée. Relisez-la avant de publier.'),
+      'confirmation' => t('Confirmez l\'envoi du CV à ce destinataire.'),
+      'cv-taille' => t('Ce CV est trop lourd. Réduisez sa taille.'),
+      'cv-nombre' =>
+        t('Vous gardez déjà le nombre maximal de versions. Supprimez-en une.'),
+      'cv-attente' =>
+        t('Ce CV n\'a pas encore été vérifié. Il ne peut pas être envoyé.'),
+      'cv-retire' => t('Ce CV n\'est plus partagé avec vous.'),
+      'cv-rejete' => t('Ce fichier a été refusé par l\'analyse.'),
+      'reseau-ferme' => t('Les opportunités ne sont pas encore ouvertes.'),
+      'affiliation' => t('Réservé aux enseignants d\'un établissement.'),
+      'recrutement-ferme' =>
+        t('Votre établissement n\'a pas activé le recrutement.'),
+      'discipline' => t('Choisissez au moins une discipline.'),
+      'periode-longue' => t('Cette période est trop longue. Raccourcissez-la.'),
+      'creneaux' => t('Aucun créneau ne tombe pendant cette période.'),
+      'destinataires' => t('Choisissez au moins un établissement.'),
+      'periode-passee' => t('Cette période est terminée. Modifiez les dates.'),
+      'indisponible' =>
+        t('L\'enseignant n\'est pas disponible sur tout ce créneau.'),
+      'conflit-agenda' => t('Ce créneau chevauche un de vos engagements.'),
+      'proposition-close' => t('Une autre proposition a remplacé celle-ci.'),
+      'accord-attendu' => t('L\'accord de l\'autre personne est attendu.'),
+      'engagement-actif' => t('Annulez d\'abord cette mission.'),
+      'rattachement' => t('Ce rattachement n\'est plus à valider.'),
       // Frais de scolarité
       'echeances' => t('Indiquez des étudiants et au moins une échéance.'),
       'encaissement-clos' => t('Cet encaissement est déjà annulé.'),

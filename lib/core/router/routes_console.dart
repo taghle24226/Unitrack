@@ -5,6 +5,7 @@ import '../../features/plateforme/clients_screen.dart';
 import '../../features/plateforme/facturation_screen.dart';
 import '../../features/plateforme/offres_screen.dart';
 import '../../features/plateforme/parametres_console_screen.dart';
+import '../../features/plateforme/reseau_console_screen.dart';
 import '../../features/plateforme/vue_generale_screen.dart';
 import '../constants/app_routes.dart';
 
@@ -39,6 +40,9 @@ final routesConsole = <RouteBase>[
       builder: (_, state) => TicketConsoleScreen(
           inst: state.pathParameters['inst']!,
           id: state.pathParameters['id']!)),
+  GoRoute(
+      path: AppRoutes.consoleReseau,
+      builder: (_, __) => const ReseauConsoleScreen()),
   GoRoute(
       path: AppRoutes.consoleParametres,
       builder: (_, state) =>

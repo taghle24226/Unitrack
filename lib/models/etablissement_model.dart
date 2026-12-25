@@ -18,6 +18,9 @@ class Etablissement {
 
   /// Gestion facultative des frais de scolarité, éteinte par défaut.
   final bool fraisActifs;
+
+  /// Participe au réseau de vacations. Éteint tant qu'il ne l'a pas choisi.
+  final bool recrutement;
   final bool demonstration;
   final CalendrierUniversitaire calendrier;
 
@@ -37,6 +40,7 @@ class Etablissement {
     this.quotaEtudiants,
     this.quotaCampus,
     this.fraisActifs = false,
+    this.recrutement = false,
     this.demonstration = false,
     this.calendrier = const CalendrierUniversitaire(),
   });
@@ -64,6 +68,8 @@ class Etablissement {
       quotaEtudiants: lireInt(quotas['etudiants']),
       quotaCampus: lireInt(quotas['campus']),
       fraisActifs: m['fraisActifs'] == true,
+      recrutement:
+          m['recrutement'] is Map && (m['recrutement'] as Map)['actif'] == true,
       demonstration: m['demonstration'] == true,
       calendrier: CalendrierUniversitaire.fromMap(m['calendrier'] is Map
           ? Map<String, dynamic>.from(m['calendrier'] as Map)

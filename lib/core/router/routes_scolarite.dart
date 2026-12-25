@@ -26,6 +26,7 @@ import '../constants/app_routes.dart';
 import '../l10n/langue.dart';
 import '../providers/donnees_providers.dart';
 import '../widgets/ui.dart';
+import 'routes_reseau.dart';
 
 /// Pages réglées par promotion : elles attendent le catalogue de
 /// l'établissement, et expliquent quoi faire s'il est vide.
@@ -62,6 +63,7 @@ class AvecPromos extends ConsumerWidget {
 }
 
 final routesScolarite = <RouteBase>[
+  ...routesRecrutement,
   GoRoute(
       path: AppRoutes.dashboardScolarite,
       builder: (_, __) => const DashboardScolariteScreen()),

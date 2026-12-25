@@ -383,6 +383,57 @@ class Universites {
       (await base.collection(collection).get()).docs.first.id;
 }
 
+/// Trois universités, une offre, des échanges et une mission, produits par le
+/// vrai serveur (firebase_tests/figer_reseau.mjs). Les dates sont décalées de
+/// semaines entières : le jeu ne vieillit pas et les jours restent justes.
+class Reseau {
+  final Map<String, String> ids;
+  final BaseDemo base;
+  final Map<String, dynamic> reponses;
+  const Reseau(this.ids, this.base, this.reponses);
+
+  static Future<Reseau> charger() async {
+    final f = jsonDecode(File('test/donnees/reseau.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final semaines =
+        DateTime.now().difference(DateTime.parse(f['jour'] as String)).inDays ~/
+            7;
+    final ecart = Duration(days: semaines * 7);
+    final date = RegExp(r'^\d{4}-\d{2}-\d{2}');
+    String jour(String s) => s.replaceFirstMapped(
+        date,
+        (m) => DateTime.parse('${m[0]}T00:00:00Z')
+            .add(ecart)
+            .toIso8601String()
+            .substring(0, 10));
+    Object? lire(Object? v) => switch (v) {
+          {r'$date': final int ms} =>
+            Timestamp.fromMillisecondsSinceEpoch(ms + ecart.inMilliseconds),
+          final Map m => {
+              for (final e in m.entries) jour(e.key as String): lire(e.value),
+            },
+          final List l => [for (final x in l) lire(x)],
+          final String s => jour(s),
+          _ => v,
+        };
+    final racine = FakeFirebaseFirestore();
+    for (final e in (f['base'] as Map).entries) {
+      final chemin = (e.key as String).split('/').map(jour).join('/');
+      await racine.doc(chemin).set(lire(e.value)! as Map<String, dynamic>);
+    }
+    return Reseau((lire(f['ids'])! as Map).cast(), BaseDemo(racine, 'b'),
+        (f['reponses'] as Map).map((k, v) => MapEntry(k as String, lire(v))));
+  }
+
+  /// Réponse figée pour [uid], l'action et l'élément visé.
+  Map<String, dynamic>? repondre(
+      String uid, String action, Map<String, Object?> d) {
+    final id = d['id'] ?? d['filId'] ?? '';
+    final r = reponses['$uid|$action|$id'] as Map?;
+    return r?.cast<String, dynamic>();
+  }
+}
+
 bool _polices = false;
 
 /// Charge les vraies polices : la police de test de Flutter, bien plus large,
