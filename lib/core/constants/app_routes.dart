@@ -71,6 +71,7 @@ class AppRoutes {
   static const absencesEnseignant = '/enseignant/absences';
   static const saisirAbsences = '/enseignant/absences/:matiereId';
   static const edtEnseignant = '/enseignant/edt';
+  static const mesHeures = '/enseignant/heures';
 
   static const configCalcul = '/scolarite/config';
   static const credits = '/scolarite/credits';

@@ -7,7 +7,8 @@
     "node": "22"
   },
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "test": "tsc && node --test test/*.test.mjs"
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

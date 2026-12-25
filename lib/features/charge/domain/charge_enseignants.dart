@@ -1,5 +1,5 @@
-import '../models/matiere_model.dart';
-import '../models/seance.dart';
+import '../../../models/matiere_model.dart';
+import '../../../models/seance.dart';
 
 typedef SeanceChargee = ({String promoId, int jour, Seance seance});
 

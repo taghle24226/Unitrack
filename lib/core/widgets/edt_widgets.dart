@@ -263,6 +263,10 @@ class CarteSeance extends StatelessWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: context.encre(AppColors.indigo))),
+                    if (seance.groupe.isNotEmpty)
+                      Text(t('Groupe {nom}', {'nom': seance.groupe}),
+                          style: TextStyle(
+                              fontSize: 12, color: context.textSecondaryColor)),
                     const SizedBox(height: 4),
                     Row(
                       children: [

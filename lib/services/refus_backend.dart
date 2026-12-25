@@ -25,6 +25,12 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       // Examens et identité
       'examen-conflit' =>
         t('Salle, promotion ou surveillant déjà pris à ce moment.'),
+      'heure' => t('Heure attendue au format HH:MM.'),
+      'horaire' => t('L\'heure de fin doit suivre l\'heure de début.'),
+      'seance' => t('Cette séance n\'est pas au planning ce jour-là.'),
+      'seance-avenir' => t('Cette séance n\'a pas encore commencé.'),
+      'heures-validees' => t('Ces heures sont déjà validées par la scolarité.'),
+      'motif' => t('Indiquez le motif de la correction.'),
       'examen-annule' => t('Cet examen est annulé. Créez-en un autre.'),
       'surveillant' =>
         t('Ce surveillant n\'a plus d\'accès actif. Choisissez-en un autre.'),

@@ -8,12 +8,52 @@ import '../../core/utils/dates.dart';
 
 import '../../core/widgets/liste_donnees.dart';
 import '../../core/widgets/ui.dart';
+import '../../models/calendrier_model.dart';
 import '../../models/fiche.dart';
 import '../../models/user_model.dart';
 import '../auth/providers/session_provider.dart';
 
 String libelleSession(String s) =>
     s == 'rattrapage' ? t('Rattrapage') : t('Session normale');
+
+/// Phrase d'un constat du serveur : ce qui gêne un examen, et quand.
+String texteConstat(Fiche x, CalendrierUniversitaire c) {
+  String h(String champ) =>
+      x.date(champ) == null ? '' : heure(c.aHeureLocale(x.date(champ)!));
+  final v = {
+    'nom': x.texte('libelle'),
+    'debut': h('debut'),
+    'fin': h('fin'),
+    'n': x.entier('minutes'),
+    'places': x.entier('places'),
+    'effectif': x.entier('effectif'),
+  };
+  return switch (x.texte('type')) {
+    'salle-cours' => t('Salle occupée par le cours {nom} ({debut} – {fin})', v),
+    'salle-examen' =>
+      t('Salle occupée par l\'examen {nom} ({debut} – {fin})', v),
+    'promotion-cours' => t(
+        'La promotion a le cours {nom} ({debut} – {fin}). Suspendez les cours de la période dans les réglages.',
+        v),
+    'promotion-examen' =>
+      t('La promotion a déjà l\'examen {nom} ({debut} – {fin})', v),
+    'surveillant-cours' =>
+      t('Le surveillant enseigne {nom} ({debut} – {fin})', v),
+    'surveillant-examen' =>
+      t('Le surveillant est déjà à l\'examen {nom} ({debut} – {fin})', v),
+    'trajet' => t(
+        'Le surveillant vient d\'un autre campus : moins de {n} minutes de trajet autour de {nom}',
+        v),
+    'indisponible' => t('Le surveillant s\'est déclaré indisponible'),
+    'ferie' => x.texte('libelle').isEmpty
+        ? t('Ce jour est férié')
+        : t('Ce jour est férié : {nom}', v),
+    'jour-ferme' => t('L\'établissement est fermé ce jour-là'),
+    'places' => t('{effectif} étudiants pour {places} places', v),
+    'sans-surveillant' => t('Aucun surveillant n\'est désigné'),
+    _ => x.texte('libelle'),
+  };
+}
 
 /// Examens visibles de la personne connectée, le plus proche d'abord. Un
 /// étudiant ne demande que ceux de sa promotion : les règles refusent le reste.
@@ -61,6 +101,7 @@ class LigneExamen extends ConsumerWidget {
         horaireExamen(e, ref),
         e.texte('salle'),
         if (avecPromo) e.texte('promoId').replaceAll('_', ' '),
+        e.texte('groupe'),
       ].where((x) => x.isNotEmpty).join(' · '),
       etiquettes: [
         if (e.oui('annule'))

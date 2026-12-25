@@ -10,7 +10,7 @@
     "vider": "node donnees_demo.mjs --vider",
     "code": "node code_demo.mjs",
     "test:regles": "firebase emulators:exec --project demo-unitrack --config ../firebase.json --only firestore,storage 'node --test regles.test.mjs migration.test.mjs'",
-    "test:plateforme": "npm --prefix ../functions run build && firebase emulators:exec --project demo-unitrack --config ../firebase.json --only auth,firestore,storage,functions 'node --test --test-concurrency=1 plateforme.test.mjs migration_institution.test.mjs listes.test.mjs'"
+    "test:plateforme": "npm --prefix ../functions run build && firebase emulators:exec --project demo-unitrack --config ../firebase.json --only auth,firestore,storage,functions 'node --test --test-concurrency=1 plateforme.test.mjs migration_institution.test.mjs listes.test.mjs pedagogie.test.mjs'"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",

@@ -16,7 +16,6 @@ import '../../core/widgets/partage.dart';
 import '../../core/widgets/ui.dart';
 import '../../models/calendrier_model.dart';
 import '../../models/fiche.dart';
-import '../../models/matiere_model.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
 import 'examens.dart';
@@ -37,32 +36,39 @@ class ExamensScreen extends ConsumerWidget {
             c.lieu, j.year, j.month, j.day, int.parse(m[1]!), int.parse(m[2]!));
   }
 
-  /// Même contrôle que le serveur, pour prévenir pendant la saisie.
-  static bool _conflit(List<Fiche> tous, Fiche? e, DateTime? debut, Valeurs v,
-      List<MatiereModel> matieres) {
-    if (debut == null) return false;
-    final fin = debut.add(Duration(minutes: (v['minutes'] as int?) ?? 120));
-    final salle = '${v['salle'] ?? ''}'.trim().toLowerCase();
-    final promo = matieres
-        .where((m) => m.id == v['matiereId'])
-        .map((m) => m.promoId)
-        .firstOrNull;
-    return tous.any((x) =>
-        x.id != e?.id &&
-        !x.oui('annule') &&
-        x.date('debut')!.isBefore(fin) &&
-        x.date('fin')!.isAfter(debut) &&
-        ((salle.isNotEmpty && x.texte('salle').trim().toLowerCase() == salle) ||
-            x.texte('promoId') == promo ||
-            ('${v['surveillantId'] ?? ''}'.isNotEmpty &&
-                x.texte('surveillantId') == v['surveillantId'])));
+  /// Demande au serveur ce qui gêne, avant d'enregistrer. Un conflit se
+  /// confirme ; un avertissement s'affiche seulement.
+  Future<Map<String, Object?>?> _verifier(
+      BuildContext context, WidgetRef ref, Map<String, Object?> d) async {
+    final r = await appelerServeur(context, ref, 'examen.verifier', d);
+    final conflits = Fiche.liste(r['conflits']);
+    final avis = Fiche.liste(r['avertissements']);
+    if (conflits.isEmpty && avis.isEmpty) return const {};
+    if (!context.mounted) return null;
+    final c = ref.read(calendrierProvider);
+    final ok = await confirmer(context,
+        titre: conflits.isEmpty
+            ? t('À vérifier avant d\'enregistrer')
+            : tn(conflits.length, '{n} conflit détecté',
+                '{n} conflits détectés'),
+        message: [
+          for (final x in conflits.take(6)) '• ${texteConstat(x, c)}',
+          if (conflits.length > 6)
+            t('et {n} autres', {'n': conflits.length - 6}),
+          if (conflits.isNotEmpty && avis.isNotEmpty) '\n${t('À vérifier')}',
+          for (final x in avis) '• ${texteConstat(x, c)}',
+        ].join('\n'),
+        action: conflits.isEmpty
+            ? t('Enregistrer')
+            : t('Enregistrer malgré le conflit'),
+        danger: conflits.isNotEmpty);
+    return ok ? {'confirmer': conflits.isNotEmpty} : null;
   }
 
   Future<void> _saisir(BuildContext context, WidgetRef ref, Fiche? e) {
     final c = ref.read(calendrierProvider);
     final matieres =
         ref.read(toutesLesMatieresProvider).valueOrNull ?? const [];
-    final tous = ref.read(examensProvider).valueOrNull ?? const <Fiche>[];
     final salles = [
       for (final s in ref.read(structuresProvider).valueOrNull ?? const [])
         if (s.type == 'salle' && s.active) (s.nom as String, s.nom as String),
@@ -84,6 +90,11 @@ class ExamensScreen extends ConsumerWidget {
               for (final m in matieres)
                 (m.id, '${m.nom} · ${m.promoId.replaceAll('_', ' ')}'),
             ]),
+        ChampTexte('groupe', t('Groupe'),
+            initiale: e?.texte('groupe') ?? '',
+            requis: false,
+            max: 40,
+            aide: t('Vide pour toute la promotion.')),
         ChampChoix('session', t('Session'),
             initiale: e?.texte('session') ?? 'normale',
             options: [
@@ -129,13 +140,10 @@ class ExamensScreen extends ConsumerWidget {
         if (e?.oui('visible') != true)
           ChampOui('visible', t('Visible des étudiants'),
               aide: t('Sinon, l\'examen reste un brouillon.')),
-        if (_conflit(tous, e, _instant(c, v['jour'], v['heure']), v, matieres))
-          ChampOui('confirmer', t('Enregistrer malgré le conflit'),
-              aide:
-                  t('Salle, promotion ou surveillant déjà pris à ce moment.')),
       ],
       bouton: t('Enregistrer'),
       action: 'examen.enregistrer',
+      verifier: (context, d) => _verifier(context, ref, d),
       donnees: (v) => {
         if (e != null) 'id': e.id,
         'matiereId': v['matiereId'],
@@ -143,9 +151,9 @@ class ExamensScreen extends ConsumerWidget {
         'debut': _instant(c, v['jour'], v['heure'])?.toUtc().toIso8601String(),
         'minutes': v['minutes'],
         'salle': v['salle'] ?? '',
+        'groupe': '${v['groupe'] ?? ''}'.trim(),
         'surveillantId': v['surveillantId'] ?? '',
         'visible': v['visible'] ?? false,
-        'confirmer': v['confirmer'] ?? false,
       },
       succes: t('Examen enregistré'),
     );

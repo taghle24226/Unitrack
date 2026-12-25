@@ -1,66 +1,118 @@
-import { DocumentSnapshot } from 'firebase-admin/firestore';
+import { Transaction } from 'firebase-admin/firestore';
+import { Constat, Occupation, analyser, net } from './conflits';
+import { Calendrier, Creneau, MINUTE, chevauche, jourLocal, seancesEntre } from './horaires';
 import {
-  Action, Ctx, booleen, choix, dans, date, db, entier, etab, id, journalLocal, refus, texte, transaction, ts,
+  Action, Ctx, Donnees, booleen, choix, dans, date, db, entier, etab, id, journalLocal, refus, texte, transaction, ts,
   versDate,
 } from './noyau';
+import { intervallesDe } from './plages';
 
 // Calendrier des examens et des rattrapages. Aucune règle de jury : une session
 // de rattrapage est ouverte par l'établissement, jamais déduite d'une note.
 
-const net = (s: unknown) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-
-/** Même salle, même promotion ou même surveillant au même moment. */
-function conflits(liste: DocumentSnapshot[], e: { id: string; debut: Date; fin: Date; salle: string; promoId: string; surveillantId: string }) {
-  const trouves = new Set<string>();
-  for (const x of liste) {
-    if (x.id === e.id || x.get('annule') === true) continue;
-    if (versDate(x.get('debut'))! >= e.fin || versDate(x.get('fin'))! <= e.debut) continue;
-    if (e.salle && net(x.get('salle')) === net(e.salle)) trouves.add('salle');
-    if (x.get('promoId') === e.promoId) trouves.add('promotion');
-    if (e.surveillantId && x.get('surveillantId') === e.surveillantId) trouves.add('surveillant');
-  }
-  return [...trouves];
+function lire(ctx: Ctx, d: Donnees) {
+  const col = dans(ctx.institutionId, 'examens');
+  const debut = date(d, 'debut'), minutes = entier(d, 'minutes', 15, 600);
+  return {
+    ref: d.id ? col.doc(id(d, 'id')) : col.doc(), debut, fin: new Date(debut.getTime() + minutes * MINUTE), matiereId: id(d, 'matiereId'),
+    salle: texte(d, 'salle', { max: 120, facultatif: true }), groupe: texte(d, 'groupe', { max: 40, facultatif: true }),
+    surveillantId: d.surveillantId ? id(d, 'surveillantId') : '',
+  };
 }
+
+/**
+ * Compare un examen aux autres examens et aux cours réellement tenus : un cours
+ * suspendu ou férié ne gêne pas. Tout est lu dans la transaction, pour qu'un
+ * planning publié au même moment soit pris en compte.
+ */
+async function controler(tx: Transaction, ctx: Ctx, e: ReturnType<typeof lire>) {
+  const ici = (c: string) => dans(ctx.institutionId, c);
+  const cal = (ctx.institution.calendrier ?? {}) as Calendrier;
+  const fuseau = cal.fuseau ?? 'Africa/Nouakchott', trajet = cal.trajetMinutes ?? 0;
+  const [matiere, surveillant, voisins, edts, salles, indispo] = await Promise.all([
+    tx.get(ici('matieres').doc(e.matiereId)),
+    e.surveillantId ? tx.get(ici('members').doc(e.surveillantId)) : null,
+    // Un examen dure au plus dix heures : au-delà, rien ne peut se chevaucher.
+    tx.get(ici('examens').where('debut', '>', ts(new Date(e.debut.getTime() - (600 + trajet) * MINUTE))).where('debut', '<', ts(new Date(e.fin.getTime() + trajet * MINUTE)))),
+    tx.get(ici('edt').where('estActuelle', '==', true)),
+    tx.get(ici('structures').where('type', '==', 'salle')),
+    e.surveillantId ? tx.get(ici('indisponibilites').doc(e.surveillantId)) : null,
+  ]);
+  if (!matiere.exists) throw refus('matiere', 'Cette matière n\'existe pas dans l\'établissement.', 'invalid-argument');
+  if (surveillant && surveillant.get('statut') !== 'actif') throw refus('surveillant', 'Ce surveillant n\'a pas d\'accès actif.', 'invalid-argument');
+  const promoId = matiere.get('promoId') as string;
+  const fenetre = { debut: e.debut.getTime() - trajet * MINUTE, fin: e.fin.getTime() + trajet * MINUTE };
+  const cours = edts.docs.flatMap((x) => seancesEntre((x.get('creneaux') ?? []) as Creneau[], cal, fuseau, fenetre).map((s) => ({ ...s, promoId: x.id })));
+  const ids = [...new Set(cours.map((x) => x.seance.matiereId).filter((x): x is string => !!x))];
+  const profs = new Map((ids.length ? await tx.getAll(...ids.map((x) => ici('matieres').doc(x))) : []).map((m) => [m.id, (m.get('enseignantId') ?? '') as string]));
+  const autres: Occupation[] = [
+    ...voisins.docs.filter((x) => x.id !== e.ref.id && x.get('annule') !== true).map((x): Occupation => ({
+      nature: 'examen', libelle: x.get('matiere') ?? '', debut: versDate(x.get('debut'))!.getTime(), fin: versDate(x.get('fin'))!.getTime(),
+      salle: x.get('salle') ?? '', promoId: x.get('promoId'), groupe: x.get('groupe') ?? '', personnes: [x.get('surveillantId')].filter(Boolean),
+    })),
+    ...cours.map((x): Occupation => ({
+      nature: 'cours', libelle: x.seance.matiere ?? '', debut: x.debut, fin: x.fin, salle: x.seance.salle ?? '', promoId: x.promoId,
+      groupe: x.seance.groupe ?? '', personnes: [profs.get(x.seance.matiereId ?? '') ?? ''].filter(Boolean),
+    })),
+  ];
+  const salle = salles.docs.find((s) => net(s.get('nom')) === net(e.salle));
+  const places = e.salle ? (salle?.get('places') ?? 0) as number : 0;
+  let effectif = 0;
+  if (places) {
+    const q = ici('inscriptions').where('promoId', '==', promoId).where('statut', '==', 'active');
+    effectif = (await (e.groupe ? q.where('groupe', '==', e.groupe) : q).count().get()).data().count;
+  }
+  const jour = jourLocal(e.debut.getTime(), fuseau);
+  const constats = analyser({
+    nature: 'examen', libelle: '', debut: e.debut.getTime(), fin: e.fin.getTime(), salle: e.salle, promoId, groupe: e.groupe,
+    personnes: e.surveillantId ? [e.surveillantId] : [],
+  }, autres, {
+    campus: (nom) => (salles.docs.find((s) => net(s.get('nom')) === net(nom))?.get('parentId') ?? '') as string,
+    trajetMinutes: trajet,
+    indisponibilites: intervallesDe(indispo?.get('plages') ?? [], fuseau, fenetre).filter((i) => chevauche(i, fenetre)),
+    jourFerie: (cal.feries ?? []).find((f) => f.date === jour.cle)?.nom ?? null,
+    jourOuvre: (cal.joursOuvres ?? [0, 1, 2, 3, 4]).includes(jour.jour), places, effectif,
+  });
+  return { matiere, surveillant, promoId, ...constats };
+}
+
+/** Ce que l'agent doit savoir avant d'enregistrer. N'écrit rien. */
+const verifier: Action = {
+  acces: { etablissement: 'structure.gerer' },
+  lecture: true,
+  async faire(ctx, d): Promise<{ conflits: Constat[]; avertissements: Constat[] }> {
+    const e = lire(ctx, d);
+    const { conflits, avertissements } = await transaction((tx) => controler(tx, ctx, e));
+    return { conflits, avertissements };
+  },
+};
 
 const enregistrer: Action = {
   acces: { etablissement: 'structure.gerer' },
   async faire(ctx: Ctx, d) {
-    const col = dans(ctx.institutionId, 'examens');
-    const ref = d.id ? col.doc(id(d, 'id')) : col.doc();
-    const debut = date(d, 'debut'), minutes = entier(d, 'minutes', 15, 600);
-    const fin = new Date(debut.getTime() + minutes * 60_000);
-    const matiereId = id(d, 'matiereId');
-    const salle = texte(d, 'salle', { max: 120, facultatif: true });
-    const surveillantId = d.surveillantId ? id(d, 'surveillantId') : '';
+    const e = lire(ctx, d);
     const visible = booleen(d, 'visible');
-    await transaction(async (tx) => {
+    const avertissements = await transaction(async (tx) => {
       // Deux agents qui planifient en même temps passent l'un après l'autre.
       const verrou = dans(ctx.institutionId, 'compteurs').doc('examens');
       await tx.get(verrou);
-      const [actuel, matiere, surveillant, voisins] = await Promise.all([
-        tx.get(ref), tx.get(dans(ctx.institutionId, 'matieres').doc(matiereId)),
-        surveillantId ? tx.get(dans(ctx.institutionId, 'members').doc(surveillantId)) : null,
-        // Un examen dure au plus dix heures : au-delà, rien ne peut se chevaucher.
-        tx.get(col.where('debut', '>', ts(new Date(debut.getTime() - 600 * 60_000))).where('debut', '<', ts(fin))),
-      ]);
-      if (!matiere.exists) throw refus('matiere', 'Cette matière n\'existe pas dans l\'établissement.', 'invalid-argument');
-      if (surveillant && surveillant.get('statut') !== 'actif') throw refus('surveillant', 'Ce surveillant n\'a pas d\'accès actif.', 'invalid-argument');
+      const actuel = await tx.get(e.ref);
       if (actuel.get('annule') === true) throw refus('examen-annule', 'Cet examen est annulé. Créez-en un autre.');
-      const promoId = matiere.get('promoId') as string;
-      const c = conflits(voisins.docs, { id: ref.id, debut, fin, salle, promoId, surveillantId });
-      if (c.length && d.confirmer !== true) {
-        throw refus('examen-conflit', 'Conflit avec un autre examen : salle, promotion ou surveillant déjà pris. Confirmez pour enregistrer quand même.');
+      const c = await controler(tx, ctx, e);
+      if (c.conflits.length && d.confirmer !== true) {
+        throw refus('examen-conflit', 'Conflit avec un cours ou un autre examen : salle, promotion ou surveillant déjà pris. Confirmez pour enregistrer quand même.');
       }
       tx.set(verrou, { le: ts(ctx.maintenant) });
-      tx.set(ref, {
-        matiereId, matiere: matiere.get('nom'), promoId, session: choix(d, 'session', ['normale', 'rattrapage'] as const),
-        debut: ts(debut), fin: ts(fin), salle, surveillantId,
-        surveillant: surveillant ? `${surveillant.get('prenom')} ${surveillant.get('nom')}`.trim() : '',
+      tx.set(e.ref, {
+        matiereId: e.matiereId, matiere: c.matiere.get('nom'), promoId: c.promoId, groupe: e.groupe, session: choix(d, 'session', ['normale', 'rattrapage'] as const),
+        debut: ts(e.debut), fin: ts(e.fin), salle: e.salle, surveillantId: e.surveillantId,
+        surveillant: c.surveillant ? `${c.surveillant.get('prenom')} ${c.surveillant.get('nom')}`.trim() : '',
         visible: visible || actuel.get('visible') === true, annule: false, majLe: ts(ctx.maintenant), majPar: ctx.uid,
       });
-      journalLocal(tx, ctx, actuel.exists ? 'examen.modification' : 'examen.creation', ref.id, { conflits: c });
+      journalLocal(tx, ctx, actuel.exists ? 'examen.modification' : 'examen.creation', e.ref.id, { conflits: [...new Set(c.conflits.map((x) => x.type))] });
+      return c.avertissements;
     });
-    return { id: ref.id };
+    return { id: e.ref.id, avertissements };
   },
 };
 
@@ -97,4 +149,4 @@ const logo: Action = {
   },
 };
 
-export const actions: Record<string, Action> = { 'examen.enregistrer': enregistrer, 'examen.annuler': annuler, 'parametres.logo': logo };
+export const actions: Record<string, Action> = { 'examen.enregistrer': enregistrer, 'examen.verifier': verifier, 'examen.annuler': annuler, 'parametres.logo': logo };

@@ -1,6 +1,8 @@
 import '../models/calendrier_model.dart';
+import '../models/fiche.dart';
 import '../models/matiere_model.dart';
 import '../models/seance.dart';
+import 'agenda.dart';
 
 enum TypeConflit { salle, enseignant, promotion }
 
@@ -55,11 +57,33 @@ List<ConflitEdt> detecterConflits(
         if (prof != null && prof.$1 == profs[b.seance.matiereId]?.$1) {
           conflits.add(ConflitEdt(TypeConflit.enseignant, a, b, prof.$2));
         }
-        if (a.promoId == b.promoId) {
+        if (a.promoId == b.promoId && a.seance.memesEtudiants(b.seance)) {
           conflits.add(ConflitEdt(TypeConflit.promotion, a, b, a.promoId));
         }
       }
     }
   }
   return conflits;
+}
+
+/// Examens à venir que gêne la [semaine] de [promoId] : mêmes étudiants ou même
+/// salle. Un cours suspendu ce jour-là ne gêne pas.
+List<Fiche> examensGenes(String promoId, Semaine semaine,
+    Iterable<Fiche> examens, CalendrierUniversitaire c, DateTime maintenant) {
+  String net(String s) => s.trim().toLowerCase();
+  return [
+    for (final e in examens)
+      if (!e.oui('annule') &&
+          (e.date('debut')?.isAfter(maintenant) ?? false) &&
+          Agenda.seances(semaine, c.jour(e.date('debut')!), c).any((s) =>
+              s.debut.isBefore(e.date('fin')!) &&
+              s.fin.isAfter(e.date('debut')!) &&
+              ((e.texte('promoId') == promoId &&
+                      (s.seance.groupe.isEmpty ||
+                          e.texte('groupe').isEmpty ||
+                          net(s.seance.groupe) == net(e.texte('groupe')))) ||
+                  (e.texte('salle').isNotEmpty &&
+                      net(s.seance.salle) == net(e.texte('salle'))))))
+        e,
+  ];
 }

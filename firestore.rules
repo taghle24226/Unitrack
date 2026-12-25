@@ -144,6 +144,11 @@ service cloud.firestore {
       match /examens/{id} {
         allow read: if lit() && (personnelIci() || (resource.data.visible == true && resource.data.promoId == maPromoIci()));
       }
+      // Heures, obligations et indisponibilités : la personne et l'équipe des
+      // études seulement. Écrites par le serveur.
+      match /heures/{id} { allow read: if lit() && (gereEtudes() || resource.data.uid == request.auth.uid); }
+      match /charges/{id} { allow read: if lit() && (gereEtudes() || jeSuis(id)); }
+      match /indisponibilites/{id} { allow read: if lit() && (gereEtudes() || jeSuis(id)); }
       match /identite/{id} { allow read: if admis() || equipe('etablissements'); }
       match /config_calcul/{id} {
         function p(v) { return v is number && v >= 0 && v <= 1; }

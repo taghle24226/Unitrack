@@ -118,6 +118,7 @@ const traductionsEn = <String, String>{
   'Annuler le document': 'Cancel the document',
   'Annulé': 'Cancelled',
   'Annulée': 'Cancelled',
+  'Annulées': 'Cancelled',
   'Année': 'Year',
   'Année en cours': 'Current year',
   'Année entière': 'Full year',
@@ -145,6 +146,8 @@ const traductionsEn = <String, String>{
   'Assistance prioritaire': 'Priority support',
   'Assistant de révision': 'Study assistant',
   'Assistant désactivé': 'Assistant turned off',
+  'Assurée': 'Taught',
+  'Assurées': 'Taught',
   'Attendu pour ouvrir votre espace': 'Needed to open your space',
   'Attention : {n} dossier est incomplet. Chaque note absente compte pour 0.':
       'Warning: {n} record is incomplete. Each missing grade counts as 0.',
@@ -197,6 +200,7 @@ const traductionsEn = <String, String>{
   'Aucun résultat publié': 'No published result',
   'Aucun service d\'envoi n\'est branché. Transmettez vous-même chaque message, puis notez-le comme transmis.':
       'No mail service is connected. Forward each message yourself, then mark it as sent.',
+  'Aucun surveillant n\'est désigné': 'No invigilator is assigned',
   'Aucun tarif n\'est prévu pour cet effectif : indiquez un montant.':
       'No price is set for this headcount: enter an amount.',
   'Aucun travail en attente de correction.': 'No work waiting to be graded.',
@@ -248,11 +252,14 @@ const traductionsEn = <String, String>{
   'Aucune réclamation': 'No complaint',
   'Aucune réclamation en attente.': 'No pending complaint.',
   'Aucune séance ce jour': 'No session this day',
+  'Aucune séance ce mois-ci': 'No classes this month',
   'Aucune séance prévue cette semaine': 'No session planned this week',
   'Aucune séance à pointer': 'No session to check',
   'Aucune échéance ce jour.': 'Nothing due this day.',
   'Aucune. Ajoutez vos périodes d\'examens si les cours s\'y arrêtent.':
       'None. Add your exam periods if classes stop then.',
+  'Aucune. Sans indication, la scolarité ne sait pas si vous êtes libre.':
+      'None. Without this, the registry does not know whether you are free.',
   'Audit': 'Audit',
   'Aujourd\'hui': 'Today',
   'Automatisations': 'Automations',
@@ -330,6 +337,8 @@ const traductionsEn = <String, String>{
   'Ce fichier n\'existe plus.': 'This file no longer exists.',
   'Ce groupe n\'existe pas dans la classe.':
       'This group does not exist in the class.',
+  'Ce jour est férié': 'This day is a holiday',
+  'Ce jour est férié : {nom}': 'This day is a holiday: {nom}',
   'Ce mode de connexion n\'est pas activé.':
       'This sign-in method is not enabled.',
   'Ce module n\'a pas de prix dans cette offre.':
@@ -344,6 +353,8 @@ const traductionsEn = <String, String>{
   'Certificat de scolarité': 'Certificate of enrolment',
   'Ces frais se règlent auprès de votre établissement. UniTrack ne vous demande jamais de paiement.':
       'These fees are paid to your institution. UniTrack never asks you for a payment.',
+  'Ces heures sont déjà validées par la scolarité.':
+      'These hours are already approved by the registry.',
   'Ces valeurs sont conservées mais n\'interviennent dans aucun calcul. Une compensation par module, un minimum de crédits ou une exclusion pour absences demandent un règlement validé par l\'établissement.':
       'These values are kept but no calculation uses them. Module compensation, a credit minimum or exclusion for absences require rules approved by the institution.',
   'Cet accès n\'est pas ouvert actuellement.':
@@ -407,6 +418,9 @@ const traductionsEn = <String, String>{
       'This payment reference is already recorded.',
   'Cette séance chevauche {matiere} ({heure} – {fin}).':
       'This session overlaps {matiere} ({heure} – {fin}).',
+  'Cette séance n\'a pas encore commencé.': 'This class has not started yet.',
+  'Cette séance n\'est pas au planning ce jour-là.':
+      'This class is not on the timetable that day.',
   'Champ obligatoire': 'Required field',
   'Champ requis': 'Required field',
   'Changer d\'établissement': 'Switch institution',
@@ -549,6 +563,7 @@ const traductionsEn = <String, String>{
   'Corrigé': 'Graded',
   'Corrigé automatiquement, une seule tentative':
       'Marked automatically, one attempt only',
+  'Corrigée': 'Corrected',
   'Corrigés': 'Marked',
   'Corrigés ({corriges})': 'Graded ({corriges})',
   'Couleur {i}': 'Color {i}',
@@ -688,7 +703,10 @@ const traductionsEn = <String, String>{
   'Décision affichée : Admis à partir de {semestre}, Rattrapage à partir de {matiere}, Ajourné en dessous.':
       'Decision shown: Passed from {semestre}, Resit from {matiere}, Failed below.',
   'Décision enregistrée': 'Decision saved',
+  'Déclaration': 'Report',
+  'Déclarations du mois': 'Reports this month',
   'Déclarer': 'Report',
+  'Déclarer annulée': 'Report as cancelled',
   'Déclarer un virement': 'Report a bank transfer',
   'Déclaré le': 'Reported on',
   'Déconnexion': 'Sign out',
@@ -921,6 +939,7 @@ const traductionsEn = <String, String>{
   'Groupe créé': 'Group created',
   'Groupe de révision': 'Study group',
   'Groupe modifié': 'Group changed',
+  'Groupe {nom}': 'Group {nom}',
   'Groupes': 'Groups',
   'Guide de démarrage': 'Getting started guide',
   'Gérer campus, formations et plannings':
@@ -931,12 +950,16 @@ const traductionsEn = <String, String>{
   'Gérer les matières': 'Manage subjects',
   'Haute': 'High',
   'Heure': 'Time',
+  'Heure attendue au format HH:MM.': 'Time expected as HH:MM.',
   'Heure de début': 'Start time',
   'Heure de l\'établissement, par exemple 08:30.':
       'Institution time, for example 08:30.',
-  'Heures de la semaine type, d\'après les plannings publiés. Un cours commun à deux promotions compte une fois.':
-      'Hours in the standard week, from the published timetables. A class shared by two year groups counts once.',
+  'Heures corrigées': 'Hours corrected',
+  'Heures de la semaine type, d\'après les plannings publiés. Un cours commun à deux promotions compte une fois. Une faible charge ne veut pas dire que la personne est disponible.':
+      'Hours in the standard week, from published timetables. A class shared by two cohorts counts once. A light load does not mean the person is available.',
   'Heures par semaine': 'Hours per week',
+  'Heures prévues': 'Expected hours',
+  'Heures validées': 'Hours approved',
   'Hier': 'Yesterday',
   'Historique': 'History',
   'Historique des versions': 'Version history',
@@ -998,8 +1021,10 @@ const traductionsEn = <String, String>{
       'Enter levels, for example L1 or M2.',
   'Indiquez des étudiants et au moins une échéance.':
       'Select students and at least one due date.',
+  'Indiquez le motif de la correction.': 'Give the reason for the correction.',
   'Indiquez le virement fait depuis votre banque. Il sera vérifié avant validation. N\'écrivez aucun numéro de carte.':
       'Report the transfer made from your bank. It is checked before validation. Do not write any card number.',
+  'Indisponibilité enregistrée': 'Unavailability saved',
   'Information': 'Information',
   'Informations': 'Information',
   'Infos': 'Info',
@@ -1027,6 +1052,7 @@ const traductionsEn = <String, String>{
   'Invité': 'Invited',
   'J\'accepte le devis et ses conditions au nom de l\'établissement':
       'I accept the quote and its terms on behalf of the institution',
+  'Je ne suis pas disponible': 'I am not available',
   'Joindre un fichier': 'Attach a file',
   'Jour': 'Day',
   'Jour férié ajouté': 'Public holiday added',
@@ -1074,6 +1100,7 @@ const traductionsEn = <String, String>{
       'The institution decides. Access shows volumes and settings, never marks or messages.',
   'L\'établissement est déjà dans cet état.':
       'The institution is already in this state.',
+  'L\'établissement est fermé ce jour-là': 'The institution is closed that day',
   'L\'établissement le communique sur son site ou à l\'accueil.':
       'The institution provides it on its website or at reception.',
   'L\'établissement ouvert a changé. Recommencez.':
@@ -1101,6 +1128,10 @@ const traductionsEn = <String, String>{
       'The verification page will show it as cancelled.',
   'La personne doit déjà avoir un compte. La console lui demandera un second facteur.':
       'The person must already have an account. The console will ask them for a second factor.',
+  'La promotion a déjà l\'examen {nom} ({debut} – {fin})':
+      'The cohort already has the exam {nom} ({debut} – {fin})',
+  'La promotion a le cours {nom} ({debut} – {fin}). Suspendez les cours de la période dans les réglages.':
+      'The cohort has the class {nom} ({debut} – {fin}). Suspend classes for the period in the settings.',
   'La réponse ne change aucune note. Une rectification passe par la publication des résultats.':
       'The reply does not change any mark. A correction goes through the publication of results.',
   'La scolarité de votre établissement doit compléter votre inscription. Cette page s\'actualisera toute seule.':
@@ -1110,6 +1141,8 @@ const traductionsEn = <String, String>{
   'La scolarité n\'a pas encore publié celui de votre promotion.':
       'The registrar has not published the one for your class yet.',
   'La scolarité valide chaque demande': 'The registrar approves each request',
+  'La scolarité voit seulement l\'horaire quand elle désigne un surveillant. Aucun motif n\'est demandé.':
+      'The registry only sees the time when it picks an invigilator. No reason is asked.',
   'La scolarité vous remet ce code. Une invitation arrive par email.':
       'The registrar gives you this code. An invitation arrives by email.',
   'La version {n} reste dans l\'historique avec votre motif.':
@@ -1161,6 +1194,14 @@ const traductionsEn = <String, String>{
       'The server is not responding. Check your connection.',
   'Le seuil de matière dépasse celui du semestre : la décision « Rattrapage » ne sera jamais affichée.':
       'The subject threshold is above the semester one: the "Resit" decision will never be shown.',
+  'Le surveillant enseigne {nom} ({debut} – {fin})':
+      'The invigilator teaches {nom} ({debut} – {fin})',
+  'Le surveillant est déjà à l\'examen {nom} ({debut} – {fin})':
+      'The invigilator is already at the exam {nom} ({debut} – {fin})',
+  'Le surveillant s\'est déclaré indisponible':
+      'The invigilator reported being unavailable',
+  'Le surveillant vient d\'un autre campus : moins de {n} minutes de trajet autour de {nom}':
+      'The invigilator comes from another campus: less than {n} minutes of travel around {nom}',
   'Le travail revient à l\'étudiant sans note. Cette version reste dans l\'historique.':
       'The work goes back to the student without a mark. This version stays in the history.',
   'Lecture seule': 'Read-only',
@@ -1198,6 +1239,8 @@ const traductionsEn = <String, String>{
       'Results already published are not recalculated.',
   'Les supports et devoirs de la classe apparaîtront ici.':
       'The class resources and assignments will appear here.',
+  'Les séances viennent du planning publié par la scolarité.':
+      'Classes come from the timetable published by the registry.',
   'Les tranches doivent être croissantes.': 'Tiers must be in ascending order.',
   'Les étudiants apparaîtront ici dès leur inscription.':
       'Students will appear here once enrolled.',
@@ -1220,6 +1263,8 @@ const traductionsEn = <String, String>{
   'Logo': 'Logo',
   'Logo enregistré': 'Logo saved',
   'Logo retiré': 'Logo removed',
+  'Lu par la scolarité. N\'y mettez rien de médical.':
+      'Read by the registry. Do not include anything medical.',
   'Ma candidature': 'My application',
   'Maintenance': 'Maintenance',
   'Manquant': 'Missing',
@@ -1248,6 +1293,8 @@ const traductionsEn = <String, String>{
   'Mes cours': 'My courses',
   'Mes devoirs': 'My assignments',
   'Mes démarches': 'My requests',
+  'Mes heures': 'My hours',
+  'Mes indisponibilités': 'My unavailable times',
   'Mes matières': 'My subjects',
   'Mes matières et mes cours': 'My subjects and courses',
   'Mes notes': 'My grades',
@@ -1258,6 +1305,7 @@ const traductionsEn = <String, String>{
   'Message transmis': 'Message sent',
   'Message transmis ?': 'Message sent?',
   'Messages': 'Messages',
+  'Minutes': 'Minutes',
   'Mise en route de l\'établissement': 'Setting up the institution',
   'Mode sombre': 'Dark mode',
   'Modifications non publiées : les étudiants voient encore l\'ancienne version.':
@@ -1265,6 +1313,7 @@ const traductionsEn = <String, String>{
   'Modifier': 'Edit',
   'Modifier la matière': 'Edit the subject',
   'Modifier la séance': 'Edit the session',
+  'Modifier le contrat': 'Edit the contract',
   'Modifier le module': 'Edit the module',
   'Modifier le module {nom}': 'Edit the module {nom}',
   'Modifier les rôles': 'Edit the roles',
@@ -1277,6 +1326,9 @@ const traductionsEn = <String, String>{
   'Modules en option': 'Optional modules',
   'Modules et crédits': 'Modules and credits',
   'Modules inclus': 'Modules included',
+  'Mois': 'Month',
+  'Mois précédent': 'Previous month',
+  'Mois suivant': 'Next month',
   'Mon groupe': 'My group',
   'Mon planning': 'My schedule',
   'Mon profil': 'My profile',
@@ -1300,6 +1352,7 @@ const traductionsEn = <String, String>{
       'Password too weak (at least 6 characters).',
   'Motif': 'Reason',
   'Motif : {motif}': 'Reason: {motif}',
+  'Motif de la correction': 'Reason for the correction',
   'Motif de la rectification': 'Reason for the correction',
   'Motif du départ': 'Reason for leaving',
   'Motif du rejet': 'Reason for rejection',
@@ -1337,6 +1390,7 @@ const traductionsEn = <String, String>{
   'Non acquise': 'Not passed',
   'Non lu': 'Unread',
   'Non lue': 'Unread',
+  'Non renseigné': 'Not provided',
   'Normale': 'Normal',
   'Note': 'Mark',
   'Note sur 20': 'Grade out of 20',
@@ -1375,6 +1429,10 @@ const traductionsEn = <String, String>{
   'Numéro du bon': 'Order number',
   'Objectifs et simulation': 'Goals and simulation',
   'Objet': 'Topic',
+  'Obligation de service': 'Teaching obligation',
+  'Obligation de service modifiée': 'Teaching obligation changed',
+  'Obligation enregistrée': 'Obligation saved',
+  'Obligation inconnue': 'Obligation unknown',
   'Offre': 'Plan',
   'Offre enregistrée': 'Plan saved',
   'Offre {nom}. Seul l\'établissement paie : rien n\'est demandé aux étudiants ni aux enseignants.':
@@ -1415,9 +1473,12 @@ const traductionsEn = <String, String>{
   'Paiements': 'Payments',
   'Paiements validés': 'Validated payments',
   'Par': 'By',
+  'Par an': 'Per year',
   'Par campus, année et formation': 'By campus, year and programme',
   'Par matière': 'By subject',
   'Par promotion': 'By year group',
+  'Par semaine': 'Per week',
+  'Par semestre': 'Per semester',
   'Par {nom}': 'By {nom}',
   'Paramètres': 'Settings',
   'Paramètres de l\'application': 'App settings',
@@ -1442,14 +1503,17 @@ const traductionsEn = <String, String>{
   'Passable': 'Fair',
   'Passages voisins': 'Related passages',
   'Passer en {groupe}': 'Move to {groupe}',
+  'Passées, non déclarées': 'Past, not reported',
   'Pays': 'Country',
   'Pendant {n} heures, l\'équipe UniTrack voit des volumes et des réglages. Jamais les notes, les travaux ni les messages. Chaque consultation est inscrite au journal.':
       'For {n} hours, the UniTrack team sees volumes and settings. Never marks, work or messages. Each view is written to the log.',
+  'Permanent': 'Permanent',
   'Permissions': 'Permissions',
   'Personne': 'Person',
   'Personne invitée': 'Person invited',
   'Pièce': 'Document',
   'Places': 'Seats',
+  'Planifiées': 'Scheduled',
   'Planning': 'Schedule',
   'Plannings': 'Schedules',
   'Plus d\'actions': 'More actions',
@@ -1516,6 +1580,7 @@ const traductionsEn = <String, String>{
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'Published before the history existed: author and reason unknown.',
   'Pédagogie': 'Teaching',
+  'Période': 'Period',
   'Période enregistrée': 'Period saved',
   'Période précédente : {montant}': 'Previous period: {montant}',
   'Période {n}': 'Period {n}',
@@ -1549,6 +1614,8 @@ const traductionsEn = <String, String>{
   'Rechercher': 'Search',
   'Rechercher une conversation': 'Search a conversation',
   'Reconnectez-vous.': 'Sign in again.',
+  'Recopiez ce que prévoit le contrat. UniTrack ne calcule ni salaire ni heures dues.':
+      'Copy what the contract says. UniTrack calculates neither pay nor hours owed.',
   'Recopiez le montant lu sur votre relevé bancaire. Une photo ou une capture d\'écran ne prouve pas un encaissement.':
       'Copy the amount read on your bank statement. A photo or screenshot does not prove a payment.',
   'Rectifier': 'Correct',
@@ -1701,6 +1768,7 @@ const traductionsEn = <String, String>{
       'Answers limited to the documents of “{classe}”.',
   'Réponses, fiches et quiz tirés de vos cours.':
       'Answers, sheets and quizzes drawn from your courses.',
+  'Répétition': 'Repeat',
   'Réserver à la promotion de la matière':
       'Reserve for the subject\'s year group',
   'Réservé à la démonstration locale.': 'Reserved for the local demonstration.',
@@ -1731,6 +1799,10 @@ const traductionsEn = <String, String>{
   'Saisir un virement reçu': 'Enter a received bank transfer',
   'Salle': 'Room',
   'Salle modifiée': 'Room changed',
+  'Salle occupée par l\'examen {nom} ({debut} – {fin})':
+      'Room taken by the exam {nom} ({debut} – {fin})',
+  'Salle occupée par le cours {nom} ({debut} – {fin})':
+      'Room taken by the class {nom} ({debut} – {fin})',
   'Salle {salle} demandée deux fois': 'Room {salle} booked twice',
   'Salle, promotion ou surveillant déjà pris à ce moment.':
       'Room, year group or invigilator already taken at that time.',
@@ -1753,6 +1825,8 @@ const traductionsEn = <String, String>{
   'Semestre 1': 'Semester 1',
   'Semestre 2': 'Semester 2',
   'Semestre non précisé': 'Semester not specified',
+  'Sert à signaler un surveillant qui n\'aurait pas le temps d\'arriver. 0 pour ne rien signaler.':
+      'Used to flag an invigilator who would not have time to arrive. 0 to flag nothing.',
   'Ses membres retrouvent l\'accès prévu par le contrat.':
       'Its members get back the access set out in the contract.',
   'Ses publications restent dans la classe. Il n\'y a plus accès.':
@@ -1775,6 +1849,8 @@ const traductionsEn = <String, String>{
       'Only your institution\'s managers read it. You follow the reply here.',
   'Seuls {recus} résultats sur {attendus} ont été reçus. Rien n\'est visible des étudiants : reprenez la publication.':
       'Only {recus} of {attendus} results were received. Students see nothing: resume publishing.',
+  'Si les cours s\'arrêtent pendant les examens, suspendez la période dans les réglages.':
+      'If classes stop during exams, suspend the period in the settings.',
   'Si un compte existe pour {trim}, un lien de réinitialisation vient d\'être envoyé.\nPensez à vérifier vos spams.':
       'If an account exists for {trim}, a reset link has just been sent.\nRemember to check your spam folder.',
   'Sigle': 'Acronym',
@@ -1823,6 +1899,7 @@ const traductionsEn = <String, String>{
   'Supprimer': 'Delete',
   'Supprimer cette annonce ?': 'Delete this announcement?',
   'Supprimer le modèle': 'Delete the model',
+  'Surveillances d\'examen': 'Exam invigilation',
   'Surveillant': 'Invigilator',
   'Suspendre': 'Suspend',
   'Suspendre cet accès ?': 'Suspend this access?',
@@ -1831,7 +1908,11 @@ const traductionsEn = <String, String>{
   'Suspendu': 'Suspended',
   'Suspension des cours': 'Class suspension',
   'Séance': 'Session',
+  'Séance annulée': 'Class cancelled',
+  'Séance assurée': 'Class taught',
+  'Séance déclarée': 'Class reported',
   'Séances': 'Sessions',
+  'Séances du mois': 'Classes this month',
   'Séparés par des virgules : TD1, TD2.': 'Separated by commas: TD1, TD2.',
   'Séparés par des virgules.': 'Separated by commas.',
   'TD': 'Tutorial',
@@ -1868,6 +1949,8 @@ const traductionsEn = <String, String>{
   'Toutes les devises': 'All currencies',
   'Traiter les candidatures': 'Handle applications',
   'Traiter les réclamations': 'Handle complaints',
+  'Trajet entre deux campus, en minutes':
+      'Travel time between two campuses, in minutes',
   'Tranche {n} : jusqu\'à combien d\'étudiants':
       'Tier {n}: up to how many students',
   'Transfert': 'Transfer',
@@ -1960,6 +2043,8 @@ const traductionsEn = <String, String>{
   'Utilisation': 'Use',
   'Utilisez l\'application Android ou iOS en attendant. Administrateur : voir docs/WEB_SETUP.md.':
       'Use the Android or iOS app for now. Administrator: see docs/WEB_SETUP.md.',
+  'Vacataire': 'Sessional',
+  'Vacations assurées': 'Contract sessions taught',
   'Valable jusqu\'au': 'Valid until',
   'Valable jusqu\'au {date}': 'Valid until {date}',
   'Valider': 'Approve',
@@ -1973,6 +2058,7 @@ const traductionsEn = <String, String>{
   'Validité du devis (jours)': 'Quote validity (days)',
   'Validé': 'Approved',
   'Validé le': 'Approved on',
+  'Validée': 'Approved',
   'Version': 'Version',
   'Version {n}': 'Version {n}',
   'Version {n} visible des étudiants, publiée par {nom} {date}.':
@@ -1982,6 +2068,7 @@ const traductionsEn = <String, String>{
       'Version {n}, corrected. It replaces the previous ones.',
   'Version {version}, publiée le {publieAt}':
       'Version {version}, published on {publieAt}',
+  'Vide pour toute la promotion.': 'Leave empty for the whole cohort.',
   'Ville': 'City',
   'Virement': 'Transfer',
   'Virement bancaire': 'Bank transfer',
@@ -2083,6 +2170,7 @@ const traductionsEn = <String, String>{
   'lecture impossible': 'could not be read',
   'masqué': 'hidden',
   'notes manquantes': 'missing grades',
+  'obligation non renseignée': 'obligation not provided',
   'ou': 'or',
   'page {n}': 'page {n}',
   'sur 20 · {n} matière(s) notée(s) sur {total}':
@@ -2095,6 +2183,8 @@ const traductionsEn = <String, String>{
       '{credits} ECTS · Coef. {coefficient}',
   '{credits} crédits': '{credits} credits',
   '{date} à {heure}': '{date} at {heure}',
+  '{effectif} étudiants pour {places} places':
+      '{effectif} students for {places} seats',
   '{jour} : {a} et {b}': '{jour}: {a} and {b}',
   '{matiere}, {note} sur 20': '{matiere}, {note} out of 20',
   '{montant} pour {n} mois': '{montant} for {n} months',
@@ -2147,8 +2237,13 @@ const traductionsEn = <String, String>{
       '{n} records with missing grades. A missing grade counts as 0.',
   '{n} encaissement': '{n} payment',
   '{n} encaissements': '{n} payments',
+  '{n} examen tombe pendant un cours': '{n} exam falls during a class',
+  '{n} examens tombent pendant un cours': '{n} exams fall during a class',
   '{n} fichier': '{n} file',
   '{n} fichiers': '{n} files',
+  '{n} h par an': '{n} h per year',
+  '{n} h par semaine': '{n} h per week',
+  '{n} h par semestre': '{n} h per semester',
   '{n} heure': '{n} hour',
   '{n} heures': '{n} hours',
   '{n} injustifiée': '{n} unexcused',
@@ -2183,6 +2278,7 @@ const traductionsEn = <String, String>{
   '{n} versions précédentes': '{n} previous versions',
   '{n} virement à vérifier': '{n} transfer to check',
   '{n} virements à vérifier': '{n} transfers to check',
+  '{n} à valider': '{n} to approve',
   '{n} élément': '{n} item',
   '{n} éléments': '{n} items',
   '{n} établissement': '{n} institution',
@@ -2215,6 +2311,7 @@ const traductionsEn = <String, String>{
       '"{titre}" will be visible to students.',
   'À corriger': 'To grade',
   'À corriger ({aCorriger})': 'To grade ({aCorriger})',
+  'À déclarer': 'To report',
   'À définir': 'To be assigned',
   'À faire': 'To do',
   'À l\'instant': 'Just now',
@@ -2229,8 +2326,11 @@ const traductionsEn = <String, String>{
   'À régler': 'To pay',
   'À traiter': 'To handle',
   'À transmettre': 'To send',
+  'À valider': 'To approve',
   'À valider ({enAttente})': 'To approve ({enAttente})',
+  'À venir': 'Upcoming',
   'À vérifier': 'To check',
+  'À vérifier avant d\'enregistrer': 'Check before saving',
   'Échéance': 'Due date',
   'Échéance : {deadline}': 'Deadline: {deadline}',
   'Échéance du {date}': 'Due on {date}',

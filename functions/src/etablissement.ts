@@ -7,6 +7,7 @@ import {
   id, interdit, journaliser, journalLocal, limiter, membreActif, objets, pf, plusJours, refus, texte, textes,
   transaction, ts, verifierCampus, versDate,
 } from './noyau';
+import { cleJour } from './plages';
 import { indexer } from './recherche';
 
 const JOUR_MOIS = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -19,12 +20,6 @@ const jourMois = (d: Donnees, champ: string) => {
   return v;
 };
 
-const jourCalendaire = (d: Donnees, champ: string) => {
-  const j = texte(d, champ, { max: 10 });
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || Number.isNaN(Date.parse(j))) throw refus('date', 'Date attendue au format AAAA-MM-JJ.', 'invalid-argument');
-  return j;
-};
-
 // ── Réglages ─────────────────────────────────────────────────────────────────
 
 const parametres: Action = {
@@ -34,17 +29,19 @@ const parametres: Action = {
     const jours = (Array.isArray(c.joursOuvres) ? c.joursOuvres : []).filter((j) => Number.isInteger(j) && (j as number) >= 0 && (j as number) <= 6);
     const semestres = objets(c, 'semestres', 6).map((s) => ({ code: id(s, 'code'), debut: jourMois(s, 'debut'), fin: jourMois(s, 'fin') }));
     if (!jours.length || !semestres.length) throw refus('calendrier', 'Indiquez au moins un jour ouvré et un semestre.', 'invalid-argument');
-    const feries = objets(c, 'feries', 100).map((f) => ({ date: jourCalendaire(f, 'date'), nom: texte(f, 'nom', { max: 80, facultatif: true }) }));
+    const feries = objets(c, 'feries', 100).map((f) => ({ date: cleJour(f, 'date'), nom: texte(f, 'nom', { max: 80, facultatif: true }) }));
     // Une application plus ancienne n'envoie pas ce champ : il est conservé.
     const suspensions = c.suspensions === undefined ? ctx.institution.calendrier?.suspensions ?? [] : objets(c, 'suspensions', 20).map((s) => {
-      const p = { du: jourCalendaire(s, 'du'), au: jourCalendaire(s, 'au'), nom: texte(s, 'nom', { max: 80 }) };
+      const p = { du: cleJour(s, 'du'), au: cleJour(s, 'au'), nom: texte(s, 'nom', { max: 80 }) };
       if (p.au < p.du) throw refus('periode', 'Le dernier jour doit suivre le premier.', 'invalid-argument');
       return p;
     });
     const maj = {
       langue: choix(d, 'langue', ['fr', 'ar', 'en'] as const, 'fr'), ville: texte(d, 'ville', { max: 80, facultatif: true }),
       inscriptionEtudiants: choix(d, 'inscriptionEtudiants', ['validation', 'directe'] as const, 'validation'),
-      calendrier: { fuseau: fuseau(c), joursOuvres: [...new Set(jours)].sort(), debutAnnee: jourMois(c, 'debutAnnee'), semestres, feries, suspensions },
+      calendrier: { fuseau: fuseau(c), joursOuvres: [...new Set(jours)].sort(), debutAnnee: jourMois(c, 'debutAnnee'), semestres, feries, suspensions,
+        trajetMinutes: c.trajetMinutes === undefined ? ctx.institution.calendrier?.trajetMinutes ?? 0 : entier(c, 'trajetMinutes', 0, 240),
+      },
     };
     const lot = db.batch();
     lot.update(etab(ctx.institutionId), maj);

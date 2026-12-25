@@ -25,6 +25,9 @@ class Seance {
   /// pour une séance de chaque semaine.
   final String date;
 
+  /// Vide : toute la promotion.
+  final String groupe;
+
   const Seance({
     required this.heure,
     required this.fin,
@@ -35,6 +38,7 @@ class Seance {
     this.matiereId = '',
     this.id = '',
     this.date = '',
+    this.groupe = '',
   });
 
   factory Seance.fromMap(Map<String, dynamic> map) => Seance(
@@ -51,6 +55,7 @@ class Seance {
             '${map['jour'] ?? 0}-${'${map['heure'] ?? ''}'.replaceAll(':', '')}-'
                 '${map['matiereId'] ?? ''}',
         date: map['date']?.toString() ?? '',
+        groupe: map['groupe']?.toString() ?? '',
       );
 
   Map<String, dynamic> toMap() => {
@@ -63,6 +68,7 @@ class Seance {
         'matiereId': matiereId,
         if (id.isNotEmpty) 'id': id,
         if (date.isNotEmpty) 'date': date,
+        if (groupe.isNotEmpty) 'groupe': groupe,
       };
 
   bool get exceptionnelle => date.isNotEmpty;
@@ -72,6 +78,13 @@ class Seance {
       exceptionnelle
           ? date == CalendrierUniversitaire.cleJour(jour)
           : calendrier?.fermeture(jour) == null;
+
+  /// Les mêmes étudiants sont-ils attendus aux deux ? Deux groupes différents
+  /// d'une promotion peuvent travailler en même temps.
+  bool memesEtudiants(Seance autre) =>
+      groupe.isEmpty ||
+      autre.groupe.isEmpty ||
+      groupe.toLowerCase() == autre.groupe.toLowerCase();
 
   bool get estTdOuTp => type == 'TD' || type == 'TP';
 

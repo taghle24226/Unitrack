@@ -18,7 +18,9 @@ import '../../../models/etablissement_model.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/promo.dart';
 import '../../../models/seance.dart';
+import '../../../models/fiche.dart';
 import '../../../services/conflits_edt.dart';
+import '../../examens/examens.dart';
 
 class PublierEdtScreen extends ConsumerStatefulWidget {
   /// Sélection à l'ouverture, depuis un conflit signalé sur l'accueil.
@@ -125,8 +127,33 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     ];
   }
 
+  /// Examens annoncés que la nouvelle semaine gênerait.
+  List<Fiche> _examensGenes(Semaine semaine) => examensGenes(
+      _promo.id,
+      semaine,
+      ref.read(examensProvider).valueOrNull ?? const [],
+      ref.read(calendrierProvider),
+      ref.read(horlogeProvider)());
+
   Future<void> _publier(List<ConflitEdt>? conflits) async {
     final semaine = _brouillon!;
+    final examens = _examensGenes(semaine);
+    if (examens.isNotEmpty &&
+        !await confirmer(
+          context,
+          titre: tn(examens.length, '{n} examen tombe pendant un cours',
+              '{n} examens tombent pendant un cours'),
+          message: [
+            for (final e in examens.take(5))
+              '${e.texte('matiere')} · ${horaireExamen(e, ref)}',
+            t('Si les cours s\'arrêtent pendant les examens, suspendez la période dans les réglages.'),
+          ].join('\n\n'),
+          action: t('Continuer'),
+          danger: true,
+        )) {
+      return;
+    }
+    if (!mounted) return;
     if (conflits == null) {
       if (!await confirmer(
         context,
@@ -166,6 +193,7 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
   Widget build(BuildContext context) {
     ref.watch(matieresPromoProvider(_promo));
     ref.watch(structuresProvider);
+    ref.watch(examensProvider);
     return GardeSaisie(
       modifie: _brouillon != null,
       child: Scaffold(
@@ -313,6 +341,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
   late final _avant = widget.initiale;
   late final _libelle = TextEditingController(text: _avant?.matiere);
   late final _salle = TextEditingController(text: _avant?.salle);
+  late final _groupe = TextEditingController(text: _avant?.groupe);
 
   /// Vide : séance hors matière (conférence, réunion…).
   late String _matiereId = _avant == null
@@ -391,6 +420,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
           '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
               '${Random().nextInt(1 << 20).toRadixString(36)}',
       date: _date,
+      groupe: _groupe.text.trim(),
     );
     if (seance.fin.compareTo(seance.heure) <= 0) {
       setState(
@@ -398,8 +428,10 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
       return;
     }
     final conflit = widget.semaine[_jour]!
-        .where(
-            (s) => s.id != _avant?.id && seance.chevauche(s, widget.calendrier))
+        .where((s) =>
+            s.id != _avant?.id &&
+            seance.memesEtudiants(s) &&
+            seance.chevauche(s, widget.calendrier))
         .firstOrNull;
     if (conflit != null) {
       setState(() => _erreur = t(
@@ -515,6 +547,17 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
                 ]),
               ],
               const SizedBox(height: 14),
+              TextFormField(
+                controller: _groupe,
+                maxLength: 40,
+                decoration: InputDecoration(
+                    labelText: t('{champ} (facultatif)', {
+                      'champ': t('Groupe'),
+                    }),
+                    helperText: t('Vide pour toute la promotion.'),
+                    counterText: ''),
+              ),
+              const SizedBox(height: 14),
               ChoixPastilles<String>(
                 options: [for (final v in _types) (v, typeSeance(v))],
                 valeur: _type,
@@ -574,6 +617,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
   void dispose() {
     _libelle.dispose();
     _salle.dispose();
+    _groupe.dispose();
     super.dispose();
   }
 }

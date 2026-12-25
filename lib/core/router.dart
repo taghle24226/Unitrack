@@ -9,6 +9,8 @@ import '../features/auth/screens/forgot_password_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/session_screens.dart';
+import '../features/charge/presentation/charge_screen.dart';
+import '../features/charge/presentation/mes_heures_screen.dart';
 import '../features/classes/classe_screen.dart';
 import '../features/classes/classes_screen.dart';
 import '../features/classes/qcm.dart';
@@ -52,7 +54,6 @@ import '../features/public/invitation_screen.dart';
 import '../features/public/offres_public_screen.dart';
 import '../features/public/suivi_screen.dart';
 import '../features/recherche/recherche_screen.dart';
-import '../features/scolarite/charge/charge_screen.dart';
 import '../features/scolarite/config_calcul/config_calcul_screen.dart';
 import '../features/scolarite/credits/credits_screen.dart';
 import '../features/scolarite/dashboard/dashboard_scolarite_screen.dart';
@@ -446,6 +447,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: AppRoutes.rechercheEnseignant,
           builder: (_, __) => const RechercheScreen()),
+      GoRoute(
+          path: AppRoutes.mesHeures,
+          builder: (_, __) => const MesHeuresScreen()),
       GoRoute(path: AppRoutes.rendus, builder: (_, __) => const RendusScreen()),
       GoRoute(
           path: AppRoutes.notesEnseignant,

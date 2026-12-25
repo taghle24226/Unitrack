@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uni_track/models/matiere_model.dart';
 import 'package:uni_track/models/seance.dart';
-import 'package:uni_track/services/charge_enseignants.dart';
+import 'package:uni_track/features/charge/domain/charge_enseignants.dart';
 
 void main() {
   MatiereModel matiere(String id, String prof, [String promo = 'RSS_L2']) =>

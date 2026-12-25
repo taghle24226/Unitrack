@@ -63,6 +63,8 @@ String heure(DateTime instant) {
 
 String jourMois(DateTime d) => '${d.day} ${_mois[d.month - 1]}';
 
+String moisAnnee(DateTime d) => '${_mois[d.month - 1]} ${d.year}';
+
 /// Date d'un calendrier, sans heure : aucun fuseau ne la déplace.
 String dateCourte(DateTime d) => '${jourMois(d)} ${d.year}';
 

@@ -655,5 +655,8 @@ String libelleOperation(String action) => switch (action) {
       'examen.creation' => t('Examen ajouté'),
       'examen.modification' => t('Examen modifié'),
       'examen.annulation' => t('Examen annulé'),
+      'heures.validation' => t('Heures validées'),
+      'heures.correction' => t('Heures corrigées'),
+      'charge.contrat' => t('Obligation de service modifiée'),
       _ => action,
     };

@@ -10,13 +10,14 @@ import * as etablissement from './etablissement';
 import * as classes from './classes';
 import * as scolarite from './scolarite';
 import * as examens from './examens';
+import * as heures from './heures';
 import * as fichiers from './fichiers';
 import * as prestataire from './prestataire';
 
 setGlobalOptions({ region: 'europe-west1', maxInstances: 20 });
 
 export const ACTIONS: Record<string, Action> = {
-  ...facturation.actions, ...plateforme.actions, ...etablissement.actions, ...classes.actions, ...scolarite.actions, ...examens.actions, ...fichiers.actions,
+  ...facturation.actions, ...plateforme.actions, ...etablissement.actions, ...classes.actions, ...scolarite.actions, ...examens.actions, ...heures.actions, ...fichiers.actions,
 };
 
 /** Dix minutes : au-delà, une opération sensible redemande le mot de passe. */

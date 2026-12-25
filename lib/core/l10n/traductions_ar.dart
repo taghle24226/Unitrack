@@ -118,6 +118,7 @@ const traductionsAr = <String, String>{
   'Annuler le document': 'إلغاء الوثيقة',
   'Annulé': 'ملغى',
   'Annulée': 'ملغاة',
+  'Annulées': 'الملغاة',
   'Année': 'السنة',
   'Année en cours': 'السنة الحالية',
   'Année entière': 'السنة كاملة',
@@ -145,6 +146,8 @@ const traductionsAr = <String, String>{
   'Assistance prioritaire': 'دعم ذو أولوية',
   'Assistant de révision': 'مساعد المراجعة',
   'Assistant désactivé': 'المساعد معطّل',
+  'Assurée': 'منجزة',
+  'Assurées': 'المنجزة',
   'Attendu pour ouvrir votre espace': 'المطلوب لفتح فضائكم',
   'Attention : {n} dossier est incomplet. Chaque note absente compte pour 0.':
       'تنبيه: عدد الملفات غير المكتملة: {n}. كل نقطة غائبة تُحسب 0.',
@@ -196,6 +199,7 @@ const traductionsAr = <String, String>{
   'Aucun résultat publié': 'لا نتيجة منشورة',
   'Aucun service d\'envoi n\'est branché. Transmettez vous-même chaque message, puis notez-le comme transmis.':
       'لا توجد خدمة إرسال مربوطة. أرسل كل رسالة بنفسك ثم سجّلها كمرسلة.',
+  'Aucun surveillant n\'est désigné': 'لم يُعيَّن أي مراقب',
   'Aucun tarif n\'est prévu pour cet effectif : indiquez un montant.':
       'لا توجد تعرفة لهذا العدد: أدخل مبلغًا.',
   'Aucun travail en attente de correction.': 'لا يوجد عمل في انتظار التصحيح.',
@@ -246,11 +250,14 @@ const traductionsAr = <String, String>{
   'Aucune réclamation': 'لا شكوى',
   'Aucune réclamation en attente.': 'لا شكوى قيد الانتظار.',
   'Aucune séance ce jour': 'لا توجد حصص في هذا اليوم',
+  'Aucune séance ce mois-ci': 'لا حصص هذا الشهر',
   'Aucune séance prévue cette semaine': 'لا توجد حصص مبرمجة هذا الأسبوع',
   'Aucune séance à pointer': 'لا توجد حصة للمناداة',
   'Aucune échéance ce jour.': 'لا يوجد أجل في هذا اليوم.',
   'Aucune. Ajoutez vos périodes d\'examens si les cours s\'y arrêtent.':
       'لا يوجد. أضف فترات الامتحانات إذا كانت الدروس تتوقف خلالها.',
+  'Aucune. Sans indication, la scolarité ne sait pas si vous êtes libre.':
+      'لا يوجد. دون تحديد، لا يعرف قسم شؤون الطلبة إن كنت متفرغًا.',
   'Audit': 'التدقيق',
   'Aujourd\'hui': 'اليوم',
   'Automatisations': 'الأتمتة',
@@ -325,6 +332,8 @@ const traductionsAr = <String, String>{
   'Ce fichier n\'existe plus.': 'هذا الملف لم يعد موجوداً.',
   'Ce groupe n\'existe pas dans la classe.':
       'هذه المجموعة غير موجودة في القسم.',
+  'Ce jour est férié': 'هذا اليوم عطلة',
+  'Ce jour est férié : {nom}': 'هذا اليوم عطلة: {nom}',
   'Ce mode de connexion n\'est pas activé.': 'طريقة الدخول هذه غير مفعّلة.',
   'Ce module n\'a pas de prix dans cette offre.':
       'لا سعر لهذه الوحدة في هذا العرض.',
@@ -338,6 +347,8 @@ const traductionsAr = <String, String>{
   'Certificat de scolarité': 'شهادة مدرسية',
   'Ces frais se règlent auprès de votre établissement. UniTrack ne vous demande jamais de paiement.':
       'تُسدَّد هذه الرسوم لدى مؤسستك. لا يطلب منك UniTrack أي دفع أبدًا.',
+  'Ces heures sont déjà validées par la scolarité.':
+      'هذه الساعات معتمدة من قبل قسم شؤون الطلبة.',
   'Ces valeurs sont conservées mais n\'interviennent dans aucun calcul. Une compensation par module, un minimum de crédits ou une exclusion pour absences demandent un règlement validé par l\'établissement.':
       'هذه القيم محفوظة لكنها لا تدخل في أي حساب. التعويض بين المواد أو الحد الأدنى من الأرصدة أو الإقصاء بسبب الغياب يتطلب نظاماً تصادق عليه المؤسسة.',
   'Cet accès n\'est pas ouvert actuellement.': 'هذا الوصول غير مفتوح حاليًا.',
@@ -393,6 +404,9 @@ const traductionsAr = <String, String>{
       'مرجع الدفع هذا مسجل مسبقًا.',
   'Cette séance chevauche {matiere} ({heure} – {fin}).':
       'تتداخل هذه الحصة مع {matiere} ({heure} – {fin}).',
+  'Cette séance n\'a pas encore commencé.': 'لم تبدأ هذه الحصة بعد.',
+  'Cette séance n\'est pas au planning ce jour-là.':
+      'هذه الحصة ليست في الجدول ذلك اليوم.',
   'Champ obligatoire': 'حقل إلزامي',
   'Champ requis': 'حقل إلزامي',
   'Changer d\'établissement': 'تغيير المؤسسة',
@@ -535,6 +549,7 @@ const traductionsAr = <String, String>{
   'Corrigé': 'مصحح',
   'Corrigé automatiquement, une seule tentative':
       'يُصحَّح تلقائيًا، محاولة واحدة فقط',
+  'Corrigée': 'مصححة',
   'Corrigés': 'مصححة',
   'Corrigés ({corriges})': 'المصححة ({corriges})',
   'Couleur {i}': 'اللون {i}',
@@ -671,7 +686,10 @@ const traductionsAr = <String, String>{
   'Décision affichée : Admis à partir de {semestre}, Rattrapage à partir de {matiere}, Ajourné en dessous.':
       'القرار المعروض: ناجح ابتداءً من {semestre}، استدراك ابتداءً من {matiere}، راسب دون ذلك.',
   'Décision enregistrée': 'حُفظ القرار',
+  'Déclaration': 'التصريح',
+  'Déclarations du mois': 'تصريحات الشهر',
   'Déclarer': 'تصريح',
+  'Déclarer annulée': 'التصريح بالإلغاء',
   'Déclarer un virement': 'التصريح بتحويل',
   'Déclaré le': 'صُرّح به في',
   'Déconnexion': 'تسجيل الخروج',
@@ -904,6 +922,7 @@ const traductionsAr = <String, String>{
   'Groupe créé': 'تم إنشاء المجموعة',
   'Groupe de révision': 'مجموعة مراجعة',
   'Groupe modifié': 'عُدّل الفوج',
+  'Groupe {nom}': 'المجموعة {nom}',
   'Groupes': 'المجموعات',
   'Guide de démarrage': 'دليل البداية',
   'Gérer campus, formations et plannings': 'إدارة الأحرام والتخصصات والجداول',
@@ -913,12 +932,16 @@ const traductionsAr = <String, String>{
   'Gérer les matières': 'تسيير المواد',
   'Haute': 'مرتفعة',
   'Heure': 'الوقت',
+  'Heure attendue au format HH:MM.': 'الوقت المطلوب بصيغة HH:MM.',
   'Heure de début': 'وقت البداية',
   'Heure de l\'établissement, par exemple 08:30.':
       'بتوقيت المؤسسة، مثلًا 08:30.',
-  'Heures de la semaine type, d\'après les plannings publiés. Un cours commun à deux promotions compte une fois.':
-      'ساعات الأسبوع النموذجي حسب الجداول المنشورة. الدرس المشترك بين دفعتين يُحسب مرة واحدة.',
+  'Heures corrigées': 'تم تصحيح الساعات',
+  'Heures de la semaine type, d\'après les plannings publiés. Un cours commun à deux promotions compte une fois. Une faible charge ne veut pas dire que la personne est disponible.':
+      'ساعات الأسبوع النموذجي حسب الجداول المنشورة. الدرس المشترك بين دفعتين يُحسب مرة واحدة. قلة الساعات لا تعني أن الشخص متاح.',
   'Heures par semaine': 'الساعات في الأسبوع',
+  'Heures prévues': 'الساعات المقررة',
+  'Heures validées': 'تم اعتماد الساعات',
   'Hier': 'أمس',
   'Historique': 'السجل',
   'Historique des versions': 'سجل النسخ',
@@ -978,8 +1001,10 @@ const traductionsAr = <String, String>{
       'أدخل المستويات، مثل L1 أو M2.',
   'Indiquez des étudiants et au moins une échéance.':
       'حدد طلابًا وموعد قسط واحدًا على الأقل.',
+  'Indiquez le motif de la correction.': 'اذكر سبب التصحيح.',
   'Indiquez le virement fait depuis votre banque. Il sera vérifié avant validation. N\'écrivez aucun numéro de carte.':
       'صرّح بالتحويل المنفذ من بنكك. سيُتحقق منه قبل الاعتماد. لا تكتب أي رقم بطاقة.',
+  'Indisponibilité enregistrée': 'تم حفظ عدم التوفر',
   'Information': 'معلومة',
   'Informations': 'المعلومات',
   'Infos': 'معلومات',
@@ -1005,6 +1030,7 @@ const traductionsAr = <String, String>{
   'Invité': 'مدعو',
   'J\'accepte le devis et ses conditions au nom de l\'établissement':
       'أقبل عرض السعر وشروطه باسم المؤسسة',
+  'Je ne suis pas disponible': 'لست متاحًا',
   'Joindre un fichier': 'إرفاق ملف',
   'Jour': 'اليوم',
   'Jour férié ajouté': 'أُضيفت العطلة',
@@ -1049,6 +1075,7 @@ const traductionsAr = <String, String>{
   'L\'établissement décide. L\'accès montre des volumes et des réglages, jamais les notes ni les messages.':
       'القرار للمؤسسة. يُظهر الوصول أحجامًا وإعدادات، ولا يُظهر العلامات أو الرسائل أبدًا.',
   'L\'établissement est déjà dans cet état.': 'المؤسسة في هذه الحالة مسبقًا.',
+  'L\'établissement est fermé ce jour-là': 'المؤسسة مغلقة في ذلك اليوم',
   'L\'établissement le communique sur son site ou à l\'accueil.':
       'توفره المؤسسة على موقعها أو في الاستقبال.',
   'L\'établissement ouvert a changé. Recommencez.':
@@ -1074,6 +1101,10 @@ const traductionsAr = <String, String>{
       'ستظهر في صفحة التحقق كملغاة.',
   'La personne doit déjà avoir un compte. La console lui demandera un second facteur.':
       'يجب أن يكون للشخص حساب مسبقًا. ستطلب منه لوحة التحكم عاملًا ثانيًا.',
+  'La promotion a déjà l\'examen {nom} ({debut} – {fin})':
+      'لدى الدفعة امتحان {nom} ({debut} – {fin})',
+  'La promotion a le cours {nom} ({debut} – {fin}). Suspendez les cours de la période dans les réglages.':
+      'لدى الدفعة درس {nom} ({debut} – {fin}). علّق دروس الفترة من الإعدادات.',
   'La réponse ne change aucune note. Une rectification passe par la publication des résultats.':
       'لا يغيّر الرد أي علامة. يمر التصحيح عبر نشر النتائج.',
   'La scolarité de votre établissement doit compléter votre inscription. Cette page s\'actualisera toute seule.':
@@ -1083,6 +1114,8 @@ const traductionsAr = <String, String>{
   'La scolarité n\'a pas encore publié celui de votre promotion.':
       'لم تنشر مصلحة التمدرس جدول دفعتك بعد.',
   'La scolarité valide chaque demande': 'تعتمد مصلحة الدراسة كل طلب',
+  'La scolarité voit seulement l\'horaire quand elle désigne un surveillant. Aucun motif n\'est demandé.':
+      'يرى قسم شؤون الطلبة التوقيت فقط عند تعيين مراقب. لا يُطلب أي سبب.',
   'La scolarité vous remet ce code. Une invitation arrive par email.':
       'تسلمك مصلحة الدراسة هذا الرمز. تصل الدعوة بالبريد.',
   'La version {n} reste dans l\'historique avec votre motif.':
@@ -1134,6 +1167,13 @@ const traductionsAr = <String, String>{
       'الخادم لا يستجيب. تحقق من اتصالك.',
   'Le seuil de matière dépasse celui du semestre : la décision « Rattrapage » ne sera jamais affichée.':
       'عتبة المادة أعلى من عتبة السداسي: لن يظهر قرار «استدراك» أبداً.',
+  'Le surveillant enseigne {nom} ({debut} – {fin})':
+      'المراقب يدرّس {nom} ({debut} – {fin})',
+  'Le surveillant est déjà à l\'examen {nom} ({debut} – {fin})':
+      'المراقب مكلف بامتحان {nom} ({debut} – {fin})',
+  'Le surveillant s\'est déclaré indisponible': 'صرّح المراقب بعدم توفره',
+  'Le surveillant vient d\'un autre campus : moins de {n} minutes de trajet autour de {nom}':
+      'المراقب قادم من حرم آخر: أقل من {n} دقيقة للتنقل قرب {nom}',
   'Le travail revient à l\'étudiant sans note. Cette version reste dans l\'historique.':
       'يعود العمل إلى الطالب دون علامة. تبقى هذه النسخة في السجل.',
   'Lecture seule': 'قراءة فقط',
@@ -1170,6 +1210,8 @@ const traductionsAr = <String, String>{
       'لا يُعاد حساب النتائج المنشورة.',
   'Les supports et devoirs de la classe apparaîtront ici.':
       'ستظهر وثائق القسم وواجباته هنا.',
+  'Les séances viennent du planning publié par la scolarité.':
+      'تأتي الحصص من الجدول الذي ينشره قسم شؤون الطلبة.',
   'Les tranches doivent être croissantes.': 'يجب أن تكون الشرائح تصاعدية.',
   'Les étudiants apparaîtront ici dès leur inscription.':
       'سيظهر الطلبة هنا بعد تسجيلهم.',
@@ -1192,6 +1234,8 @@ const traductionsAr = <String, String>{
   'Logo': 'الشعار',
   'Logo enregistré': 'حُفظ الشعار',
   'Logo retiré': 'أُزيل الشعار',
+  'Lu par la scolarité. N\'y mettez rien de médical.':
+      'يطّلع عليه قسم شؤون الطلبة. لا تذكر أي معلومة طبية.',
   'Ma candidature': 'ترشحي',
   'Maintenance': 'صيانة',
   'Manquant': 'ناقص',
@@ -1220,6 +1264,8 @@ const traductionsAr = <String, String>{
   'Mes cours': 'دروسي',
   'Mes devoirs': 'واجباتي',
   'Mes démarches': 'إجراءاتي',
+  'Mes heures': 'ساعاتي',
+  'Mes indisponibilités': 'أوقات عدم توفري',
   'Mes matières': 'موادي',
   'Mes matières et mes cours': 'موادي ودروسي',
   'Mes notes': 'نقاطي',
@@ -1230,6 +1276,7 @@ const traductionsAr = <String, String>{
   'Message transmis': 'أُرسلت الرسالة',
   'Message transmis ?': 'هل أُرسلت الرسالة؟',
   'Messages': 'الرسائل',
+  'Minutes': 'الدقائق',
   'Mise en route de l\'établissement': 'تهيئة المؤسسة',
   'Mode sombre': 'الوضع الداكن',
   'Modifications non publiées : les étudiants voient encore l\'ancienne version.':
@@ -1237,6 +1284,7 @@ const traductionsAr = <String, String>{
   'Modifier': 'تعديل',
   'Modifier la matière': 'تعديل المادة',
   'Modifier la séance': 'تعديل الحصة',
+  'Modifier le contrat': 'تعديل العقد',
   'Modifier le module': 'تعديل الوحدة',
   'Modifier le module {nom}': 'تعديل الوحدة {nom}',
   'Modifier les rôles': 'تعديل الأدوار',
@@ -1248,6 +1296,9 @@ const traductionsAr = <String, String>{
   'Modules en option': 'وحدات اختيارية',
   'Modules et crédits': 'الوحدات والأرصدة',
   'Modules inclus': 'الوحدات المشمولة',
+  'Mois': 'الشهر',
+  'Mois précédent': 'الشهر السابق',
+  'Mois suivant': 'الشهر التالي',
   'Mon groupe': 'مجموعتي',
   'Mon planning': 'جدولي',
   'Mon profil': 'ملفي الشخصي',
@@ -1271,6 +1322,7 @@ const traductionsAr = <String, String>{
       'كلمة المرور ضعيفة جداً (6 أحرف على الأقل).',
   'Motif': 'السبب',
   'Motif : {motif}': 'السبب: {motif}',
+  'Motif de la correction': 'سبب التصحيح',
   'Motif de la rectification': 'سبب التصحيح',
   'Motif du départ': 'سبب المغادرة',
   'Motif du rejet': 'سبب الرفض',
@@ -1308,6 +1360,7 @@ const traductionsAr = <String, String>{
   'Non acquise': 'غير مكتسبة',
   'Non lu': 'غير مقروء',
   'Non lue': 'غير مقروء',
+  'Non renseigné': 'غير محدد',
   'Normale': 'عادية',
   'Note': 'العلامة',
   'Note sur 20': 'النقطة على 20',
@@ -1346,6 +1399,10 @@ const traductionsAr = <String, String>{
   'Numéro du bon': 'رقم الأمر',
   'Objectifs et simulation': 'الأهداف والمحاكاة',
   'Objet': 'الموضوع',
+  'Obligation de service': 'الالتزام التدريسي',
+  'Obligation de service modifiée': 'تم تعديل الالتزام التدريسي',
+  'Obligation enregistrée': 'تم حفظ الالتزام',
+  'Obligation inconnue': 'الالتزام غير معروف',
   'Offre': 'العرض',
   'Offre enregistrée': 'حُفظ العرض',
   'Offre {nom}. Seul l\'établissement paie : rien n\'est demandé aux étudiants ni aux enseignants.':
@@ -1386,9 +1443,12 @@ const traductionsAr = <String, String>{
   'Paiements': 'المدفوعات',
   'Paiements validés': 'المدفوعات المعتمدة',
   'Par': 'بواسطة',
+  'Par an': 'في السنة',
   'Par campus, année et formation': 'حسب الحرم والسنة والتخصص',
   'Par matière': 'حسب المادة',
   'Par promotion': 'حسب الدفعة',
+  'Par semaine': 'في الأسبوع',
+  'Par semestre': 'في الفصل',
   'Par {nom}': 'بواسطة {nom}',
   'Paramètres': 'الإعدادات',
   'Paramètres de l\'application': 'إعدادات التطبيق',
@@ -1413,14 +1473,17 @@ const traductionsAr = <String, String>{
   'Passable': 'مقبول',
   'Passages voisins': 'مقاطع قريبة',
   'Passer en {groupe}': 'النقل إلى {groupe}',
+  'Passées, non déclarées': 'مضت دون تصريح',
   'Pays': 'البلد',
   'Pendant {n} heures, l\'équipe UniTrack voit des volumes et des réglages. Jamais les notes, les travaux ni les messages. Chaque consultation est inscrite au journal.':
       'خلال {n} ساعات، يرى فريق UniTrack الأحجام والإعدادات. ولا يرى العلامات أو الأعمال أو الرسائل أبدًا. يُسجل كل اطلاع.',
+  'Permanent': 'دائم',
   'Permissions': 'الصلاحيات',
   'Personne': 'الشخص',
   'Personne invitée': 'دُعي شخص',
   'Pièce': 'المستند',
   'Places': 'المقاعد',
+  'Planifiées': 'المبرمجة',
   'Planning': 'الجدول',
   'Plannings': 'الجداول',
   'Plus d\'actions': 'المزيد من الإجراءات',
@@ -1486,6 +1549,7 @@ const traductionsAr = <String, String>{
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'نُشرت قبل وجود السجل: الناشر والسبب غير معروفين.',
   'Pédagogie': 'البيداغوجيا',
+  'Période': 'الفترة',
   'Période enregistrée': 'تم حفظ الفترة',
   'Période précédente : {montant}': 'الفترة السابقة: {montant}',
   'Période {n}': 'الفترة {n}',
@@ -1518,6 +1582,8 @@ const traductionsAr = <String, String>{
   'Rechercher': 'بحث',
   'Rechercher une conversation': 'البحث عن محادثة',
   'Reconnectez-vous.': 'سجّل الدخول مجددًا.',
+  'Recopiez ce que prévoit le contrat. UniTrack ne calcule ni salaire ni heures dues.':
+      'انقل ما ينص عليه العقد. لا يحسب UniTrack الراتب ولا الساعات المستحقة.',
   'Recopiez le montant lu sur votre relevé bancaire. Une photo ou une capture d\'écran ne prouve pas un encaissement.':
       'انقل المبلغ المقروء في كشف البنك. لا تثبت صورة أو لقطة شاشة حدوث تحصيل.',
   'Rectifier': 'تصحيح',
@@ -1669,6 +1735,7 @@ const traductionsAr = <String, String>{
       'الإجابات محصورة في وثائق «{classe}».',
   'Réponses, fiches et quiz tirés de vos cours.':
       'إجابات وبطاقات واختبارات من دروسك.',
+  'Répétition': 'التكرار',
   'Réserver à la promotion de la matière': 'الحصر في دفعة المادة',
   'Réservé à la démonstration locale.': 'مخصص للعرض المحلي.',
   'Résilier': 'فسخ',
@@ -1698,6 +1765,10 @@ const traductionsAr = <String, String>{
   'Saisir un virement reçu': 'إدخال تحويل مستلم',
   'Salle': 'القاعة',
   'Salle modifiée': 'عُدّلت القاعة',
+  'Salle occupée par l\'examen {nom} ({debut} – {fin})':
+      'القاعة مشغولة بامتحان {nom} ({debut} – {fin})',
+  'Salle occupée par le cours {nom} ({debut} – {fin})':
+      'القاعة مشغولة بدرس {nom} ({debut} – {fin})',
   'Salle {salle} demandée deux fois': 'القاعة {salle} محجوزة مرتين',
   'Salle, promotion ou surveillant déjà pris à ce moment.':
       'القاعة أو الدفعة أو المراقب محجوز في هذا الوقت.',
@@ -1720,6 +1791,8 @@ const traductionsAr = <String, String>{
   'Semestre 1': 'السداسي 1',
   'Semestre 2': 'السداسي 2',
   'Semestre non précisé': 'سداسي غير محدد',
+  'Sert à signaler un surveillant qui n\'aurait pas le temps d\'arriver. 0 pour ne rien signaler.':
+      'للتنبيه إلى مراقب لن يتسنى له الوصول في الوقت. 0 لعدم التنبيه.',
   'Ses membres retrouvent l\'accès prévu par le contrat.':
       'يستعيد أعضاؤها الوصول المنصوص عليه في العقد.',
   'Ses publications restent dans la classe. Il n\'y a plus accès.':
@@ -1742,6 +1815,8 @@ const traductionsAr = <String, String>{
       'لا يقرؤها سوى مسؤولي مؤسستك. تتابع الرد هنا.',
   'Seuls {recus} résultats sur {attendus} ont été reçus. Rien n\'est visible des étudiants : reprenez la publication.':
       'استُلمت {recus} نتيجة فقط من أصل {attendus}. لا يرى الطلبة شيئاً: استأنف النشر.',
+  'Si les cours s\'arrêtent pendant les examens, suspendez la période dans les réglages.':
+      'إذا كانت الدروس تتوقف خلال الامتحانات، فعلّق الفترة من الإعدادات.',
   'Si un compte existe pour {trim}, un lien de réinitialisation vient d\'être envoyé.\nPensez à vérifier vos spams.':
       'إن وُجد حساب باسم {trim} فقد أُرسل رابط إعادة التعيين.\nتحقق من البريد غير المرغوب فيه.',
   'Sigle': 'الاختصار',
@@ -1788,6 +1863,7 @@ const traductionsAr = <String, String>{
   'Supprimer': 'حذف',
   'Supprimer cette annonce ?': 'حذف هذا الإعلان؟',
   'Supprimer le modèle': 'حذف النموذج',
+  'Surveillances d\'examen': 'مراقبة الامتحانات',
   'Surveillant': 'المراقب',
   'Suspendre': 'تعليق',
   'Suspendre cet accès ?': 'تعليق هذا الوصول؟',
@@ -1796,7 +1872,11 @@ const traductionsAr = <String, String>{
   'Suspendu': 'معلّق',
   'Suspension des cours': 'تعليق الدروس',
   'Séance': 'الحصة',
+  'Séance annulée': 'حصة ملغاة',
+  'Séance assurée': 'حصة منجزة',
+  'Séance déclarée': 'تم التصريح بالحصة',
   'Séances': 'الحصص',
+  'Séances du mois': 'حصص الشهر',
   'Séparés par des virgules : TD1, TD2.': 'مفصولة بفواصل: TD1, TD2.',
   'Séparés par des virgules.': 'مفصولة بفواصل.',
   'TD': 'أعمال موجهة',
@@ -1831,6 +1911,7 @@ const traductionsAr = <String, String>{
   'Toutes les devises': 'كل العملات',
   'Traiter les candidatures': 'معالجة الترشحات',
   'Traiter les réclamations': 'معالجة الشكاوى',
+  'Trajet entre deux campus, en minutes': 'مدة التنقل بين حرمين، بالدقائق',
   'Tranche {n} : jusqu\'à combien d\'étudiants': 'الشريحة {n}: حتى كم طالبًا',
   'Transfert': 'تحويل',
   'Transmettre': 'إرسال',
@@ -1920,6 +2001,8 @@ const traductionsAr = <String, String>{
   'Utilisation': 'الاستخدام',
   'Utilisez l\'application Android ou iOS en attendant. Administrateur : voir docs/WEB_SETUP.md.':
       'استعمل تطبيق Android أو iOS في الوقت الحالي. المسؤول: راجع docs/WEB_SETUP.md.',
+  'Vacataire': 'متعاقد بالساعة',
+  'Vacations assurées': 'ساعات التعاقد المنجزة',
   'Valable jusqu\'au': 'صالح حتى',
   'Valable jusqu\'au {date}': 'صالح حتى {date}',
   'Valider': 'تأكيد',
@@ -1933,6 +2016,7 @@ const traductionsAr = <String, String>{
   'Validité du devis (jours)': 'صلاحية عرض السعر (بالأيام)',
   'Validé': 'معتمد',
   'Validé le': 'اعتُمد في',
+  'Validée': 'معتمدة',
   'Version': 'الإصدار',
   'Version {n}': 'النسخة {n}',
   'Version {n} visible des étudiants, publiée par {nom} {date}.':
@@ -1942,6 +2026,7 @@ const traductionsAr = <String, String>{
       'النسخة {n}، مصححة. تحل محل السابقة.',
   'Version {version}, publiée le {publieAt}':
       'النسخة {version}، نُشرت في {publieAt}',
+  'Vide pour toute la promotion.': 'اتركه فارغًا لكامل الدفعة.',
   'Ville': 'المدينة',
   'Virement': 'تحويل',
   'Virement bancaire': 'تحويل بنكي',
@@ -2036,6 +2121,7 @@ const traductionsAr = <String, String>{
   'lecture impossible': 'تعذرت القراءة',
   'masqué': 'مخفي',
   'notes manquantes': 'نقاط ناقصة',
+  'obligation non renseignée': 'الالتزام غير محدد',
   'ou': 'أو',
   'page {n}': 'الصفحة {n}',
   'sur 20 · {n} matière(s) notée(s) sur {total}':
@@ -2048,6 +2134,8 @@ const traductionsAr = <String, String>{
       '{credits} ECTS · المعامل {coefficient}',
   '{credits} crédits': 'الأرصدة: {credits}',
   '{date} à {heure}': '{date} على {heure}',
+  '{effectif} étudiants pour {places} places':
+      '{effectif} طالبًا مقابل {places} مقعدًا',
   '{jour} : {a} et {b}': '{jour}: {a} و{b}',
   '{matiere}, {note} sur 20': '{matiere}، {note} على 20',
   '{montant} pour {n} mois': '{montant} لمدة {n} أشهر',
@@ -2099,8 +2187,13 @@ const traductionsAr = <String, String>{
       'ملفات بنقاط ناقصة: {n}. النقطة الغائبة تُحسب 0.',
   '{n} encaissement': '{n} تحصيل',
   '{n} encaissements': '{n} تحصيلات',
+  '{n} examen tombe pendant un cours': 'امتحان واحد يتزامن مع درس ({n})',
+  '{n} examens tombent pendant un cours': '{n} امتحانات تتزامن مع دروس',
   '{n} fichier': 'الملفات: {n}',
   '{n} fichiers': 'الملفات: {n}',
+  '{n} h par an': '{n} ساعة في السنة',
+  '{n} h par semaine': '{n} ساعة في الأسبوع',
+  '{n} h par semestre': '{n} ساعة في الفصل',
   '{n} heure': '{n} ساعة',
   '{n} heures': '{n} ساعات',
   '{n} injustifiée': 'غير مبررة: {n}',
@@ -2135,6 +2228,7 @@ const traductionsAr = <String, String>{
   '{n} versions précédentes': '{n} نسخ سابقة',
   '{n} virement à vérifier': '{n} تحويل للتحقق',
   '{n} virements à vérifier': '{n} تحويلات للتحقق',
+  '{n} à valider': '{n} بانتظار الاعتماد',
   '{n} élément': '{n} عنصر',
   '{n} éléments': '{n} عناصر',
   '{n} établissement': '{n} مؤسسة',
@@ -2165,6 +2259,7 @@ const traductionsAr = <String, String>{
       'سيكون «{titre}» مرئياً للطلبة.',
   'À corriger': 'للتصحيح',
   'À corriger ({aCorriger})': 'للتصحيح ({aCorriger})',
+  'À déclarer': 'بانتظار التصريح',
   'À définir': 'غير محدد',
   'À faire': 'للإنجاز',
   'À l\'instant': 'الآن',
@@ -2180,8 +2275,11 @@ const traductionsAr = <String, String>{
   'À régler': 'للسداد',
   'À traiter': 'للمعالجة',
   'À transmettre': 'للإرسال',
+  'À valider': 'بانتظار الاعتماد',
   'À valider ({enAttente})': 'للتأكيد ({enAttente})',
+  'À venir': 'قادمة',
   'À vérifier': 'للتحقق',
+  'À vérifier avant d\'enregistrer': 'تحقق قبل الحفظ',
   'Échéance': 'الموعد',
   'Échéance : {deadline}': 'آخر أجل: {deadline}',
   'Échéance du {date}': 'موعد {date}',

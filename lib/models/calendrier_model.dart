@@ -40,6 +40,9 @@ class CalendrierUniversitaire {
   final Map<String, String> feries;
   final List<Suspension> suspensions;
 
+  /// Minutes pour passer d'un campus à un autre. 0 : non renseigné.
+  final int trajetMinutes;
+
   const CalendrierUniversitaire({
     this.fuseau = 'Africa/Nouakchott',
     this.joursOuvres = const {0, 1, 2, 3, 4},
@@ -50,6 +53,7 @@ class CalendrierUniversitaire {
     ],
     this.feries = const {},
     this.suspensions = const [],
+    this.trajetMinutes = 0,
   });
 
   static final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
@@ -87,6 +91,7 @@ class CalendrierUniversitaire {
           if (_date.hasMatch('${s['du']}') && _date.hasMatch('${s['au']}'))
             Suspension('${s['du']}', '${s['au']}', '${s['nom'] ?? ''}'),
       ],
+      trajetMinutes: (lireInt(m['trajetMinutes']) ?? 0).clamp(0, 240),
     );
   }
 
@@ -99,6 +104,7 @@ class CalendrierUniversitaire {
           for (final e in feries.entries) {'date': e.key, 'nom': e.value},
         ],
         'suspensions': [for (final s in suspensions) s.toMap()],
+        'trajetMinutes': trajetMinutes,
       };
 
   static bool _donnees = false;
@@ -144,6 +150,15 @@ class CalendrierUniversitaire {
     final cle = cleJour(jour);
     return feries[cle] ??
         suspensions.where((s) => s.contient(cle)).firstOrNull?.nom;
+  }
+
+  /// Le jour est-il dans un semestre ? En dehors, la semaine type ne s'applique
+  /// pas au compte des heures.
+  bool enSemestre(DateTime jour) {
+    final j = _mj(jour);
+    return semestres.any((s) => s.debut.compareTo(s.fin) <= 0
+        ? j.compareTo(s.debut) >= 0 && j.compareTo(s.fin) <= 0
+        : j.compareTo(s.debut) >= 0 || j.compareTo(s.fin) <= 0);
   }
 
   /// Jour affiché par défaut : aujourd'hui, ou le prochain jour ouvré.

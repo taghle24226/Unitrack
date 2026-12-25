@@ -1,0 +1,21 @@
+{
+  "calendrier": {
+    "fuseau": "Africa/Nouakchott",
+    "feries": [{ "date": "2026-11-28", "nom": "Fête" }],
+    "suspensions": [{ "du": "2027-01-18", "au": "2027-01-22", "nom": "Examens" }]
+  },
+  "creneaux": [
+    { "jour": 5, "heure": "08:00", "fin": "10:00", "matiereId": "m", "id": "samedi" },
+    { "jour": 0, "heure": "23:00", "fin": "23:59", "matiereId": "m", "id": "lundi" },
+    { "jour": 5, "heure": "10:00", "fin": "12:00", "matiereId": "m", "id": "except", "date": "2026-11-28" },
+    { "jour": 1, "heure": "09:00", "fin": "10:00", "matiereId": "m", "id": "mardi-suspendu", "date": "2027-01-19" }
+  ],
+  "cas": [
+    { "jour": "2026-11-21", "fuseau": "Africa/Nouakchott", "seances": [["samedi", "2026-11-21T08:00:00.000Z"]] },
+    { "jour": "2026-11-28", "fuseau": "Africa/Nouakchott", "seances": [["except", "2026-11-28T10:00:00.000Z"]] },
+    { "jour": "2027-01-18", "fuseau": "Africa/Nouakchott", "seances": [] },
+    { "jour": "2027-01-19", "fuseau": "Africa/Nouakchott", "seances": [["mardi-suspendu", "2027-01-19T09:00:00.000Z"]] },
+    { "jour": "2026-10-26", "fuseau": "Europe/Paris", "seances": [["lundi", "2026-10-26T22:00:00.000Z"]] },
+    { "jour": "2026-10-19", "fuseau": "Europe/Paris", "seances": [["lundi", "2026-10-19T21:00:00.000Z"]] }
+  ]
+}

@@ -107,6 +107,11 @@ class ParametresScreen extends ConsumerWidget {
         ]),
         ChampDate('debutAnnee', t('Début de l\'année'),
             initiale: date(c.debutAnnee)),
+        ChampNombre('trajet', t('Trajet entre deux campus, en minutes'),
+            initiale: c.trajetMinutes,
+            max: 240,
+            aide: t(
+                'Sert à signaler un surveillant qui n\'aurait pas le temps d\'arriver. 0 pour ne rien signaler.')),
         for (var i = 0; i < max; i++) ...[
           ChampTexte('code$i', t('Période {n}', {'n': i + 1}),
               initiale: i < c.semestres.length ? c.semestres[i].code : '',
@@ -132,6 +137,7 @@ class ParametresScreen extends ConsumerWidget {
           for (final j in v['jours']! as Set<String>) int.parse(j),
         ]..sort(),
         'debutAnnee': mj(v['debutAnnee']),
+        'trajetMinutes': v['trajet'] ?? 0,
         'semestres': [
           for (var i = 0; i < max; i++)
             if ('${v['code$i'] ?? ''}'.trim().isNotEmpty)

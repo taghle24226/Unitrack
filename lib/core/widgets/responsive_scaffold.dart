@@ -116,6 +116,8 @@ List<Destination> destinationsDe(UserModel user,
               AppRoutes.notesEnseignant),
           Destination(Icons.how_to_reg_rounded, t('Absences'),
               AppRoutes.absencesEnseignant),
+          Destination(
+              Icons.timer_rounded, t('Mes heures'), AppRoutes.mesHeures),
           Destination(Icons.search_rounded, t('Recherche'),
               AppRoutes.rechercheEnseignant),
           Destination(

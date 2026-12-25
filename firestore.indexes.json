@@ -5,6 +5,7 @@
     {"collectionGroup": "commentaires", "queryScope": "COLLECTION", "fields": [{"fieldPath": "masque", "order": "ASCENDING"}, {"fieldPath": "le", "order": "DESCENDING"}]},
     {"collectionGroup": "examens", "queryScope": "COLLECTION", "fields": [{"fieldPath": "visible", "order": "ASCENDING"}, {"fieldPath": "promoId", "order": "ASCENDING"}, {"fieldPath": "debut", "order": "ASCENDING"}]},
     {"collectionGroup": "frais", "queryScope": "COLLECTION", "fields": [{"fieldPath": "campusId", "order": "ASCENDING"}, {"fieldPath": "solde", "order": "ASCENDING"}]},
+    {"collectionGroup": "heures", "queryScope": "COLLECTION", "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}]},
     {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "promoId", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
     {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "statut", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},
     {"collectionGroup": "inscriptions", "queryScope": "COLLECTION", "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "nom", "order": "ASCENDING"}]},

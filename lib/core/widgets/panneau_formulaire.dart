@@ -20,6 +20,9 @@ import 'verre.dart';
 /// Valeurs saisies, par clé de champ.
 typedef Valeurs = Map<String, Object?>;
 
+typedef Verification = Future<Map<String, Object?>?> Function(
+    BuildContext, Map<String, Object?>);
+
 /// Champ d'un formulaire de panneau. [initiale] préremplit la saisie.
 sealed class Champ {
   final String cle, label;
@@ -102,6 +105,9 @@ class ChampFichier extends Champ {
 /// [enregistrer] remplace l'appel au serveur quand les règles permettent
 /// d'écrire directement : la saisie part alors même hors connexion.
 ///
+/// [verifier] interroge le serveur avant l'envoi : il renvoie les valeurs à
+/// ajouter, ou `null` si la personne préfère corriger sa saisie.
+///
 /// [champs] est rappelé à chaque saisie : un champ peut dépendre d'un autre.
 Future<Map<String, dynamic>?> ouvrirFormulaire(
   BuildContext context, {
@@ -111,6 +117,7 @@ Future<Map<String, dynamic>?> ouvrirFormulaire(
   String action = '',
   Map<String, Object?> Function(Valeurs)? donnees,
   Future<void> Function(Valeurs)? enregistrer,
+  Verification? verifier,
   String? message,
   Widget Function(BuildContext, Valeurs)? apercu,
   String? succes,
@@ -126,6 +133,7 @@ Future<Map<String, dynamic>?> ouvrirFormulaire(
       action: action,
       donnees: donnees ?? (v) => v,
       enregistrer: enregistrer,
+      verifier: verifier,
       apercu: apercu,
       danger: danger,
     ),
@@ -142,6 +150,7 @@ class _Formulaire extends ConsumerStatefulWidget {
   final List<Champ> Function(Valeurs) champs;
   final Map<String, Object?> Function(Valeurs) donnees;
   final Future<void> Function(Valeurs)? enregistrer;
+  final Verification? verifier;
   final Widget Function(BuildContext, Valeurs)? apercu;
   final bool danger;
   const _Formulaire({
@@ -152,6 +161,7 @@ class _Formulaire extends ConsumerStatefulWidget {
     required this.action,
     required this.donnees,
     required this.enregistrer,
+    required this.verifier,
     required this.apercu,
     required this.danger,
   });
@@ -216,13 +226,17 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       if (ref.read(institutionIdProvider) != _etablissement) {
         throw AuthErreur(t('L\'établissement ouvert a changé. Recommencez.'));
       }
+      final plus = widget.verifier == null
+          ? const <String, Object?>{}
+          : await widget.verifier!(context, widget.donnees(_valeurs));
+      if (plus == null || !mounted) return;
       final Map<String, dynamic> reponse;
       if (widget.enregistrer case final local?) {
         await ecrire(local(_valeurs));
         reponse = const {};
       } else {
-        reponse = await appelerServeur(
-            context, ref, widget.action, widget.donnees(_valeurs));
+        reponse = await appelerServeur(context, ref, widget.action,
+            {...widget.donnees(_valeurs), ...plus});
       }
       if (mounted) Navigator.pop(context, reponse);
     } catch (e) {
