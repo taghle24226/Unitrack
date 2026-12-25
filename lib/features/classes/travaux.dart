@@ -10,7 +10,6 @@ import '../../core/utils/nombres.dart';
 import '../../core/widgets/depot_widgets.dart';
 import '../../core/widgets/fichiers.dart';
 import '../../core/widgets/liste_donnees.dart';
-import '../../core/widgets/note_widgets.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/verre.dart';
 import '../../models/cours_model.dart';
@@ -153,7 +152,7 @@ class _Devoir extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final passee = d.deadline.isBefore(ref.watch(horlogeProvider)());
+    final etat = etatTravail(rendu, d.deadline, ref.watch(horlogeProvider)());
     return LigneDonnee(
       icone: d.qcm ? Icons.quiz_rounded : Icons.assignment_rounded,
       titre: d.titre,
@@ -161,17 +160,9 @@ class _Devoir extends ConsumerWidget {
       etiquettes: [
         if (d.qcm) Etiquette(t('QCM'), couleur: AppColors.indigo),
       ],
-      action: !c.etudiant
+      action: !c.etudiant || etat == EtatTravail.aFaire
           ? null
-          : switch (rendu?.statut) {
-              StatutRendu.corrige => PastilleNote(rendu!.note),
-              StatutRendu.aReprendre =>
-                Etiquette(t('À reprendre'), couleur: AppColors.indigo),
-              null => passee
-                  ? Etiquette(t('En retard'), couleur: AppColors.danger)
-                  : null,
-              _ => EtiquetteDepot(rendu!, d.deadline),
-            },
+          : EtiquetteTravail(etat, note: rendu?.note),
       onTap: () => c.etudiant
           ? context.ouvrir('/etudiant/devoirs/${d.id}/rendu')
           : ouvrirPanneau<void>(context, (_) => _DetailDevoir(d)),
@@ -247,7 +238,7 @@ class _SupportState extends ConsumerState<_Support> with SoumissionMixin {
       icone: Icons.menu_book_rounded,
       titre: x.titre,
       detail: [
-        dateCourte(x.createdAt),
+        jourInstant(x.createdAt),
         if (x.fichiers.isNotEmpty)
           tn(x.fichiers.length, '{n} fichier', '{n} fichiers'),
         if (x.liens.isNotEmpty) tn(x.liens.length, '{n} lien', '{n} liens'),

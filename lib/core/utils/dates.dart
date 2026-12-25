@@ -1,4 +1,18 @@
+import 'package:timezone/timezone.dart' as tz;
+
 import '../l10n/langue.dart';
+
+/// Horloge de l'établissement ouvert, `null` si aucun ne l'est. Réglée par
+/// `fuseauProvider` : une échéance se lit à la même heure sur tous les
+/// téléphones, même en voyage.
+tz.Location? fuseauAffiche;
+
+/// Un instant, à l'horloge de l'établissement. Une date déjà placée dans un
+/// fuseau garde le sien.
+DateTime aLHeureLocale(DateTime instant) => switch (fuseauAffiche) {
+      final f? when instant is! tz.TZDateTime => tz.TZDateTime.from(instant, f),
+      _ => instant,
+    };
 
 List<String> get _mois => switch (Langue.courante) {
       'ar' => const [
@@ -42,30 +56,39 @@ String nomJour(int jour) => switch (Langue.courante) {
 /// En arabe, le nom complet : il est court et n'a pas d'abréviation usuelle.
 String nomJourCourt(int jour) => _joursCourts[jour];
 
-String heure(DateTime d) =>
-    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+String heure(DateTime instant) {
+  final d = aLHeureLocale(instant);
+  return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+}
 
 String jourMois(DateTime d) => '${d.day} ${_mois[d.month - 1]}';
 
+/// Date d'un calendrier, sans heure : aucun fuseau ne la déplace.
 String dateCourte(DateTime d) => '${jourMois(d)} ${d.year}';
+
+/// Jour où un instant a eu lieu, à l'horloge de l'établissement.
+String jourInstant(DateTime d) => dateCourte(aLHeureLocale(d));
 
 /// « Lundi 5 janv. »
 String dateLongue(DateTime d) => '${nomJour(d.weekday - 1)} ${jourMois(d)}';
 
 String dateHeure(DateTime d) =>
-    t('{date} à {heure}', {'date': dateCourte(d), 'heure': heure(d)});
+    t('{date} à {heure}', {'date': jourInstant(d), 'heure': heure(d)});
 
 /// « Lun 5 janv. 08:30 »
-String seanceDatee(DateTime d) =>
-    '${_joursCourts[d.weekday - 1]} ${jourMois(d)} ${heure(d)}';
+String seanceDatee(DateTime instant) {
+  final d = aLHeureLocale(instant);
+  return '${_joursCourts[d.weekday - 1]} ${jourMois(d)} ${heure(d)}';
+}
 
 int joursEntre(DateTime de, DateTime a) => DateTime.utc(a.year, a.month, a.day)
     .difference(DateTime.utc(de.year, de.month, de.day))
     .inDays;
 
 /// « 10:42 », « Hier », « Lun » ou la date.
-String dateMessage(DateTime d, [DateTime? reference]) {
-  final jours = joursEntre(d, reference ?? DateTime.now());
+String dateMessage(DateTime instant, [DateTime? reference]) {
+  final d = aLHeureLocale(instant);
+  final jours = joursEntre(d, aLHeureLocale(reference ?? DateTime.now()));
   if (jours <= 0) return heure(d);
   if (jours == 1) return t('Hier');
   if (jours < 7) return _joursCourts[d.weekday - 1];
@@ -82,8 +105,9 @@ String ilYA(DateTime d, [DateTime? reference]) {
 
 /// Échéance ou séance à venir : « dans 45 min », « demain à 08:30 »,
 /// « Jeu 7 janv. à 08:30 ».
-String dansCombien(DateTime d, [DateTime? reference]) {
-  final maintenant = reference ?? DateTime.now();
+String dansCombien(DateTime instant, [DateTime? reference]) {
+  final d = aLHeureLocale(instant);
+  final maintenant = aLHeureLocale(reference ?? DateTime.now());
   final ecart = d.difference(maintenant);
   if (ecart.isNegative) return ilYA(d, maintenant);
   if (ecart.inMinutes < 60) {

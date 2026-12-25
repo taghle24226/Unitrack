@@ -9,7 +9,6 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/nombres.dart';
 import '../../../core/widgets/depot_widgets.dart';
 import '../../../core/widgets/fichiers.dart';
-import '../../../core/widgets/note_widgets.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../models/devoir_model.dart';
 import '../../../models/rendu_model.dart';
@@ -129,15 +128,13 @@ class _RenduScreenState extends ConsumerState<RenduScreen>
   }
 
   List<Widget> _renduEnvoye(DevoirModel devoir, RenduModel rendu) {
-    final corrige = rendu.statut == StatutRendu.corrige;
-    final aReprendre = rendu.statut == StatutRendu.aReprendre;
+    final etat =
+        etatTravail(rendu, devoir.deadline, ref.read(horlogeProvider)());
+    final corrige = etat == EtatTravail.corrige;
+    final aReprendre = etat == EtatTravail.aReprendre;
     return [
       TitreSection(corrige ? t('Correction') : t('Votre rendu'),
-          action: corrige
-              ? PastilleNote(rendu.note)
-              : aReprendre
-                  ? Etiquette(t('À reprendre'), couleur: AppColors.indigo)
-                  : EtiquetteDepot(rendu, devoir.deadline)),
+          action: EtiquetteTravail(etat, note: rendu.note)),
       const SizedBox(height: 12),
       if (aReprendre) ...[
         BandeauInfo(

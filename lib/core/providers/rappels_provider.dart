@@ -53,6 +53,8 @@ final rappelsVoulusProvider = Provider.autoDispose<List<Rappel>?>((ref) {
     return const [];
   }
   ref.watch(localeProvider);
+  // Le texte donne l'heure de l'établissement.
+  ref.watch(fuseauProvider);
   final devoirs = ref.watch(devoirsARendreProvider).valueOrNull;
   if (devoirs == null) return null;
   return rappelsPour(

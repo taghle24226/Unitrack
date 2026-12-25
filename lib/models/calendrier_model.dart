@@ -11,6 +11,19 @@ class PeriodeSemestre {
   Map<String, dynamic> toMap() => {'code': code, 'debut': debut, 'fin': fin};
 }
 
+/// Période sans cours ordinaires, par exemple une session d'examens. Les
+/// séances programmées à une date précise et les examens ont toujours lieu.
+class Suspension {
+  /// Premier et dernier jour compris, en « 2027-01-18 ».
+  final String du, au, nom;
+  const Suspension(this.du, this.au, this.nom);
+
+  bool contient(String jour) =>
+      jour.compareTo(du) >= 0 && jour.compareTo(au) <= 0;
+
+  Map<String, dynamic> toMap() => {'du': du, 'au': au, 'nom': nom};
+}
+
 /// Calendrier d'un établissement. Tout est réglable par sa direction : fuseau,
 /// jours ouvrés, dates des semestres et jours fériés.
 class CalendrierUniversitaire {
@@ -25,6 +38,7 @@ class CalendrierUniversitaire {
 
   /// « 2026-11-28 » → nom du jour férié.
   final Map<String, String> feries;
+  final List<Suspension> suspensions;
 
   const CalendrierUniversitaire({
     this.fuseau = 'Africa/Nouakchott',
@@ -35,8 +49,10 @@ class CalendrierUniversitaire {
       PeriodeSemestre('S2', '02-01', '06-30'),
     ],
     this.feries = const {},
+    this.suspensions = const [],
   });
 
+  static final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
   static final _moisJour = RegExp(r'^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$');
 
   /// Une valeur absente ou invalide laisse le réglage par défaut.
@@ -63,9 +79,14 @@ class CalendrierUniversitaire {
       semestres: semestres.isEmpty ? base.semestres : semestres,
       feries: {
         for (final f in lireMaps(m['feries']))
-          if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch('${f['date']}'))
+          if (_date.hasMatch('${f['date']}'))
             '${f['date']}': '${f['nom'] ?? ''}',
       },
+      suspensions: [
+        for (final s in lireMaps(m['suspensions']))
+          if (_date.hasMatch('${s['du']}') && _date.hasMatch('${s['au']}'))
+            Suspension('${s['du']}', '${s['au']}', '${s['nom'] ?? ''}'),
+      ],
     );
   }
 
@@ -77,6 +98,7 @@ class CalendrierUniversitaire {
         'feries': [
           for (final e in feries.entries) {'date': e.key, 'nom': e.value},
         ],
+        'suspensions': [for (final s in suspensions) s.toMap()],
       };
 
   static bool _donnees = false;
@@ -101,6 +123,12 @@ class CalendrierUniversitaire {
   tz.TZDateTime aHeureLocale(DateTime instant) =>
       tz.TZDateTime.from(instant, lieu);
 
+  /// Début d'un jour de l'établissement, [decalage] jours après [instant].
+  tz.TZDateTime jour(DateTime instant, [int decalage = 0]) {
+    final d = aHeureLocale(instant);
+    return tz.TZDateTime(lieu, d.year, d.month, d.day + decalage);
+  }
+
   static String cleJour(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${_mj(d)}';
 
@@ -108,6 +136,15 @@ class CalendrierUniversitaire {
       '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   String? ferie(DateTime jour) => feries[cleJour(jour)];
+
+  /// Pourquoi les cours hebdomadaires n'ont pas lieu ce jour-là, `null` s'ils
+  /// ont lieu. Règle unique de l'accueil, de la journée, des appels et de
+  /// l'export.
+  String? fermeture(DateTime jour) {
+    final cle = cleJour(jour);
+    return feries[cle] ??
+        suspensions.where((s) => s.contient(cle)).firstOrNull?.nom;
+  }
 
   /// Jour affiché par défaut : aujourd'hui, ou le prochain jour ouvré.
   int jourCourant(DateTime date) {

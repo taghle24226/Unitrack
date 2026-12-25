@@ -42,22 +42,26 @@ abstract final class IcsService {
           if (matieres != null && !matieres.contains(s.matiereId)) continue;
           // Première occurrence : cette semaine, même passée, pour que
           // l'événement ne change pas selon le jour de l'export.
-          final date = DateTime(lundi.year, lundi.month, lundi.day + jour);
-          if (date.isAfter(fin)) continue;
+          final date = s.exceptionnelle
+              ? DateTime.parse(s.date)
+              : DateTime(lundi.year, lundi.month, lundi.day + jour);
+          if (date.isAfter(fin) || date.isBefore(lundi)) continue;
           evenements.add(_bloc('VEVENT', [
             'UID:seance-$prefixe${edt.id}-${_cle(s.id)}@unitrack',
             'DTSTAMP:$maj',
             'SEQUENCE:${edt.version}',
             'DTSTART;TZID=$fuseau:${_mural(date, s.heure)}',
             'DTEND;TZID=$fuseau:${_mural(date, s.fin)}',
-            'RRULE:FREQ=WEEKLY;UNTIL=${_utc(tz.TZDateTime(lieu, fin.year, fin.month, fin.day, 23, 59, 59))}',
-            // Jours fériés : l'occurrence est retirée de la répétition.
-            for (final f in calendrier.feries.keys)
-              if (DateTime.parse(f) case final j
-                  when j.weekday - 1 == jour &&
-                      !j.isBefore(date) &&
-                      !j.isAfter(fin))
-                'EXDATE;TZID=$fuseau:${_mural(j, s.heure)}',
+            if (!s.exceptionnelle) ...[
+              'RRULE:FREQ=WEEKLY;UNTIL=${_utc(tz.TZDateTime(lieu, fin.year, fin.month, fin.day, 23, 59, 59))}',
+              // Jour férié ou période d'examens : l'occurrence est retirée de
+              // la répétition, avec la même règle que l'accueil.
+              for (var j = date;
+                  !j.isAfter(fin);
+                  j = DateTime(j.year, j.month, j.day + 7))
+                if (!s.aLieu(j, calendrier))
+                  'EXDATE;TZID=$fuseau:${_mural(j, s.heure)}',
+            ],
             'SUMMARY:${_texte('${s.matiere} (${s.type})')}',
             if (s.salle.isNotEmpty) 'LOCATION:${_texte(s.salle)}',
             'CATEGORIES:${_texte(s.type)}',

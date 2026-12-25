@@ -13,6 +13,7 @@ import '../../../core/widgets/edt_widgets.dart';
 import '../../../core/widgets/formulaire.dart';
 import '../../../core/widgets/ui.dart';
 import '../../../core/widgets/verre.dart';
+import '../../../models/calendrier_model.dart';
 import '../../../models/etablissement_model.dart';
 import '../../../models/matiere_model.dart';
 import '../../../models/promo.dart';
@@ -89,6 +90,7 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
       context,
       (_) => FormulaireSeance(
         jour: jour,
+        calendrier: ref.read(calendrierProvider),
         semaine: actuelle,
         initiale: avant,
         jours: {...ref.read(calendrierProvider).joursOuvres, jour}.toList()
@@ -117,8 +119,8 @@ class _PublierEdtScreenState extends ConsumerState<PublierEdtScreen>
     final matieres = ref.watch(toutesLesMatieresProvider).valueOrNull;
     if (autres == null || matieres == null) return null;
     return [
-      for (final c
-          in detecterConflits({...autres, _promo.id: semaine}, matieres))
+      for (final c in detecterConflits({...autres, _promo.id: semaine},
+          matieres, ref.watch(calendrierProvider)))
         if (c.concerne(_promo.id)) c,
     ];
   }
@@ -287,6 +289,7 @@ class FormulaireSeance extends StatefulWidget {
 
   /// Salles déclarées par l'établissement, proposées pendant la saisie.
   final List<String> salles;
+  final CalendrierUniversitaire calendrier;
 
   const FormulaireSeance({
     super.key,
@@ -294,6 +297,7 @@ class FormulaireSeance extends StatefulWidget {
     required this.jours,
     required this.semaine,
     required this.matieres,
+    this.calendrier = const CalendrierUniversitaire(),
     this.initiale,
     this.salles = const [],
   });
@@ -320,6 +324,9 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
       _types.contains(_avant?.type) ? _avant!.type : _types.first;
   late int _couleur = _avant?.colorIdx ?? 0;
   late int _jour = widget.jour;
+
+  /// Vide : chaque semaine.
+  late String _date = _avant?.date ?? '';
   late TimeOfDay _debut = _lire(_avant?.heure, 8, 0);
   late TimeOfDay _fin = _lire(_avant?.fin, 9, 30);
 
@@ -351,6 +358,23 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
     });
   }
 
+  Future<void> _choisirDate() async {
+    final ici = widget.calendrier.aHeureLocale(DateTime.now());
+    final avant = DateTime.tryParse(_date);
+    final date = await showDatePicker(
+      context: context,
+      initialDate: avant ?? ici,
+      firstDate: avant != null && avant.isBefore(ici) ? avant : ici,
+      lastDate: ici.add(const Duration(days: 366)),
+    );
+    if (date == null || !mounted) return;
+    setState(() {
+      _date = CalendrierUniversitaire.cleJour(date);
+      _jour = date.weekday - 1;
+      _erreur = null;
+    });
+  }
+
   void _valider() {
     if (!_cle.currentState!.validate()) return;
     final matiere =
@@ -366,6 +390,7 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
       id: _avant?.id ??
           '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
               '${Random().nextInt(1 << 20).toRadixString(36)}',
+      date: _date,
     );
     if (seance.fin.compareTo(seance.heure) <= 0) {
       setState(
@@ -373,7 +398,8 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
       return;
     }
     final conflit = widget.semaine[_jour]!
-        .where((s) => s.id != _avant?.id && seance.chevauche(s))
+        .where(
+            (s) => s.id != _avant?.id && seance.chevauche(s, widget.calendrier))
         .firstOrNull;
     if (conflit != null) {
       setState(() => _erreur = t(
@@ -410,18 +436,44 @@ class _FormulaireSeanceState extends State<FormulaireSeance> {
                       fontWeight: FontWeight.w800,
                       color: context.textPrimaryColor)),
               const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                initialValue: _jour,
-                decoration: InputDecoration(labelText: t('Jour')),
-                items: [
-                  for (final j in widget.jours)
-                    DropdownMenuItem(value: j, child: Text(nomJour(j))),
+              ChoixPastilles<bool>(
+                options: [
+                  (false, t('Chaque semaine')),
+                  (true, t('Une seule date')),
                 ],
-                onChanged: (v) => setState(() {
-                  _jour = v!;
-                  _erreur = null;
-                }),
+                valeur: _date.isNotEmpty,
+                onChange: (v) =>
+                    v ? _choisirDate() : setState(() => _date = ''),
               ),
+              const SizedBox(height: 14),
+              if (_date.isEmpty)
+                DropdownButtonFormField<int>(
+                  initialValue: _jour,
+                  decoration: InputDecoration(labelText: t('Jour')),
+                  items: [
+                    for (final j in {...widget.jours, _jour}.toList()..sort())
+                      DropdownMenuItem(value: j, child: Text(nomJour(j))),
+                  ],
+                  onChanged: (v) => setState(() {
+                    _jour = v!;
+                    _erreur = null;
+                  }),
+                )
+              else ...[
+                OutlinedButton.icon(
+                  onPressed: _choisirDate,
+                  icon: const Icon(Icons.event_rounded, size: 18),
+                  label: Text(dateLongue(DateTime.parse(_date))),
+                ),
+                if (widget.calendrier.fermeture(DateTime.parse(_date))
+                    case final motif?) ...[
+                  const SizedBox(height: 8),
+                  BandeauInfo(
+                      t('Les cours hebdomadaires sont suspendus ce jour-là ({motif}). Cette séance aura bien lieu.',
+                          {'motif': motif}),
+                      couleur: AppColors.amber),
+                ],
+              ],
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: _matiereId,

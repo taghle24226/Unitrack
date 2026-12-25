@@ -63,7 +63,8 @@ List<ChargeEnseignant> chargesEnseignants(
             for (final s in semaines.entries)
               for (final j in s.value.entries)
                 for (final x in j.value)
-                  if (e.value.any((m) => m.id == x.matiereId))
+                  if (!x.exceptionnelle &&
+                      e.value.any((m) => m.id == x.matiereId))
                     (promoId: s.key, jour: j.key, seance: x),
           ]..sort((a, b) => a.jour != b.jour
               ? a.jour.compareTo(b.jour)

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/auth/providers/session_provider.dart';
 import '../../models/absence_model.dart';
@@ -27,6 +28,7 @@ import '../../services/periode_notes.dart';
 import '../../services/publication_service.dart';
 import '../../services/unitrack_repository.dart';
 import '../l10n/langue.dart';
+import '../utils/dates.dart';
 import 'firebase_providers.dart';
 
 /// Établissement ouvert et périmètre de lecture du membre. En texte, pour que
@@ -76,6 +78,12 @@ final etablissementProvider = StreamProvider<Etablissement?>((ref) {
 final calendrierProvider = Provider<CalendrierUniversitaire>((ref) =>
     ref.watch(etablissementProvider.select((e) => e.valueOrNull?.calendrier)) ??
     const CalendrierUniversitaire());
+
+/// Fuseau dans lequel les heures s'affichent. Suivi par l'application entière.
+final fuseauProvider = Provider<tz.Location?>((ref) => fuseauAffiche =
+    ref.watch(institutionIdProvider).isEmpty
+        ? null
+        : ref.watch(calendrierProvider).lieu);
 
 /// Formations de l'établissement, fermées comprises.
 final filieresProvider = _parUid<Filiere>((r, _) => r.filieres());

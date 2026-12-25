@@ -28,6 +28,7 @@ String messageRefus(RefusBackend e) => switch (e.cle) {
       'examen-annule' => t('Cet examen est annulé. Créez-en un autre.'),
       'surveillant' =>
         t('Ce surveillant n\'a plus d\'accès actif. Choisissez-en un autre.'),
+      'periode' => t('Le dernier jour doit suivre le premier.'),
       'logo' => t('Choisissez une image PNG ou JPEG.'),
       'matiere' => t('Cette matière n\'existe plus.'),
       // Accès

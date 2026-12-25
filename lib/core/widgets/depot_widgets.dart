@@ -4,31 +4,77 @@ import '../../models/rendu_model.dart';
 import '../constants/app_colors.dart';
 import '../l10n/langue.dart';
 import '../utils/dates.dart';
+import 'note_widgets.dart';
 import 'ui.dart';
 
-/// Résumé d'un dépôt : reçu, en retard ou en attente du réseau.
-class EtiquetteDepot extends StatelessWidget {
-  final RenduModel rendu;
+String libelleTravail(EtatTravail e) => switch (e) {
+      EtatTravail.aFaire => t('À rendre'),
+      EtatTravail.manquant => t('En retard'),
+      EtatTravail.aReprendre => t('À reprendre'),
+      EtatTravail.enAttente => t('Envoi en attente'),
+      EtatTravail.envoye => t('Déposé'),
+      EtatTravail.enRetard => t('Reçu en retard'),
+      EtatTravail.corrige => t('Corrigé'),
+    };
 
-  /// `null` si l'échéance n'est pas connue.
-  final DateTime? echeance;
+Color couleurTravail(EtatTravail e) => switch (e) {
+      EtatTravail.aFaire || EtatTravail.enAttente => AppColors.amber,
+      EtatTravail.manquant || EtatTravail.enRetard => AppColors.danger,
+      EtatTravail.aReprendre => AppColors.indigo,
+      EtatTravail.envoye || EtatTravail.corrige => AppColors.success,
+    };
 
-  /// Texte affiché quand il n'y a rien à signaler.
-  final String sinon;
+/// La coche est réservée à ce que le serveur a bien reçu.
+IconData iconeTravail(EtatTravail e) => switch (e) {
+      EtatTravail.aFaire => Icons.assignment_rounded,
+      EtatTravail.manquant || EtatTravail.enRetard => Icons.schedule_rounded,
+      EtatTravail.aReprendre => Icons.replay_rounded,
+      EtatTravail.enAttente => Icons.cloud_upload_rounded,
+      EtatTravail.envoye || EtatTravail.corrige => Icons.check_circle_rounded,
+    };
 
-  const EtiquetteDepot(this.rendu, this.echeance,
-      {super.key, this.sinon = 'Rendu'});
+/// Le même état avec les mots de l'enseignant : un travail reçu l'attend.
+class EtiquetteCorrection extends StatelessWidget {
+  final EtatTravail etat;
+  final double? note;
+  const EtiquetteCorrection(this.etat, {super.key, this.note});
 
   @override
-  Widget build(BuildContext context) =>
-      switch (rendu.ponctualite(echeance ?? DateTime(9999))) {
-        PonctualiteRendu.enAttente => Etiquette(t('Envoi en attente'),
-            couleur: AppColors.amber, icone: Icons.cloud_upload_rounded),
-        PonctualiteRendu.enRetard => Etiquette(t('Reçu en retard'),
-            couleur: AppColors.danger, icone: Icons.schedule_rounded),
-        _ => Etiquette(t(sinon),
-            couleur: sinon == 'Rendu' ? AppColors.success : AppColors.amber),
-      };
+  Widget build(BuildContext context) => EtiquetteTravail(etat,
+      note: note,
+      couleur: switch (etat) {
+        EtatTravail.aFaire => AppColors.textHint,
+        EtatTravail.envoye => AppColors.amber,
+        _ => null,
+      },
+      libelle: switch (etat) {
+        EtatTravail.aFaire => t('Pas encore rendu'),
+        EtatTravail.manquant => t('Manquant'),
+        EtatTravail.aReprendre => t('Retourné'),
+        EtatTravail.envoye => t('À corriger'),
+        _ => null,
+      });
+}
+
+/// État d'un travail en un mot, ou sa note une fois corrigé. [libelle] :
+/// d'autres mots pour la même règle, côté enseignant.
+class EtiquetteTravail extends StatelessWidget {
+  final EtatTravail etat;
+  final double? note;
+  final String? libelle;
+  final Color? couleur;
+  const EtiquetteTravail(this.etat,
+      {super.key, this.note, this.libelle, this.couleur});
+
+  @override
+  Widget build(BuildContext context) => etat == EtatTravail.corrige
+      ? PastilleNote(note)
+      : Etiquette(libelle ?? libelleTravail(etat),
+          couleur: couleur ?? couleurTravail(etat),
+          icone: switch (etat) {
+            EtatTravail.enAttente || EtatTravail.enRetard => iconeTravail(etat),
+            _ => null,
+          });
 }
 
 /// Détail des deux heures d'un dépôt. L'heure de l'appareil et celle du serveur

@@ -50,7 +50,9 @@ class _EdtScreenState extends ConsumerState<EdtScreen> {
               ],
             );
           }
-          final semaine = SemaineType.depuisCreneaux(edt.creneaux);
+          final semaine = SemaineType.aVenir(
+              SemaineType.depuisCreneaux(edt.creneaux),
+              ref.watch(maintenantLocalProvider)());
           final seances = semaine[_jour]!;
           return ListView(
             padding: margesPage(context, sousBarre: true),
@@ -76,7 +78,7 @@ class _EdtScreenState extends ConsumerState<EdtScreen> {
                   child: Text(
                     t('Version {version}, publiée le {publieAt}', {
                       'version': edt.version,
-                      'publieAt': dateCourte(edt.publieAt!)
+                      'publieAt': jourInstant(edt.publieAt!)
                     }),
                     textAlign: TextAlign.center,
                     style:

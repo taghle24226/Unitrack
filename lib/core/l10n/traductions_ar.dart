@@ -249,6 +249,8 @@ const traductionsAr = <String, String>{
   'Aucune séance prévue cette semaine': 'لا توجد حصص مبرمجة هذا الأسبوع',
   'Aucune séance à pointer': 'لا توجد حصة للمناداة',
   'Aucune échéance ce jour.': 'لا يوجد أجل في هذا اليوم.',
+  'Aucune. Ajoutez vos périodes d\'examens si les cours s\'y arrêtent.':
+      'لا يوجد. أضف فترات الامتحانات إذا كانت الدروس تتوقف خلالها.',
   'Audit': 'التدقيق',
   'Aujourd\'hui': 'اليوم',
   'Automatisations': 'الأتمتة',
@@ -399,6 +401,7 @@ const traductionsAr = <String, String>{
   'Chaque lien commence par https://': 'يبدأ كل رابط بـ https://',
   'Chaque question demande un énoncé et au moins deux propositions différentes.':
       'يحتاج كل سؤال إلى نص وخيارين مختلفين على الأقل.',
+  'Chaque semaine': 'كل أسبوع',
   'Charge': 'العبء',
   'Charge des enseignants': 'العبء التدريسي',
   'Chargement': 'جارٍ التحميل',
@@ -603,6 +606,7 @@ const traductionsAr = <String, String>{
   'Demandes': 'الطلبات',
   'Demandez à l\'enseignant de vous réintégrer.': 'اطلب من الأستاذ إعادتك.',
   'Demandé par': 'طُلب من طرف',
+  'Dernier jour': 'اليوم الأخير',
   'Dernières opérations': 'آخر العمليات',
   'Des résultats sont déjà publiés. Indiquez un motif pour les rectifier.':
       'توجد نتائج منشورة. اذكر سبباً لتصحيحها.',
@@ -821,6 +825,7 @@ const traductionsAr = <String, String>{
   'Examen modifié': 'عُدّل الامتحان',
   'Examens': 'الامتحانات',
   'Examens à venir': 'الامتحانات القادمة',
+  'Exceptionnelle, le {date}': 'استثنائية، يوم {date}',
   'Expire le': 'تنتهي في',
   'Expiré': 'منتهٍ',
   'Expliquez dans le commentaire ce qui est attendu.':
@@ -1108,6 +1113,8 @@ const traductionsAr = <String, String>{
       'يبقى المحتوى والعلامات مقروءة. يتوقف رمز الدعوة عن العمل.',
   'Le corrigé sera visible après l\'échéance.':
       'سيظهر التصحيح بعد الموعد النهائي.',
+  'Le dernier jour doit suivre le premier.':
+      'يجب أن يأتي اليوم الأخير بعد الأول.',
   'Le fichier doit être un PDF, un PNG ou un JPEG de 3 Mo maximum.':
       'يجب أن يكون الملف PDF أو PNG أو JPEG بحد أقصى 3 ميغابايت.',
   'Le fichier n\'a pas pu être créé. Réessayez.':
@@ -1138,6 +1145,10 @@ const traductionsAr = <String, String>{
       'لم تُحمّل الجداول الأخرى: تعذر التحقق من تعارض القاعات والأساتذة.',
   'Les cours apparaîtront ici dès leur publication.':
       'ستظهر الدروس هنا بعد نشرها.',
+  'Les cours hebdomadaires disparaissent de l\'accueil, des rappels et des agendas exportés pendant la période. Les examens et les séances à date unique ont toujours lieu.':
+      'تختفي الدروس الأسبوعية من الصفحة الرئيسية والتذكيرات والتقاويم المصدَّرة خلال هذه الفترة. تبقى الامتحانات والحصص ذات التاريخ الواحد قائمة.',
+  'Les cours hebdomadaires sont suspendus ce jour-là ({motif}). Cette séance aura bien lieu.':
+      'الدروس الأسبوعية معلقة في هذا اليوم ({motif}). ستنعقد هذه الحصة رغم ذلك.',
   'Les demandes envoyées depuis la page des offres arrivent ici.':
       'تصل هنا الطلبات المرسلة من صفحة العروض.',
   'Les devoirs de votre promotion apparaîtront ici.': 'ستظهر واجبات دفعتك هنا.',
@@ -1391,6 +1402,7 @@ const traductionsAr = <String, String>{
   'Participants': 'المشاركون',
   'Pas assez de texte': 'النص غير كافٍ',
   'Pas de cours ce jour': 'لا توجد دروس في هذا اليوم',
+  'Pas de cours hebdomadaire ce jour-là.': 'لا توجد دروس أسبوعية في هذا اليوم.',
   'Pas de séance ce jour': 'لا توجد حصص في هذا اليوم',
   'Pas encore de compte ? ': 'ليس لديك حساب؟ ',
   'Pas encore de note': 'لا توجد نقاط بعد',
@@ -1413,6 +1425,7 @@ const traductionsAr = <String, String>{
   'Plus d\'actions': 'المزيد من الإجراءات',
   'Plusieurs campus': 'عدة أحرام',
   'Position dans la liste': 'الترتيب في القائمة',
+  'Premier jour': 'اليوم الأول',
   'Première période': 'الفترة الأولى',
   'Première échéance': 'القسط الأول',
   'Priorité': 'الأولوية',
@@ -1472,6 +1485,7 @@ const traductionsAr = <String, String>{
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'نُشرت قبل وجود السجل: الناشر والسبب غير معروفين.',
   'Pédagogie': 'البيداغوجيا',
+  'Période enregistrée': 'تم حفظ الفترة',
   'Période précédente : {montant}': 'الفترة السابقة: {montant}',
   'Période {n}': 'الفترة {n}',
   'QCM': 'اختبار',
@@ -1777,7 +1791,9 @@ const traductionsAr = <String, String>{
   'Suspendre': 'تعليق',
   'Suspendre cet accès ?': 'تعليق هذا الوصول؟',
   'Suspendre cet établissement ?': 'تعليق هذه المؤسسة؟',
+  'Suspendre les cours': 'تعليق الدروس',
   'Suspendu': 'معلّق',
+  'Suspension des cours': 'تعليق الدروس',
   'Séance': 'الحصة',
   'Séances': 'الحصص',
   'Séparés par des virgules : TD1, TD2.': 'مفصولة بفواصل: TD1, TD2.',
@@ -1886,6 +1902,7 @@ const traductionsAr = <String, String>{
       'تُنشأ نسخة جديدة. لا تتغير عروض الأسعار والعقود القائمة.',
   'Une publication commencée par {nom} n\'est pas terminée. Vérifiez qu\'elle n\'est plus en cours avant de la reprendre.':
       'نشر بدأه {nom} لم يكتمل. تأكد أنه لم يعد جارياً قبل استئنافه.',
+  'Une seule date': 'تاريخ واحد فقط',
   'Une seule tentative : les réponses ne changeront plus.':
       'محاولة واحدة فقط: لن تتغير الإجابات بعد ذلك.',
   'Une valeur est absente ou incorrecte. Vérifiez votre saisie.':
@@ -2157,6 +2174,7 @@ const traductionsAr = <String, String>{
   'À rendre avant le {date}. Il reste {n} h.':
       'للتسليم قبل {date}. بقي {n} سا.',
   'À reprendre': 'للمراجعة',
+  'À reprendre avant {heure}': 'تجب إعادته قبل {heure}',
   'À régler': 'للسداد',
   'À traiter': 'للمعالجة',
   'À transmettre': 'للإرسال',

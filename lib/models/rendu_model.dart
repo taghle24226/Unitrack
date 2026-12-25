@@ -27,6 +27,52 @@ enum PonctualiteRendu {
   nonVerifiee,
 }
 
+/// Où en est un travail, du point de vue de l'étudiant. Règle unique : un
+/// écran choisit ses mots et ses couleurs, jamais le statut.
+enum EtatTravail {
+  aFaire,
+
+  /// Rien n'a été déposé et l'échéance est passée.
+  manquant,
+
+  /// Retourné par l'enseignant : le dépôt précédent ne compte plus.
+  aReprendre,
+
+  /// Gardé sur l'appareil, pas encore reçu par le serveur.
+  enAttente,
+  envoye,
+
+  /// Reçu après l'échéance.
+  enRetard,
+  corrige;
+
+  /// Plus rien à faire pour l'étudiant.
+  bool get fait => switch (this) {
+        aFaire || manquant || aReprendre => false,
+        enAttente || envoye || enRetard || corrige => true,
+      };
+}
+
+EtatTravail etatTravail(
+    RenduModel? rendu, DateTime echeance, DateTime maintenant) {
+  switch (rendu?.statut) {
+    case null || StatutRendu.enCours:
+      return echeance.isBefore(maintenant)
+          ? EtatTravail.manquant
+          : EtatTravail.aFaire;
+    case StatutRendu.aReprendre:
+      return EtatTravail.aReprendre;
+    case StatutRendu.corrige:
+      return EtatTravail.corrige;
+    case StatutRendu.rendu:
+      return switch (rendu!.ponctualite(echeance)) {
+        PonctualiteRendu.enAttente => EtatTravail.enAttente,
+        PonctualiteRendu.enRetard => EtatTravail.enRetard,
+        _ => EtatTravail.envoye,
+      };
+  }
+}
+
 class RenduModel {
   final String id;
   final String devoirId;

@@ -361,7 +361,7 @@ class _Bulle extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(start: moi ? 0 : 38, top: 3),
             child: Text(
                 '${dateMessage(message.envoieAt)}'
-                '${DateUtils.isSameDay(message.envoieAt, DateTime.now()) ? '' : ' ${heure(message.envoieAt)}'}',
+                '${joursEntre(aLHeureLocale(message.envoieAt), aLHeureLocale(DateTime.now())) == 0 ? '' : ' ${heure(message.envoieAt)}'}',
                 style: TextStyle(fontSize: 11, color: context.textHintColor)),
           ),
         ],

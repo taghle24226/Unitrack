@@ -254,6 +254,15 @@ class CarteSeance extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                             color: context.textPrimaryColor)),
+                    if (seance.exceptionnelle)
+                      Text(
+                          t('Exceptionnelle, le {date}', {
+                            'date': dateCourte(DateTime.parse(seance.date))
+                          }),
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: context.encre(AppColors.indigo))),
                     const SizedBox(height: 4),
                     Row(
                       children: [

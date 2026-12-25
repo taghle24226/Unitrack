@@ -181,7 +181,7 @@ class _CarteCours extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     [
-                      dateCourte(cours.createdAt),
+                      jourInstant(cours.createdAt),
                       if (cours.fichiers.isNotEmpty)
                         tn(cours.fichiers.length, '{n} fichier',
                             '{n} fichiers'),
@@ -216,7 +216,7 @@ class DetailCours extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                     color: context.textPrimaryColor)),
             const SizedBox(height: 4),
-            Text(dateCourte(cours.createdAt),
+            Text(jourInstant(cours.createdAt),
                 style:
                     TextStyle(fontSize: 12, color: context.textSecondaryColor)),
             const SizedBox(height: 16),

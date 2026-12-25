@@ -106,8 +106,10 @@ final conflitsProvider =
     Provider.autoDispose<AsyncValue<List<ConflitEdt>>>((ref) {
   final semaines = ref.watch(semainesProvider);
   final matieres = ref.watch(toutesLesMatieresProvider);
-  return combiner([semaines, matieres],
-      () => detecterConflits(semaines.requireValue, matieres.requireValue));
+  return combiner(
+      [semaines, matieres],
+      () => detecterConflits(semaines.requireValue, matieres.requireValue,
+          ref.watch(calendrierProvider)));
 });
 
 final publicationsAnneeProvider =

@@ -4,7 +4,8 @@ import 'calendrier_model.dart';
 import 'edt_model.dart';
 import 'parse.dart';
 
-/// Une séance hebdomadaire de l'emploi du temps.
+/// Une séance de l'emploi du temps : hebdomadaire, ou exceptionnelle si elle
+/// porte une [date].
 class Seance {
   final String heure;
   final String fin;
@@ -20,6 +21,10 @@ class Seance {
   /// un agenda déjà importé la déplace au lieu de la dupliquer.
   final String id;
 
+  /// « 2026-12-26 » pour une séance programmée ce seul jour, même férié. Vide
+  /// pour une séance de chaque semaine.
+  final String date;
+
   const Seance({
     required this.heure,
     required this.fin,
@@ -29,6 +34,7 @@ class Seance {
     required this.colorIdx,
     this.matiereId = '',
     this.id = '',
+    this.date = '',
   });
 
   factory Seance.fromMap(Map<String, dynamic> map) => Seance(
@@ -44,6 +50,7 @@ class Seance {
         id: map['id']?.toString() ??
             '${map['jour'] ?? 0}-${'${map['heure'] ?? ''}'.replaceAll(':', '')}-'
                 '${map['matiereId'] ?? ''}',
+        date: map['date']?.toString() ?? '',
       );
 
   Map<String, dynamic> toMap() => {
@@ -55,13 +62,30 @@ class Seance {
         'colorIdx': colorIdx,
         'matiereId': matiereId,
         if (id.isNotEmpty) 'id': id,
+        if (date.isNotEmpty) 'date': date,
       };
+
+  bool get exceptionnelle => date.isNotEmpty;
+
+  /// La séance se tient-elle ce [jour] de la semaine où elle est placée ?
+  bool aLieu(DateTime jour, CalendrierUniversitaire? calendrier) =>
+      exceptionnelle
+          ? date == CalendrierUniversitaire.cleJour(jour)
+          : calendrier?.fermeture(jour) == null;
 
   bool get estTdOuTp => type == 'TD' || type == 'TP';
 
   /// Deux séances se chevauchent si l'une commence avant la fin de l'autre.
-  bool chevauche(Seance autre) =>
-      heure.compareTo(autre.fin) < 0 && autre.heure.compareTo(fin) < 0;
+  /// Deux dates différentes ne se gênent pas, ni une séance hebdomadaire le
+  /// jour où le [calendrier] la suspend.
+  bool chevauche(Seance autre, [CalendrierUniversitaire? calendrier]) =>
+      (!exceptionnelle || !autre.exceptionnelle || date == autre.date) &&
+      (exceptionnelle == autre.exceptionnelle ||
+          calendrier?.fermeture(
+                  DateTime.parse(exceptionnelle ? date : autre.date)) ==
+              null) &&
+      heure.compareTo(autre.fin) < 0 &&
+      autre.heure.compareTo(fin) < 0;
 }
 
 /// Semaine type : jour (0 = lundi … 6 = dimanche) → séances triées par heure.
@@ -93,6 +117,18 @@ abstract final class SemaineType {
           for (final c in edt.creneaux)
             if (matiereIds.contains(c['matiereId'])) c,
       ]);
+
+  /// Pour l'affichage : une séance exceptionnelle passée n'y figure plus.
+  static Semaine aVenir(Semaine semaine, DateTime jour) {
+    final cle = CalendrierUniversitaire.cleJour(jour);
+    return {
+      for (final e in semaine.entries)
+        e.key: [
+          for (final s in e.value)
+            if (!s.exceptionnelle || s.date.compareTo(cle) >= 0) s,
+        ],
+    };
+  }
 
   static DateTime lundiDe(DateTime date) =>
       DateTime(date.year, date.month, date.day - (date.weekday - 1));
@@ -130,7 +166,7 @@ class SeanceDatee {
           final date = lieu == null
               ? DateTime(lundi.year, lundi.month, jour, h, m)
               : tz.TZDateTime(lieu, lundi.year, lundi.month, jour, h, m);
-          if (calendrier?.ferie(date) != null) continue;
+          if (!seance.aLieu(date, calendrier)) continue;
           if (!date.isAfter(maintenant)) {
             resultat.add(SeanceDatee(seance, date));
           }

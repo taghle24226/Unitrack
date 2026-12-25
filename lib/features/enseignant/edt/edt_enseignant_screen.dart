@@ -37,8 +37,10 @@ class _EdtEnseignantScreenState extends ConsumerState<EdtEnseignantScreen> {
       body: VueAsync(
         valeur: combiner(
           [matieres, edts],
-          () => SemaineType.pourMatieres(
-              edts.requireValue, {for (final m in matieres.requireValue) m.id}),
+          () => SemaineType.aVenir(
+              SemaineType.pourMatieres(edts.requireValue,
+                  {for (final m in matieres.requireValue) m.id}),
+              ref.watch(maintenantLocalProvider)()),
         ),
         reessayer: () {
           ref.invalidate(matieresEnseignantProvider);

@@ -7,6 +7,7 @@ import 'core/constants/app_colors.dart';
 import 'core/constants/app_strings.dart';
 import 'core/l10n/langue.dart';
 import 'core/providers/affichage_provider.dart';
+import 'core/providers/donnees_providers.dart';
 import 'core/providers/rappels_provider.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/router.dart';
@@ -27,6 +28,19 @@ class UniTrackApp extends ConsumerWidget {
     final opaque =
         affichage.sansTransparence || ref.watch(appareilLentProvider);
     ref.watch(synchroRappelsProvider);
+    // Le fuseau arrive avec la fiche de l'établissement, parfois après les
+    // écrans : leurs heures sont alors réécrites.
+    ref.watch(fuseauProvider);
+    ref.listen(fuseauProvider, (_, __) {
+      void redessiner(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(redessiner);
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) (context as Element).visitChildren(redessiner);
+      });
+    });
     final accent = switch (
         ref.watch(currentUserProvider.select((u) => u.valueOrNull?.role))) {
       UserRole.enseignant => AccentRole.sarcelle,

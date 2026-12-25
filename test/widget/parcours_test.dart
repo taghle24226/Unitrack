@@ -260,7 +260,8 @@ void main() {
           .docs
           .single;
       expect(d['promoId'], 'RSS_L2');
-      final limite = (d['deadline'] as Timestamp).toDate();
+      final limite = (d['deadline'] as Timestamp).toDate().toUtc();
+      // Nouakchott est à l'heure UTC, quel que soit le réglage du téléphone.
       expect((limite.hour, limite.minute), (23, 59));
     });
 

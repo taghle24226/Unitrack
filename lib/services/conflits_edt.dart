@@ -1,3 +1,4 @@
+import '../models/calendrier_model.dart';
 import '../models/matiere_model.dart';
 import '../models/seance.dart';
 
@@ -24,8 +25,9 @@ class ConflitEdt {
 /// sait s'il est voulu, l'application non.
 List<ConflitEdt> detecterConflits(
   Map<String, Semaine> semaines,
-  Iterable<MatiereModel> matieres,
-) {
+  Iterable<MatiereModel> matieres, [
+  CalendrierUniversitaire? calendrier,
+]) {
   final profs = {
     for (final m in matieres)
       if (m.enseignantId.isNotEmpty) m.id: (m.enseignantId, m.enseignantNom),
@@ -44,7 +46,7 @@ List<ConflitEdt> detecterConflits(
         final a = du[i], b = du[k];
         // Triées par heure : les suivantes commencent encore plus tard.
         if (b.seance.heure.compareTo(a.seance.fin) >= 0) break;
-        if (!a.seance.chevauche(b.seance)) continue;
+        if (!a.seance.chevauche(b.seance, calendrier)) continue;
         if (salle(a.seance).isNotEmpty && salle(a.seance) == salle(b.seance)) {
           conflits
               .add(ConflitEdt(TypeConflit.salle, a, b, a.seance.salle.trim()));

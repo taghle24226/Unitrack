@@ -185,6 +185,18 @@ class ParametresScreen extends ConsumerWidget {
         if (plus != null) plus,
       ];
 
+  Future<void> _retirer(BuildContext context, WidgetRef ref, Etablissement e,
+      Map<String, Object?> calendrier) async {
+    try {
+      await appelerServeur(context, ref, 'parametres.enregistrer',
+          _reglages(e, calendrier: calendrier));
+    } catch (x) {
+      if (context.mounted) {
+        afficherMessage(context, messageErreur(x), erreur: true);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => PageListe(
         titre: t('Réglages'),
@@ -318,21 +330,64 @@ class ParametresScreen extends ConsumerWidget {
                 IconButton(
                   tooltip: t('Retirer'),
                   icon: const Icon(Icons.close_rounded, size: 20),
-                  onPressed: () async {
-                    try {
-                      await appelerServeur(
-                          context,
-                          ref,
-                          'parametres.enregistrer',
-                          _reglages(e,
-                              calendrier: {'feries': _feries(c, sans: f.key)}));
-                    } catch (x) {
-                      if (context.mounted) {
-                        afficherMessage(context, messageErreur(x),
-                            erreur: true);
-                      }
-                    }
-                  },
+                  onPressed: () => _retirer(
+                      context, ref, e, {'feries': _feries(c, sans: f.key)}),
+                ),
+              ]),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      Carte(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TitreSection(t('Suspension des cours'),
+                action: TextButton(
+                  onPressed: () => ouvrirFormulaire(
+                    context,
+                    titre: t('Suspendre les cours'),
+                    message: t(
+                        'Les cours hebdomadaires disparaissent de l\'accueil, des rappels et des agendas exportés pendant la période. Les examens et les séances à date unique ont toujours lieu.'),
+                    champs: (_) => [
+                      ChampTexte('nom', t('Motif'), max: 80),
+                      ChampDate('du', t('Premier jour')),
+                      ChampDate('au', t('Dernier jour')),
+                    ],
+                    bouton: t('Suspendre'),
+                    action: 'parametres.enregistrer',
+                    donnees: (v) => _reglages(e, calendrier: {
+                      'suspensions': [
+                        for (final s in c.suspensions) s.toMap(),
+                        {'du': v['du'], 'au': v['au'], 'nom': v['nom']},
+                      ],
+                    }),
+                    succes: t('Période enregistrée'),
+                  ),
+                  child: Text(t('Ajouter')),
+                )),
+            if (c.suspensions.isEmpty)
+              Text(t('Aucune. Ajoutez vos périodes d\'examens si les cours s\'y arrêtent.'),
+                  style: TextStyle(
+                      fontSize: 13, color: context.textSecondaryColor)),
+            for (final s in c.suspensions)
+              Row(children: [
+                Expanded(
+                    child: Text(
+                        '${s.nom} · ${t('du {debut} au {fin}', {
+                              'debut': dateCourte(DateTime.parse(s.du)),
+                              'fin': dateCourte(DateTime.parse(s.au))
+                            })}',
+                        style: TextStyle(color: context.textPrimaryColor))),
+                IconButton(
+                  tooltip: t('Retirer'),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  onPressed: () => _retirer(context, ref, e, {
+                    'suspensions': [
+                      for (final x in c.suspensions)
+                        if (x != s) x.toMap(),
+                    ],
+                  }),
                 ),
               ]),
           ],

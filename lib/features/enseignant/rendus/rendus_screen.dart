@@ -102,11 +102,12 @@ class _RendusScreenState extends ConsumerState<RendusScreen> {
                             ],
                           ),
                         ),
-                        if (r.statut == StatutRendu.corrige)
-                          PastilleNote(r.note)
-                        else
-                          EtiquetteDepot(r, echeances[r.devoirId],
-                              sinon: t('À corriger')),
+                        EtiquetteCorrection(
+                            etatTravail(
+                                r,
+                                echeances[r.devoirId] ?? DateTime(9999),
+                                ref.watch(horlogeProvider)()),
+                            note: r.note),
                       ],
                     ),
                   ),

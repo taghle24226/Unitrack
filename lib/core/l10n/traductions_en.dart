@@ -251,6 +251,8 @@ const traductionsEn = <String, String>{
   'Aucune séance prévue cette semaine': 'No session planned this week',
   'Aucune séance à pointer': 'No session to check',
   'Aucune échéance ce jour.': 'Nothing due this day.',
+  'Aucune. Ajoutez vos périodes d\'examens si les cours s\'y arrêtent.':
+      'None. Add your exam periods if classes stop then.',
   'Audit': 'Audit',
   'Aujourd\'hui': 'Today',
   'Automatisations': 'Automations',
@@ -413,6 +415,7 @@ const traductionsEn = <String, String>{
   'Chaque lien commence par https://': 'Each link starts with https://',
   'Chaque question demande un énoncé et au moins deux propositions différentes.':
       'Each question needs a text and at least two different options.',
+  'Chaque semaine': 'Every week',
   'Charge': 'Workload',
   'Charge des enseignants': 'Teaching load',
   'Chargement': 'Loading',
@@ -620,6 +623,7 @@ const traductionsEn = <String, String>{
   'Demandez à l\'enseignant de vous réintégrer.':
       'Ask the teacher to let you back in.',
   'Demandé par': 'Requested by',
+  'Dernier jour': 'Last day',
   'Dernières opérations': 'Latest operations',
   'Des résultats sont déjà publiés. Indiquez un motif pour les rectifier.':
       'Results are already published. Give a reason to correct them.',
@@ -839,6 +843,7 @@ const traductionsEn = <String, String>{
   'Examen modifié': 'Exam changed',
   'Examens': 'Exams',
   'Examens à venir': 'Upcoming exams',
+  'Exceptionnelle, le {date}': 'One-off, on {date}',
   'Expire le': 'Expires on',
   'Expiré': 'Expired',
   'Expliquez dans le commentaire ce qui est attendu.':
@@ -1135,6 +1140,8 @@ const traductionsEn = <String, String>{
       'Content and marks stay readable. The invitation code stops working.',
   'Le corrigé sera visible après l\'échéance.':
       'The answers will be visible after the due date.',
+  'Le dernier jour doit suivre le premier.':
+      'The last day must come after the first.',
   'Le fichier doit être un PDF, un PNG ou un JPEG de 3 Mo maximum.':
       'The file must be a PDF, PNG or JPEG of 3 MB at most.',
   'Le fichier n\'a pas pu être créé. Réessayez.':
@@ -1165,6 +1172,10 @@ const traductionsEn = <String, String>{
       'The other schedules are not loaded: room and teacher conflicts could not be checked.',
   'Les cours apparaîtront ici dès leur publication.':
       'Courses will appear here once published.',
+  'Les cours hebdomadaires disparaissent de l\'accueil, des rappels et des agendas exportés pendant la période. Les examens et les séances à date unique ont toujours lieu.':
+      'Weekly classes disappear from the home page, reminders and exported calendars during this period. Exams and single-date sessions still take place.',
+  'Les cours hebdomadaires sont suspendus ce jour-là ({motif}). Cette séance aura bien lieu.':
+      'Weekly classes are suspended on that day ({motif}). This session will still take place.',
   'Les demandes envoyées depuis la page des offres arrivent ici.':
       'Requests sent from the plans page arrive here.',
   'Les devoirs de votre promotion apparaîtront ici.':
@@ -1420,6 +1431,7 @@ const traductionsEn = <String, String>{
   'Participants': 'Participants',
   'Pas assez de texte': 'Not enough text',
   'Pas de cours ce jour': 'No class this day',
+  'Pas de cours hebdomadaire ce jour-là.': 'No weekly class on that day.',
   'Pas de séance ce jour': 'No session this day',
   'Pas encore de compte ? ': 'No account yet? ',
   'Pas encore de note': 'No grade yet',
@@ -1442,6 +1454,7 @@ const traductionsEn = <String, String>{
   'Plus d\'actions': 'More actions',
   'Plusieurs campus': 'Several campuses',
   'Position dans la liste': 'Position in the list',
+  'Premier jour': 'First day',
   'Première période': 'First period',
   'Première échéance': 'First instalment',
   'Priorité': 'Priority',
@@ -1502,6 +1515,7 @@ const traductionsEn = <String, String>{
   'Publiée avant l\'historique : auteur et motif inconnus.':
       'Published before the history existed: author and reason unknown.',
   'Pédagogie': 'Teaching',
+  'Période enregistrée': 'Period saved',
   'Période précédente : {montant}': 'Previous period: {montant}',
   'Période {n}': 'Period {n}',
   'QCM': 'Quiz',
@@ -1812,7 +1826,9 @@ const traductionsEn = <String, String>{
   'Suspendre': 'Suspend',
   'Suspendre cet accès ?': 'Suspend this access?',
   'Suspendre cet établissement ?': 'Suspend this institution?',
+  'Suspendre les cours': 'Suspend classes',
   'Suspendu': 'Suspended',
+  'Suspension des cours': 'Class suspension',
   'Séance': 'Session',
   'Séances': 'Sessions',
   'Séparés par des virgules : TD1, TD2.': 'Separated by commas: TD1, TD2.',
@@ -1926,6 +1942,7 @@ const traductionsEn = <String, String>{
       'A new version is created. Existing quotes and contracts do not change.',
   'Une publication commencée par {nom} n\'est pas terminée. Vérifiez qu\'elle n\'est plus en cours avant de la reprendre.':
       'A publication started by {nom} is not finished. Check that it is no longer running before resuming it.',
+  'Une seule date': 'A single date',
   'Une seule tentative : les réponses ne changeront plus.':
       'One attempt only: the answers can no longer change.',
   'Une valeur est absente ou incorrecte. Vérifiez votre saisie.':
@@ -2206,6 +2223,7 @@ const traductionsEn = <String, String>{
   'À rendre': 'Due',
   'À rendre avant le {date}. Il reste {n} h.': 'Due before {date}. {n} h left.',
   'À reprendre': 'To redo',
+  'À reprendre avant {heure}': 'To redo before {heure}',
   'À régler': 'To pay',
   'À traiter': 'To handle',
   'À transmettre': 'To send',

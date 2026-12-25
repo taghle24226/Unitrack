@@ -9,8 +9,10 @@ import '../../core/providers/donnees_providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/widgets/agenda_widgets.dart';
 import '../../core/widgets/dashboard_widgets.dart';
+import '../../core/widgets/depot_widgets.dart';
 import '../../core/widgets/edt_widgets.dart';
 import '../../core/widgets/ui.dart';
+import '../../models/calendrier_model.dart';
 import '../../models/devoir_model.dart';
 import '../../models/rendu_model.dart';
 import '../../models/seance.dart';
@@ -35,8 +37,8 @@ class _AujourdhuiScreenState extends ConsumerState<AujourdhuiScreen> {
     final rendus = ref.watch(mesRendusProvider);
     final maintenant =
         ref.watch(minuteProvider).valueOrNull ?? ref.read(horlogeProvider)();
-    final jour =
-        DateTime(maintenant.year, maintenant.month, maintenant.day + _decalage);
+    final calendrier = ref.watch(calendrierProvider);
+    final jour = calendrier.jour(maintenant, _decalage);
     return PageListe(
       titre: switch (_decalage) {
         0 => t('Aujourd\'hui'),
@@ -58,16 +60,25 @@ class _AujourdhuiScreenState extends ConsumerState<AujourdhuiScreen> {
           ref.invalidate(mesDevoirsProvider);
           ref.invalidate(mesRendusProvider);
         },
-        contenu: (d) => _journee(d.$1, d.$2, d.$3, jour, maintenant),
+        contenu: (d) =>
+            _journee(d.$1, d.$2, d.$3, jour, maintenant, calendrier),
       ),
     );
   }
 
-  Widget _journee(Semaine semaine, List<DevoirModel> devoirs,
-      List<RenduModel> rendus, DateTime jour, DateTime maintenant) {
-    final seances = Agenda.seances(semaine, jour);
-    final echeances = Agenda.echeances(devoirs, jour);
-    final faits = {for (final r in rendus) r.devoirId};
+  Widget _journee(
+      Semaine semaine,
+      List<DevoirModel> devoirs,
+      List<RenduModel> rendus,
+      DateTime jour,
+      DateTime maintenant,
+      CalendrierUniversitaire calendrier) {
+    final seances = Agenda.seances(semaine, jour, calendrier);
+    final fermeture = calendrier.fermeture(jour);
+    final echeances = Agenda.echeances(devoirs, jour, calendrier);
+    final parDevoir = {for (final r in rendus) r.devoirId: r};
+    EtatTravail etat(DevoirModel d) =>
+        etatTravail(parDevoir[d.id], d.deadline, maintenant);
     final restants = Agenda.aRendre(devoirs, rendus, maintenant);
     return ListView(
       padding: margesPage(context, sousBarre: true),
@@ -95,6 +106,14 @@ class _AujourdhuiScreenState extends ConsumerState<AujourdhuiScreen> {
           ),
         ]),
         const SizedBox(height: 16),
+        if (fermeture != null) ...[
+          BandeauInfo(
+              fermeture.isEmpty
+                  ? t('Pas de cours hebdomadaire ce jour-là.')
+                  : fermeture,
+              icone: Icons.event_busy_rounded),
+          const SizedBox(height: 16),
+        ],
         ExamensAVenir(jour: jour),
         TitreSection(t('Séances')),
         const SizedBox(height: 12),
@@ -119,14 +138,16 @@ class _AujourdhuiScreenState extends ConsumerState<AujourdhuiScreen> {
           maximum: echeances.length,
           vide: t('Aucune échéance ce jour.'),
           ligne: (d) => LigneAccueil(
-            icone: faits.contains(d.id)
-                ? Icons.check_circle_rounded
-                : Icons.assignment_rounded,
-            couleur: faits.contains(d.id) ? AppColors.success : AppColors.amber,
+            icone: iconeTravail(etat(d)),
+            couleur: couleurTravail(etat(d)),
             titre: d.titre,
-            detail: faits.contains(d.id)
-                ? t('Déposé')
-                : t('avant {heure}', {'heure': heure(d.deadline)}),
+            detail: switch (etat(d)) {
+              EtatTravail.aFaire =>
+                t('avant {heure}', {'heure': heure(d.deadline)}),
+              EtatTravail.aReprendre =>
+                t('À reprendre avant {heure}', {'heure': heure(d.deadline)}),
+              final e => libelleTravail(e),
+            },
             onTap: () => context.ouvrir('/etudiant/devoirs/${d.id}/rendu'),
           ),
         ),

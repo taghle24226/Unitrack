@@ -28,24 +28,22 @@ abstract final class Agenda {
         : DateTime(jour.year, jour.month, jour.day, h, m);
   }
 
-  /// Aucune séance un jour férié du [calendrier].
-  static List<SeancePrevue> seances(Semaine semaine, DateTime jour,
-          [CalendrierUniversitaire? calendrier]) =>
+  /// Séances tenues ce [jour]. Le [calendrier] est exigé : sans lui, un cours
+  /// réapparaîtrait un jour férié.
+  static List<SeancePrevue> seances(
+          Semaine semaine, DateTime jour, CalendrierUniversitaire calendrier) =>
       [
-        if (calendrier?.ferie(jour) == null)
-          for (final s in semaine[jour.weekday - 1] ?? const <Seance>[])
+        for (final s in semaine[jour.weekday - 1] ?? const <Seance>[])
+          if (s.aLieu(jour, calendrier))
             SeancePrevue(s, _a(jour, s.heure), _a(jour, s.fin)),
       ];
 
-  /// Séance en cours, ou la suivante dans les sept jours.
-  /// Avec un [calendrier], on regarde plus loin : une semaine peut être fériée.
+  /// Séance en cours, ou la suivante dans les quatre semaines : une semaine
+  /// peut être fériée ou réservée aux examens.
   static SeancePrevue? prochaine(Semaine semaine, DateTime maintenant,
-      [CalendrierUniversitaire? calendrier]) {
-    final ici = calendrier?.aHeureLocale(maintenant) ?? maintenant;
-    for (var j = 0; j <= (calendrier == null ? 7 : 28); j++) {
-      final jour = ici is tz.TZDateTime
-          ? tz.TZDateTime(ici.location, ici.year, ici.month, ici.day + j)
-          : DateTime(ici.year, ici.month, ici.day + j);
+      CalendrierUniversitaire calendrier) {
+    for (var j = 0; j <= 28; j++) {
+      final jour = calendrier.jour(maintenant, j);
       for (final s in seances(semaine, jour, calendrier)) {
         if (s.fin.isAfter(maintenant)) return s;
       }
@@ -58,26 +56,26 @@ abstract final class Agenda {
   /// jusqu'à sa nouvelle version.
   static List<DevoirModel> aRendre(Iterable<DevoirModel> devoirs,
       Iterable<RenduModel> rendus, DateTime maintenant) {
-    final faits = <String>{}, retournes = <String>{};
-    for (final r in rendus) {
-      (r.statut == StatutRendu.aReprendre ? retournes : faits).add(r.devoirId);
-    }
+    final parDevoir = {for (final r in rendus) r.devoirId: r};
     final limite = maintenant.subtract(const Duration(days: 7));
     return [
       for (final d in devoirs)
-        if (!faits.contains(d.id) &&
-            (retournes.contains(d.id) || d.deadline.isAfter(limite)))
+        if (etatTravail(parDevoir[d.id], d.deadline, maintenant) case final etat
+            when !etat.fait &&
+                (etat == EtatTravail.aReprendre || d.deadline.isAfter(limite)))
           d,
     ]..sort((a, b) => a.deadline.compareTo(b.deadline));
   }
 
-  static List<DevoirModel> echeances(
-          Iterable<DevoirModel> devoirs, DateTime jour) =>
+  /// Échéances qui tombent ce [jour] à l'horloge de l'établissement : une
+  /// échéance est un instant, le téléphone peut déjà être au lendemain.
+  static List<DevoirModel> echeances(Iterable<DevoirModel> devoirs,
+          DateTime jour, CalendrierUniversitaire calendrier) =>
       [
         for (final d in devoirs)
-          if (d.deadline.year == jour.year &&
-              d.deadline.month == jour.month &&
-              d.deadline.day == jour.day)
+          if (CalendrierUniversitaire.cleJour(
+                  calendrier.aHeureLocale(d.deadline)) ==
+              CalendrierUniversitaire.cleJour(jour))
             d,
       ]..sort((a, b) => a.deadline.compareTo(b.deadline));
 }

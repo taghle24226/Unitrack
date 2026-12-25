@@ -48,10 +48,11 @@ class DevoirsScreen extends ConsumerWidget {
             );
           }
           final parDevoir = {for (final r in mesRendus) r.devoirId: r};
-          final maintenant = DateTime.now();
-          final aRendre =
-              liste.where((d) => !estFait(parDevoir[d.id])).toList();
-          final faits = liste.where((d) => estFait(parDevoir[d.id])).toList();
+          final maintenant = ref.watch(horlogeProvider)();
+          bool estFait(DevoirModel d) =>
+              etatTravail(parDevoir[d.id], d.deadline, maintenant).fait;
+          final aRendre = liste.where((d) => !estFait(d)).toList();
+          final faits = liste.where(estFait).toList();
           Widget carte(DevoirModel d) => _DevoirCard(
                 devoir: d,
                 rendu: parDevoir[d.id],
@@ -100,9 +101,6 @@ class DevoirsScreen extends ConsumerWidget {
   }
 }
 
-/// Un travail retourné par l'enseignant est de nouveau à rendre.
-bool estFait(RenduModel? r) => r != null && r.statut != StatutRendu.aReprendre;
-
 class _DevoirCard extends StatelessWidget {
   final DevoirModel devoir;
   final RenduModel? rendu;
@@ -118,9 +116,8 @@ class _DevoirCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fait = estFait(rendu);
-    final aReprendre = rendu?.statut == StatutRendu.aReprendre;
-    final enRetard = !fait && devoir.deadline.isBefore(maintenant);
+    final etat = etatTravail(rendu, devoir.deadline, maintenant);
+    final fait = etat.fait;
     final urgent = !fait && estUrgent(devoir, maintenant);
     final couleur = fait ? AppColors.success : couleurPour(devoir.matiereId);
     return Carte(
@@ -137,10 +134,7 @@ class _DevoirCard extends StatelessWidget {
               color: couleur.withAlpha(context.isDark ? 50 : 28),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-                fait ? Icons.check_circle_rounded : Icons.assignment_rounded,
-                color: couleur,
-                size: 22),
+            child: Icon(iconeTravail(etat), color: couleur, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -171,15 +165,10 @@ class _DevoirCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          if (rendu?.statut == StatutRendu.corrige)
-            PastilleNote(rendu!.note)
-          else if (aReprendre)
-            Etiquette(t('À reprendre'), couleur: AppColors.indigo)
-          else if (fait)
-            EtiquetteDepot(rendu!, devoir.deadline)
+          if (etat != EtatTravail.aFaire)
+            EtiquetteTravail(etat, note: rendu?.note)
           else if (urgent)
-            Etiquette(enRetard ? t('En retard') : t('Urgent'),
-                couleur: AppColors.danger)
+            Etiquette(t('Urgent'), couleur: AppColors.danger)
           else
             Icon(Icons.chevron_right_rounded, color: context.textHintColor),
         ],

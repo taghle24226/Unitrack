@@ -132,7 +132,7 @@ class _CoursEnseignantScreenState extends ConsumerState<CoursEnseignantScreen>
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                               color: context.textPrimaryColor)),
-                      Text(dateCourte(c.createdAt),
+                      Text(jourInstant(c.createdAt),
                           style: TextStyle(
                               fontSize: 12, color: context.textSecondaryColor)),
                     ],

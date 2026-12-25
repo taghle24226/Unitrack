@@ -3,8 +3,9 @@ import { inviter } from './activation';
 import { fuseau, serialiser } from './facturation';
 import { ciblesDe, inscrire, promoDe } from './inscriptions';
 import {
-  Action, Ctx, Donnees, ROLES, TOUS_DROITS, booleen, choix, dans, date, db, email, empreinte, entier, etab, exiger, id,
-  interdit, journalLocal, journaliser, limiter, membreActif, objets, pf, plusJours, refus, texte, textes, ts, verifierCampus, versDate,
+  Action, Ctx, Donnees, ROLES, TOUS_DROITS, booleen, choix, dans, date, db, email, empreinte, entier, etab, exiger,
+  id, interdit, journaliser, journalLocal, limiter, membreActif, objets, pf, plusJours, refus, texte, textes,
+  transaction, ts, verifierCampus, versDate,
 } from './noyau';
 
 const JOUR_MOIS = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -17,6 +18,12 @@ const jourMois = (d: Donnees, champ: string) => {
   return v;
 };
 
+const jourCalendaire = (d: Donnees, champ: string) => {
+  const j = texte(d, champ, { max: 10 });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || Number.isNaN(Date.parse(j))) throw refus('date', 'Date attendue au format AAAA-MM-JJ.', 'invalid-argument');
+  return j;
+};
+
 // ── Réglages ─────────────────────────────────────────────────────────────────
 
 const parametres: Action = {
@@ -26,15 +33,17 @@ const parametres: Action = {
     const jours = (Array.isArray(c.joursOuvres) ? c.joursOuvres : []).filter((j) => Number.isInteger(j) && (j as number) >= 0 && (j as number) <= 6);
     const semestres = objets(c, 'semestres', 6).map((s) => ({ code: id(s, 'code'), debut: jourMois(s, 'debut'), fin: jourMois(s, 'fin') }));
     if (!jours.length || !semestres.length) throw refus('calendrier', 'Indiquez au moins un jour ouvré et un semestre.', 'invalid-argument');
-    const feries = objets(c, 'feries', 100).map((f) => {
-      const j = texte(f, 'date', { max: 10 });
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || Number.isNaN(Date.parse(j))) throw refus('date', 'Date attendue au format AAAA-MM-JJ.', 'invalid-argument');
-      return { date: j, nom: texte(f, 'nom', { max: 80, facultatif: true }) };
+    const feries = objets(c, 'feries', 100).map((f) => ({ date: jourCalendaire(f, 'date'), nom: texte(f, 'nom', { max: 80, facultatif: true }) }));
+    // Une application plus ancienne n'envoie pas ce champ : il est conservé.
+    const suspensions = c.suspensions === undefined ? ctx.institution.calendrier?.suspensions ?? [] : objets(c, 'suspensions', 20).map((s) => {
+      const p = { du: jourCalendaire(s, 'du'), au: jourCalendaire(s, 'au'), nom: texte(s, 'nom', { max: 80 }) };
+      if (p.au < p.du) throw refus('periode', 'Le dernier jour doit suivre le premier.', 'invalid-argument');
+      return p;
     });
     const maj = {
       langue: choix(d, 'langue', ['fr', 'ar', 'en'] as const, 'fr'), ville: texte(d, 'ville', { max: 80, facultatif: true }),
       inscriptionEtudiants: choix(d, 'inscriptionEtudiants', ['validation', 'directe'] as const, 'validation'),
-      calendrier: { fuseau: fuseau(c), joursOuvres: [...new Set(jours)].sort(), debutAnnee: jourMois(c, 'debutAnnee'), semestres, feries },
+      calendrier: { fuseau: fuseau(c), joursOuvres: [...new Set(jours)].sort(), debutAnnee: jourMois(c, 'debutAnnee'), semestres, feries, suspensions },
     };
     const lot = db.batch();
     lot.update(etab(ctx.institutionId), maj);
@@ -66,7 +75,7 @@ const structure: Action = {
     const ref = d.id ? col.doc(id(d, 'id')) : col.doc();
     const parentId = d.parentId ? id(d, 'parentId') : '';
     verifierCampus(ctx, type === 'campus' ? ref.id : (d.campusId as string | undefined) ?? (type === 'salle' ? parentId : undefined));
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const actuel = await tx.get(ref);
       if (type === 'campus' && !actuel.exists) {
         const n = (await tx.get(col.where('type', '==', 'campus'))).size;
@@ -121,7 +130,7 @@ const inviterMembre: Action = {
   async faire(ctx, d) {
     const roles = lireRoles(d);
     if (roles.includes('etudiant')) throw refus('roles', 'Inscrivez les étudiants depuis la liste des étudiants.', 'invalid-argument');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       inviter(tx, ctx, ctx.institutionId, ctx.institution.nom, {
         email: email(d), roles, prenom: texte(d, 'prenom', { max: 100, facultatif: true }), nom: texte(d, 'nom', { max: 100, facultatif: true }),
         campus: textes(d, 'campus'), droits: lireDroits(d),
@@ -156,7 +165,7 @@ const accepter: Action = {
   acces: 'connecte',
   async faire(ctx, d) {
     const ref = pf('invitations').doc(empreinte(texte(d, 'jeton')));
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const i = (await tx.get(ref)).data();
       if (i?.statut === 'acceptee' && i.uid === ctx.uid) return { institutionId: i.institutionId, roles: i.roles };
       verifierInvitation(ctx, i);
@@ -212,7 +221,7 @@ const demanderAdhesion: Action = {
     const offre = role === 'etudiant' ? await verifierPromo(inst.id, f, n) : null;
     const local: Ctx = { ...ctx, institutionId: inst.id, institution: inst.data()! };
     const direct = role === 'etudiant' && inst.get('inscriptionEtudiants') === 'directe';
-    return db.runTransaction(async (tx) => {
+    return transaction(async (tx) => {
       const ref = dans(inst.id, 'members').doc(ctx.uid);
       const m = (await tx.get(ref)).data();
       if (m?.statut === 'actif' && m.roles.includes(role)) return { institutionId: inst.id, statut: 'actif' };
@@ -240,7 +249,7 @@ const changerStatut: Action = {
   async faire(ctx, d) {
     const uid = id(d, 'uid'), vers = choix(d, 'statut', ['actif', 'suspendu', 'refuse'] as const);
     if (uid === ctx.uid) throw refus('soi-meme', 'Vous ne pouvez pas modifier votre propre accès.');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const ref = dans(ctx.institutionId, 'members').doc(uid);
       const m = (await tx.get(ref)).data();
       if (!m) throw refus('introuvable', 'Membre introuvable.', 'not-found');
@@ -264,7 +273,7 @@ const changerRoles: Action = {
     // Se retirer soi-même la direction laisserait l'espace sans responsable.
     if (uid === ctx.uid) throw refus('soi-meme', 'Vous ne pouvez pas modifier votre propre accès.');
     const du = date(d, 'accesDu', true), au = date(d, 'accesAu', true);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const ref = dans(ctx.institutionId, 'members').doc(uid);
       const m = (await tx.get(ref)).data();
       if (!m) throw refus('introuvable', 'Membre introuvable.', 'not-found');
@@ -322,7 +331,7 @@ const accesRepondre: Action = {
   acces: { etablissement: 'parametres.gerer' }, recente: true,
   async faire(ctx, d) {
     const accorde = booleen(d, 'accorde');
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const a = await tx.get(dans(ctx.institutionId, 'acces_support').doc(id(d, 'demandeId')));
       const s = a.get('statut');
       if (!(s === 'demande' || (s === 'accorde' && !accorde))) throw refus('acces-clos', 'Cette demande a déjà été traitée.');
@@ -356,7 +365,7 @@ const quitter: Action = {
   acces: 'connecte',
   async faire(ctx, d) {
     const ref = dans(id(d, 'institutionId'), 'members').doc(ctx.uid);
-    await db.runTransaction(async (tx) => {
+    await transaction(async (tx) => {
       const m = (await tx.get(ref)).data();
       if (!membreActif(m, ctx.maintenant)) throw interdit();
       if (m.roles.includes('administrateur')) throw refus('responsable', 'Un responsable doit d\'abord transmettre son rôle.');

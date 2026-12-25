@@ -102,7 +102,7 @@ final secondFacteurProvider =
   return (session: session, inscrit: session || await auth.aSecondFacteur());
 });
 
-String jourTexte(DateTime? d) => d == null ? '' : dateCourte(d);
+String jourTexte(DateTime? d) => d == null ? '' : jourInstant(d);
 String momentTexte(DateTime? d) => d == null ? '' : dateHeure(d);
 
 /// « 12 000 MRU · 300 EUR ». Les devises ne sont jamais additionnées.

@@ -244,7 +244,7 @@ class PdfService {
                 _texte('${user.filiere} · ${user.niveau}'),
                 if (r.publieAt != null)
                   _texte(
-                      t('Publié le {date}', {'date': dateCourte(r.publieAt!)}),
+                      t('Publié le {date}', {'date': jourInstant(r.publieAt!)}),
                       const pw.TextStyle(color: _gris)),
                 if (r.rectifie)
                   _texte(

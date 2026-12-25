@@ -144,7 +144,7 @@ class _Entete extends StatelessWidget {
             if (resultat.publieAt != null)
               Text(
                   t('Publié le {publieAt}',
-                      {'publieAt': dateCourte(resultat.publieAt!)}),
+                      {'publieAt': jourInstant(resultat.publieAt!)}),
                   style: const TextStyle(color: Colors.white, fontSize: 12)),
             if (resultat.rectifie)
               Text(

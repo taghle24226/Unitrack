@@ -82,15 +82,10 @@ class _EtatRendu extends ConsumerWidget {
   const _EtatRendu(this.d, this.r);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => switch (r?.statut) {
-        StatutRendu.corrige => PastilleNote(r!.note),
-        StatutRendu.aReprendre =>
-          Etiquette(t('Retourné'), couleur: AppColors.indigo),
-        null => d.deadline.isBefore(ref.watch(horlogeProvider)())
-            ? Etiquette(t('Manquant'), couleur: AppColors.danger)
-            : Etiquette(t('Pas encore rendu'), couleur: AppColors.textHint),
-        _ => EtiquetteDepot(r!, d.deadline, sinon: t('À corriger')),
-      };
+  Widget build(BuildContext context, WidgetRef ref) {
+    final etat = etatTravail(r, d.deadline, ref.watch(horlogeProvider)());
+    return EtiquetteCorrection(etat, note: r?.note);
+  }
 }
 
 /// Un devoir à la fois : tous les étudiants de la classe, y compris ceux qui
@@ -213,11 +208,12 @@ class _GrilleState extends ConsumerState<_Grille> {
             if (r.devoirId == devoir.id) r.etudiantId: r,
         };
         final maintenant = ref.watch(horlogeProvider)();
-        String etat(Fiche p) => switch (parEtudiant[p.id]?.statut) {
-              StatutRendu.corrige => 'corrige',
-              StatutRendu.aReprendre => 'retourne',
-              null =>
-                devoir.deadline.isBefore(maintenant) ? 'manquant' : 'attendu',
+        String etat(Fiche p) => switch (
+                etatTravail(parEtudiant[p.id], devoir.deadline, maintenant)) {
+              EtatTravail.corrige => 'corrige',
+              EtatTravail.aReprendre => 'retourne',
+              EtatTravail.manquant => 'manquant',
+              EtatTravail.aFaire => 'attendu',
               _ => 'aCorriger',
             };
         final manquants = eleves.where((p) => etat(p) == 'manquant').length;

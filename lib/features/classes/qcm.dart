@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
@@ -218,8 +219,8 @@ class _CreerQcmScreenState extends ConsumerState<CreerQcmScreen>
     if (heure == null || !mounted) return;
     setState(() {
       _modifie = true;
-      _echeance =
-          DateTime(jour.year, jour.month, jour.day, heure.hour, heure.minute);
+      _echeance = tz.TZDateTime(ref.read(calendrierProvider).lieu, jour.year,
+          jour.month, jour.day, heure.hour, heure.minute);
     });
   }
 

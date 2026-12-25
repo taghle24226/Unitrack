@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
@@ -33,7 +34,8 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
   final _criteresCtrl = TextEditingController();
   String? _matiere;
   String _typeNote = 'tp';
-  late DateTime _deadline = _finDeJournee(DateTime.now(), jours: 7);
+  late DateTime _deadline =
+      _finDeJournee(ref.read(maintenantLocalProvider)(), jours: 7);
   FichierChoisi? _fichier;
   bool _enregistre = false;
 
@@ -43,12 +45,18 @@ class _CreerDevoirScreenState extends ConsumerState<CreerDevoirScreen>
           _consigneCtrl.text.isNotEmpty ||
           _fichier != null);
 
-  /// La date limite comprend toute la journée choisie.
-  static DateTime _finDeJournee(DateTime d, {int jours = 0}) =>
-      DateTime(d.year, d.month, d.day + jours, 23, 59);
+  /// La date limite comprend toute la journée choisie, à l'heure de
+  /// l'établissement.
+  DateTime _finDeJournee(DateTime d, {int jours = 0}) => tz.TZDateTime(
+      ref.read(calendrierProvider).lieu,
+      d.year,
+      d.month,
+      d.day + jours,
+      23,
+      59);
 
   Future<void> _choisirDate() async {
-    final maintenant = DateTime.now();
+    final maintenant = ref.read(maintenantLocalProvider)();
     final date = await showDatePicker(
       context: context,
       initialDate: _deadline,

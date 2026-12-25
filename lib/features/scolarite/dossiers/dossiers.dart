@@ -83,7 +83,7 @@ List<Widget> avisLimite(int n) => n < UniTrackRepository.limiteDossiers
         const SizedBox(height: 12),
       ];
 
-String jourDe(DateTime? d) => d == null ? '' : dateCourte(d);
+String jourDe(DateTime? d) => d == null ? '' : jourInstant(d);
 String momentDe(DateTime? d) => d == null ? '' : dateHeure(d);
 
 /// Certificat, attestation ou carte. Le code et le QR mènent au contrôle
